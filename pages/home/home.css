@@ -1,0 +1,900 @@
+
+/* =========================================
+   1. DESIGN TOKENS
+========================================= */
+
+:root {
+    --color-ivory: #F4F1E8;
+    --color-cream: #EAE6D9;
+
+    --color-green: #29483B;
+    --color-sage: #718675;
+    --color-pale-sage: #E3E9DE;
+
+    --color-gold: #D6B98C;
+    --color-charcoal: #373C38;
+    --color-white: #FFFFFF;
+
+    --text-primary: #373C38;
+    --text-secondary: #68766B;
+
+    --font-heading: "Cormorant Garamond", serif;
+    --font-body: "DM Sans", sans-serif;
+    --font-malayalam: "Noto Sans Malayalam", sans-serif;
+
+    --content-width: 1200px;
+    --page-padding: 40px;
+
+    --radius-card: 18px;
+    --radius-pill: 40px;
+
+    --shadow-card:
+        0 6px 24px rgba(41, 72, 59, 0.07);
+
+    --transition: 200ms ease;
+}
+
+
+/* =========================================
+   2. RESET AND GLOBAL STYLES
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--color-ivory);
+    color: var(--text-primary);
+
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+
+    overflow-x: hidden;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    line-height: 1.05;
+    color: var(--color-green);
+}
+
+p {
+    color: var(--text-secondary);
+}
+
+section {
+    scroll-margin-top: 70px;
+}
+
+
+/* =========================================
+   3. HEADER AND NAVIGATION
+========================================= */
+
+.site-header {
+    position: relative;
+    z-index: 10;
+
+    width: 100%;
+    height: 82px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 var(--page-padding);
+
+    background: var(--color-ivory);
+}
+
+.logo,
+.footer-logo {
+    font-family: var(--font-heading);
+    font-size: 42px;
+    font-weight: 500;
+    line-height: 1;
+
+    color: var(--color-green);
+    letter-spacing: -1.5px;
+}
+
+.navigation {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    color: var(--color-green);
+}
+
+.navigation a:not(.nav-cta) {
+    transition: color var(--transition);
+}
+
+.navigation a:not(.nav-cta):hover {
+    color: var(--color-sage);
+}
+
+.nav-cta {
+    padding: 10px 20px;
+
+    background: var(--color-green);
+    color: var(--color-white);
+
+    border-radius: var(--radius-pill);
+}
+
+
+/* Mobile menu */
+
+.menu-toggle {
+    display: none;
+}
+
+.menu-button {
+    display: none;
+}
+
+
+/* =========================================
+   4. HERO SECTION
+========================================= */
+
+.hero {
+    position: relative;
+
+    min-height: 690px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    padding: 60px 24px 170px;
+
+    text-align: center;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(234, 230, 217, 0.45),
+            transparent 55%
+        ),
+        linear-gradient(
+            135deg,
+            #F4F1E8 0%,
+            #F1EFDF 55%,
+            #E3E9DE 100%
+        );
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    max-width: 850px;
+}
+
+.eyebrow {
+    color: var(--color-sage);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+}
+
+.hero .eyebrow {
+    margin-bottom: 24px;
+}
+
+.gold-line {
+    width: 90px;
+    height: 3px;
+
+    margin: 24px auto;
+
+    background: var(--color-gold);
+}
+
+.hero h1 {
+    font-size: clamp(44px, 6vw, 76px);
+    letter-spacing: -1.5px;
+
+    margin-bottom: 24px;
+}
+
+.hero-subtitle {
+    font-size: 19px;
+    line-height: 1.6;
+
+    margin-bottom: 36px;
+}
+
+
+/* Hero decorative waves */
+
+.hero-waves {
+    position: absolute;
+
+    left: 0;
+    bottom: 0;
+
+    width: 100%;
+    height: 190px;
+
+    z-index: 1;
+    pointer-events: none;
+}
+
+.hero-waves svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+
+/* =========================================
+   5. BUTTONS
+========================================= */
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    min-height: 52px;
+    padding: 13px 30px;
+
+    border-radius: var(--radius-pill);
+
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+
+    transition:
+        background var(--transition),
+        transform var(--transition);
+}
+
+.button:hover {
+    transform: translateY(-2px);
+}
+
+.button-primary {
+    background: var(--color-green);
+    color: var(--color-white);
+}
+
+.button-primary:hover {
+    background: #365B49;
+}
+
+.button-light {
+    background: var(--color-ivory);
+    color: var(--color-green);
+}
+
+.button-light:hover {
+    background: var(--color-white);
+}
+
+
+/* =========================================
+   6. INTRODUCTION SECTION
+========================================= */
+
+.intro-section {
+    position: relative;
+    overflow: hidden;
+
+    padding: 65px var(--page-padding);
+
+    background:
+        radial-gradient(
+            ellipse at 90% 80%,
+            rgba(201, 213, 197, 0.5),
+            transparent 60%
+        ),
+        linear-gradient(
+            120deg,
+            #E3E9DE,
+            #EAEBDD
+        );
+}
+
+.section-content {
+    max-width: var(--content-width);
+    margin: auto;
+}
+
+.intro-section h2 {
+    font-size: clamp(38px, 5vw, 56px);
+    margin-bottom: 20px;
+}
+
+.intro-section p {
+    max-width: 620px;
+
+    font-size: 19px;
+    line-height: 1.6;
+}
+
+.intro-section .gold-line {
+    margin: 22px 0 0;
+}
+
+
+/* =========================================
+   7. PROGRAMS SECTION
+========================================= */
+
+.programs-section {
+    padding: 70px var(--page-padding) 90px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #FFFFFF 0%,
+            #F4F1E8 100%
+        );
+}
+
+.section-heading {
+    max-width: 680px;
+
+    margin: 0 auto 38px;
+
+    text-align: center;
+}
+
+.section-heading h2 {
+    font-size: clamp(40px, 5vw, 56px);
+    margin-bottom: 16px;
+}
+
+.section-heading p {
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.section-heading .gold-line {
+    margin-top: 22px;
+}
+
+.program-list {
+    max-width: 1000px;
+    margin: auto;
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.program-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    padding: 24px;
+
+    background: rgba(255, 255, 255, 0.9);
+
+    border: 1px solid var(--border-color, #E7E5DB);
+    border-radius: var(--radius-card);
+
+    box-shadow: var(--shadow-card);
+
+    transition:
+        transform var(--transition),
+        box-shadow var(--transition);
+}
+
+.program-card:hover {
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 12px 30px rgba(41, 72, 59, 0.10);
+}
+
+.program-icon {
+    flex: 0 0 90px;
+
+    width: 90px;
+    height: 90px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--color-pale-sage);
+    border-radius: 50%;
+}
+
+.program-icon svg {
+    width: 55px;
+    height: 55px;
+}
+
+.program-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.program-info h3 {
+    font-size: 24px;
+    margin-bottom: 6px;
+}
+
+.program-info p {
+    font-size: 14px;
+    line-height: 1.5;
+
+    margin-bottom: 8px;
+}
+
+.text-link {
+    color: var(--color-green);
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.text-link:hover {
+    color: var(--color-sage);
+}
+
+
+/* =========================================
+   8. BOOKING CTA SECTION
+========================================= */
+
+.booking-section {
+    padding: 80px var(--page-padding);
+
+    text-align: center;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(113, 134, 117, 0.25),
+            transparent 65%
+        ),
+        var(--color-green);
+}
+
+.booking-content {
+    max-width: 700px;
+    margin: auto;
+}
+
+.booking-section .eyebrow {
+    color: var(--color-gold);
+    margin-bottom: 18px;
+}
+
+.booking-section h2 {
+    color: var(--color-ivory);
+
+    font-size: clamp(40px, 5vw, 54px);
+    margin-bottom: 18px;
+}
+
+.booking-section p:not(.eyebrow) {
+    color: #DCE4D3;
+
+    font-size: 17px;
+    margin-bottom: 28px;
+}
+
+
+/* =========================================
+   9. FOOTER
+========================================= */
+
+.site-footer {
+    padding: 55px 24px 25px;
+
+    text-align: center;
+
+    background: #F4F1E8;
+}
+
+.footer-logo {
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+.site-footer > p {
+    font-size: 13px;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+
+    margin: 25px 0;
+
+    color: var(--color-green);
+    font-size: 14px;
+}
+
+.footer-links a:hover {
+    color: var(--color-sage);
+}
+
+.copyright {
+    padding-top: 20px;
+    border-top: 1px solid #E2DFD4;
+
+    font-size: 12px !important;
+}
+
+
+/* =========================================
+   10. TABLET
+========================================= */
+
+@media (max-width: 1023px) {
+
+    :root {
+        --page-padding: 32px;
+    }
+
+    .program-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero {
+        min-height: 650px;
+    }
+
+}
+
+
+/* =========================================
+   11. MOBILE
+========================================= */
+
+@media (max-width: 767px) {
+
+    :root {
+        --page-padding: 20px;
+    }
+
+    body {
+        font-size: 15px;
+    }
+
+
+    /* Header */
+
+    .site-header {
+        height: 76px;
+        padding: 0 24px;
+    }
+
+    .logo {
+        font-size: 42px;
+    }
+
+    .menu-button {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+
+        width: 34px;
+        height: 34px;
+
+        cursor: pointer;
+    }
+
+    .menu-button span {
+        width: 30px;
+        height: 3px;
+
+        background: var(--color-green);
+
+        transition: var(--transition);
+    }
+
+    .navigation {
+        position: absolute;
+
+        top: 76px;
+        left: 0;
+
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+
+        padding: 10px 24px 25px;
+
+        background: var(--color-ivory);
+
+        border-top: 1px solid #E7E5DB;
+
+        opacity: 0;
+        visibility: hidden;
+
+        transform: translateY(-10px);
+
+        transition: var(--transition);
+    }
+
+    .navigation a {
+        padding: 13px 5px;
+        border-bottom: 1px solid #E7E5DB;
+    }
+
+    .navigation .nav-cta {
+        margin-top: 14px;
+        text-align: center;
+
+        border-bottom: none;
+    }
+
+    .menu-toggle:checked ~ .navigation {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .menu-toggle:focus-visible + .menu-button {
+        outline: 2px solid var(--color-sage);
+        outline-offset: 5px;
+    }
+
+
+    /* Hero */
+
+    .hero {
+        min-height: 695px;
+
+        padding: 55px 22px 180px;
+
+        align-items: center;
+    }
+
+    .hero .eyebrow {
+        font-size: 12px;
+        letter-spacing: 2px;
+
+        margin-bottom: 22px;
+    }
+
+    .hero .gold-line {
+        width: 85px;
+        margin: 20px auto 25px;
+    }
+
+    .hero h1 {
+        font-size: clamp(43px, 11vw, 58px);
+        line-height: 0.98;
+
+        letter-spacing: -1px;
+
+        margin-bottom: 28px;
+    }
+
+    .hero-subtitle {
+        font-size: 16px;
+        line-height: 1.6;
+
+        margin-bottom: 34px;
+    }
+
+    .hero .button {
+        min-height: 54px;
+        padding: 13px 28px;
+
+        font-size: 15px;
+    }
+
+    .hero-waves {
+        height: 150px;
+    }
+
+
+    /* Introduction */
+
+    .intro-section {
+        padding: 48px 28px 55px;
+    }
+
+    .intro-section h2 {
+        font-size: 43px;
+        line-height: 1.05;
+
+        margin-bottom: 20px;
+    }
+
+    .intro-section p {
+        font-size: 17px;
+        line-height: 1.6;
+    }
+
+    .intro-section .gold-line {
+        width: 100px;
+        margin-top: 22px;
+    }
+
+
+    /* Programs */
+
+    .programs-section {
+        padding: 48px 20px 65px;
+    }
+
+    .section-heading {
+        margin-bottom: 26px;
+    }
+
+    .section-heading h2 {
+        font-size: 43px;
+        margin-bottom: 16px;
+    }
+
+    .section-heading p {
+        font-size: 16px;
+        line-height: 1.55;
+    }
+
+    .section-heading .gold-line {
+        margin-top: 20px;
+    }
+
+    .program-list {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .program-card {
+        gap: 18px;
+
+        padding: 18px;
+
+        min-height: 155px;
+        border-radius: 22px;
+    }
+
+    .program-icon {
+        flex: 0 0 100px;
+
+        width: 100px;
+        height: 100px;
+    }
+
+    .program-icon svg {
+        width: 60px;
+        height: 60px;
+    }
+
+    .program-info h3 {
+        font-size: 24px;
+        line-height: 1.1;
+
+        margin-bottom: 7px;
+    }
+
+    .program-info p {
+        font-size: 14px;
+        line-height: 1.4;
+
+        margin-bottom: 7px;
+    }
+
+    .text-link {
+        font-size: 14px;
+    }
+
+
+    /* Booking */
+
+    .booking-section {
+        padding: 65px 25px;
+    }
+
+    .booking-section h2 {
+        font-size: 42px;
+    }
+
+    .booking-section p:not(.eyebrow) {
+        font-size: 15px;
+    }
+
+
+    /* Footer */
+
+    .site-footer {
+        padding: 45px 20px 22px;
+    }
+
+    .footer-links {
+        gap: 18px;
+    }
+
+}
+
+
+/* =========================================
+   12. SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+
+    .hero h1 {
+        font-size: 40px;
+    }
+
+    .program-card {
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .program-icon {
+        flex-basis: 78px;
+        width: 78px;
+        height: 78px;
+    }
+
+    .program-icon svg {
+        width: 48px;
+        height: 48px;
+    }
+
+    .program-info h3 {
+        font-size: 21px;
+    }
+
+}
+
+
+/* =========================================
+   13. ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+
+}
