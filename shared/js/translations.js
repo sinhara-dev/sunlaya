@@ -1,8 +1,16 @@
 export const translations = {
     en: {
         pageTitle: "Sunlaya | Mind Power Training Center",
+        logo: "SUNLAYA",
+        
+        journeyTowardsBetterYouTitle: "A journey towards a better you.",
+        journeyTowardsBetterYouDescription: " Discover your potential. Create positive change.",
+        
+        calmerSpageToGroTitle: "A calmer space to grow.",
+        calmerSpageToGroDescription: "Personalized coaching and guidance for a more balanced, fulfilling life.",
+
         programsHeading: "Our Programs",
-        programsSubtitle: "Explore the possibilities within you.",
+        programsSubtitle: "Thoughtfully designed programs to support your personal and professional growth.",
 
         programStressTitle: "Stress & Tension Relief",
         programStressDescription:
@@ -44,14 +52,27 @@ export const translations = {
         programSocialDescription:
             "Cultivate purity and growth in social and spiritual life.",
 
+        journeyBeginsHereHeading: "TAKE THE FIRST STEP",
+        journeyBeginsHereTitle: "Your journey begins here.",
+        journeyBeginsHereDescription:
+            "Take a step towards meaningful personal growth.",  
+
         learnMore: "Learn more",
         bookSession: "Book a session",
     },
 
     ml: {
-        pageTitle: "സൺലയ | മൈൻഡ് പവർ ട്രെയിനിംഗ് സെന്റർ",
+        pageTitle: "സുൻലയ | മൈൻഡ് പവർ ട്രെയിനിംഗ് സെന്റർ",
+        logo: "സുൻലയ",
+
+        journeyTowardsBetterYouTitle: "നിങ്ങളെ കൂടുതൽ മെച്ചപ്പെടുത്തുന്നതിലേക്കുള്ള ഒരു യാത്ര.",
+        journeyTowardsBetterYouDescription: "നിങ്ങളുടെ കഴിവുകൾ കണ്ടെത്തൂ. ക്രിയാത്മകമായ മാറ്റം സൃഷ്ടിക്കൂ.",
+
+        calmerSpageToGroTitle: "വളരാൻ കൂടുതൽ ശാന്തമായ ഒരിടം.",
+        calmerSpageToGroDescription: "കൂടുതൽ സന്തുലിതവും സംതൃപ്തവുമായ ജീവിതത്തിനായി വ്യക്തിഗത പരിശീലനവും മാർഗ്ഗനിർദ്ദേശവും.",
+
         programsHeading: "ഞങ്ങളുടെ പ്രോഗ്രാമുകൾ",
-        programsSubtitle: "നിങ്ങളിലുള്ള സാധ്യതകൾ കണ്ടെത്താം.",
+        programsSubtitle: "നിങ്ങളുടെ വ്യക്തിപരവും തൊഴിൽപരവുമായ വളർച്ചയെ പിന്തുണയ്ക്കുന്നതിനായി ചിന്താപൂർവ്വം രൂപകൽപ്പന ചെയ്ത പരിപാടികൾ.",
 
         programStressTitle: "മാനസിക സമ്മർദ്ദത്തിൽ നിന്ന് മോചനം",
         programStressDescription:
@@ -92,6 +113,10 @@ export const translations = {
         programSocialTitle: "സാമൂഹിക, ആത്മീയ വളർച്ച",
         programSocialDescription:
             "മറ്റ് സാമൂഹ്യ ആത്മീയ വിഷയങ്ങളിൽ പരിശുദ്ധി നേടാൻ",
+
+        journeyBeginsHereHeading: "TAKE THE FIRST STEP",
+        journeyBeginsHereTitle: "നിങ്ങളുടെ യാത്ര ഇവിടെ തുടങ്ങുന്നു.",
+        journeyBeginsHereDescription:"അർത്ഥവത്തായ വ്യക്തിഗത വളർച്ചയിലേക്കൊരു ചുവടുവെക്കൂ.",  
 
         learnMore: "കൂടുതൽ അറിയാം",
         bookSession: "സെഷൻ ബുക്ക് ചെയ്യാം",

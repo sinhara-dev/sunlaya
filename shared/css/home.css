@@ -123,6 +123,7 @@ section {
     border: none;
     background: transparent;
     padding: 6px 4px;
+    margin-left: auto;
 
     color: var(--color-text-secondary);
     font-family: var(--font-body);
