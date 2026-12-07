@@ -65,7 +65,7 @@ export const translations = {
         pageTitle: "സുൻലയ | മൈൻഡ് പവർ ട്രെയിനിംഗ് സെന്റർ",
         logo: "സുൻലയ",
 
-        journeyTowardsBetterYouTitle: "നിങ്ങളെ കൂടുതൽ മെച്ചപ്പെടുത്തുന്നതിലേക്കുള്ള ഒരു യാത്ര.",
+        journeyTowardsBetterYouTitle: "മികച്ച നിങ്ങളിലേക്കുള്ള ഒരു യാത്ര.",
         journeyTowardsBetterYouDescription: "നിങ്ങളുടെ കഴിവുകൾ കണ്ടെത്തൂ. ക്രിയാത്മകമായ മാറ്റം സൃഷ്ടിക്കൂ.",
 
         calmerSpageToGroTitle: "വളരാൻ കൂടുതൽ ശാന്തമായ ഒരിടം.",
