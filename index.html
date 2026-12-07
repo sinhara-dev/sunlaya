@@ -5,6 +5,7 @@
     <link rel="icon" href="assets/icons/favicon.ico" />
     <!-- <link rel="manifest" href="manifest.json" /> -->
 
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Force full-screen mode for Apple iOS Safari -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -25,12 +26,426 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="pages/home/home.css" />
+    <link rel="stylesheet" href="shared/css/home.css" />
 </head>
 
 <body>
-    <div id="home"></div>
-    <script type="module" src="main.js"></script>
+    <!-- Header -->
+    <header class="site-header">
+        <a href="#" class="logo">SUNLAYA</a>
+
+        <button type="button" id="language-toggle" class="language-toggle" aria-label="Change language">
+            മലയാളം
+        </button>
+
+        <!-- CSS-only mobile menu -->
+        <input type="checkbox" id="menu-toggle" class="menu-toggle">
+
+        <label for="menu-toggle" class="menu-button" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </label>
+
+        <nav class="navigation">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#programs">Programs</a>
+            <a href="#contact">Contact</a>
+            <a href="#booking" class="nav-cta">Book a Session</a>
+        </nav>
+    </header>
+
+
+    <main>
+
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+
+            <div class="hero-content">
+
+                <p class="eyebrow">
+                    MIND POWER TRAINING CENTER
+                </p>
+
+                <div class="gold-line"></div>
+
+                <h1>
+                    A journey towards<br>
+                    a better you.
+                </h1>
+
+                <p class="hero-subtitle">
+                    Discover your potential. Create positive change.
+                </p>
+
+                <a href="pages/booking/booking.html" class="button button-primary">
+                    Book a Session
+                    <span aria-hidden="true">→</span>
+                </a>
+
+            </div>
+
+            <!-- Decorative landscape waves -->
+            <div class="hero-waves" aria-hidden="true">
+                <svg viewBox="0 0 900 240" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+
+                    <path d="M0 100 C180 40 310 180 470 150
+                             C650 115 740 20 900 0
+                             L900 240 L0 240 Z" fill="#DCE4D3" opacity="0.65" />
+
+                    <path d="M0 145 C170 95 310 220 500 180
+                             C680 145 760 75 900 50
+                             L900 240 L0 240 Z" fill="#C9D5C5" opacity="0.55" />
+
+                    <path d="M0 190 C200 155 330 230 520 205
+                             C690 180 790 120 900 105
+                             L900 240 L0 240 Z" fill="#AEBFA9" opacity="0.35" />
+
+                </svg>
+            </div>
+
+        </section>
+
+
+        <!-- Introduction Section -->
+        <section class="intro-section" id="about">
+
+            <div class="section-content">
+
+                <h2>
+                    A calmer space to grow.
+                </h2>
+
+                <p>
+                    Personalized coaching and guidance for a more
+                    balanced, fulfilling life.
+                </p>
+
+                <div class="gold-line"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Programs Section -->
+        <section class="programs-section" id="programs">
+
+            <div class="section-heading">
+
+                <h2>Our Programs</h2>
+
+                <p>
+                    Thoughtfully designed programs to support
+                    your personal and professional growth.
+                </p>
+
+                <div class="gold-line"></div>
+
+            </div>
+
+
+            <div class="program-list">
+
+                <!-- Program 4: Stress & Tension Relief -->
+                <article class="program-card">
+                    <div class="program-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M10 25C16 19 22 19 28 25C34 31 40 31 46 25" stroke="#718675" stroke-width="3"
+                                stroke-linecap="round" />
+                            <path d="M10 35C16 29 22 29 28 35C34 41 40 41 46 35" stroke="#29483B" stroke-width="3"
+                                stroke-linecap="round" />
+                            <path d="M32 10V17M32 47V54M17 12L21 18M43 46L47 52" stroke="#29483B" stroke-width="3"
+                                stroke-linecap="round" />
+                            <circle cx="32" cy="32" r="25" stroke="#718675" stroke-width="2" opacity=".45" />
+                        </svg>
+                    </div>
+                    <div class="program-info">
+                        <h3 data-i18n="programStressTitle">Stress &amp; Tension Relief</h3>
+                        <p data-i18n="programStressDescription">Find freedom from mental stress and everyday tension.
+                        </p>
+                        <a href="./pages/booking/booking.html" class="text-link">
+                            <span data-i18n="learnMore">Learn more</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- Program 5: Family & Relationship Harmony -->
+                <article class="program-card">
+                    <div class="program-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="32" cy="17" r="7" fill="#718675" />
+                            <circle cx="15" cy="25" r="5" fill="#29483B" />
+                            <circle cx="49" cy="25" r="5" fill="#29483B" />
+                            <path d="M20 51C20 39 25 32 32 32C39 32 44 39 44 51" fill="#718675" opacity=".8" />
+                            <path d="M4 49C4 40 8 34 15 34C19 34 22 36 24 40" stroke="#29483B" stroke-width="3"
+                                stroke-linecap="round" />
+                            <path d="M60 49C60 40 56 34 49 34C45 34 42 36 40 40" stroke="#29483B" stroke-width="3"
+                                stroke-linecap="round" />
+                            <path d="M26 52H38" stroke="#29483B" stroke-width="3" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="program-info">
+                        <h3 data-i18n="programFamilyTitle">Family &amp; Relationship Harmony</h3>
+                        <p data-i18n="programFamilyDescription">Build stronger relationships and resolve family
+                            challenges.</p>
+                        <a href="./pages/booking/booking.html" class="text-link">
+                            <span data-i18n="learnMore">Learn more</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- Program 6: Financial Growth -->
+                <article class="program-card">
+                    <div class="program-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="25" cy="37" r="17" fill="#718675" opacity=".85" />
+                            <circle cx="25" cy="37" r="11" stroke="#29483B" stroke-width="2.5" />
+                            <path d="M25 29V45M30 32C28 29 21 29 20 33C19 37 30 36 30 41C30 45 23 46 20 42"
+                                stroke="#29483B" stroke-width="2" stroke-linecap="round" />
+                            <path d="M35 27L48 14M38 14H48V24" stroke="#29483B" stroke-width="3" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path d="M39 35V50M47 29V50M55 22V50" stroke="#718675" stroke-width="3"
+                                stroke-linecap="round" />
+                            <path d="M36 53H58" stroke="#29483B" stroke-width="2.5" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="program-info">
+                        <h3 data-i18n="programFinancialTitle">Financial Growth</h3>
+                        <p data-i18n="programFinancialDescription">Overcome financial challenges and move towards
+                            progress.</p>
+                        <a href="./pages/booking/booking.html" class="text-link">
+                            <span data-i18n="learnMore">Learn more</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- Program 7: Health & Well-being -->
+                <article class="program-card">
+                    <div class="program-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M32 52C24 45 12 36 12 25C12 15 24 10 32 21C40 10 52 15 52 25C52 36 40 45 32 52Z"
+                                fill="#718675" />
+                            <path d="M13 32H23L28 23L35 41L40 32H51" stroke="#29483B" stroke-width="2.8"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <div class="program-info">
+                        <h3 data-i18n="programHealthTitle">Health &amp; Well-being</h3>
+                        <p data-i18n="programHealthDescription">Work towards better well-being and a healthier life.</p>
+                        <a href="./pages/booking/booking.html" class="text-link">
+                            <span data-i18n="learnMore">Learn more</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- Program 8: Career & Professional Success -->
+                <article class="program-card">
+                    <div class="program-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="9" y="23" width="46" height="30" rx="4" stroke="#29483B" stroke-width="3" />
+                            <path d="M23 23V17C23 14.8 24.8 13 27 13H37C39.2 13 41 14.8 41 17V23" stroke="#718675"
+                                stroke-width="3" stroke-linecap="round" />
+                            <path d="M9 35H55M27 35V40H37V35" stroke="#29483B" stroke-width="3"
+                                stroke-linejoin="round" />
+                            <path d="M22 18L27 13L32 18L37 13L42 18" stroke="#718675" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <div class="program-info">
+                        <h3 data-i18n="programCareerTitle">Career &amp; Professional Success</h3>
+                        <p data-i18n="programCareerDescription">Find direction and achieve success in work and career.
+                        </p>
+                        <a href="./pages/booking/booking.html" class="text-link">
+                            <span data-i18n="learnMore">Learn more</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- Program 9: Student Excellence -->
+                <article class="program-card">
+                    <div class="program-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7 23L32 11L57 23L32 35L7 23Z" fill="#718675" />
+                            <path d="M17 28V40C17 44 24 49 32 49C40 49 47 44 47 40V28" stroke="#29483B" stroke-width="3"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M57 23V39" stroke="#29483B" stroke-width="3" stroke-linecap="round" />
+                            <circle cx="57" cy="43" r="3" fill="#29483B" />
+                            <path d="M23 20L32 24L41 20" stroke="#29483B" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="program-info">
+                        <h3 data-i18n="programStudentTitle">Student Excellence</h3>
+                        <p data-i18n="programStudentDescription">Support academic achievement and personality
+                            development.</p>
+                        <a href="./pages/booking/booking.html" class="text-link">
+                            <span data-i18n="learnMore">Learn more</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- Program 10: Emotional Well-being -->
+                <article class="program-card">
+                    <div class="program-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M32 9V55M17 17H47" stroke="#29483B" stroke-width="3" stroke-linecap="round" />
+                            <path d="M17 17L8 36H26L17 17Z" fill="#718675" />
+                            <path d="M47 17L38 36H56L47 17Z" fill="#718675" />
+                            <path d="M8 36C9 43 25 43 26 36M38 36C39 43 55 43 56 36" stroke="#29483B" stroke-width="2"
+                                stroke-linecap="round" />
+                            <path d="M22 55H42" stroke="#29483B" stroke-width="3" stroke-linecap="round" />
+                            <circle cx="32" cy="17" r="4" fill="#718675" />
+                        </svg>
+                    </div>
+                    <div class="program-info">
+                        <h3 data-i18n="programEmotionalTitle">Emotional Well-being</h3>
+                        <p data-i18n="programEmotionalDescription">Navigate fear, anger, embarrassment and difficult
+                            emotions.</p>
+                        <a href="./pages/booking/booking.html" class="text-link">
+                            <span data-i18n="learnMore">Learn more</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- Program 11: Language Confidence -->
+                <article class="program-card">
+                    <div class="program-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M8 13H39C42 13 44 15 44 18V36C44 39 42 41 39 41H25L15 50V41H8C5 41 3 39 3 36V18C3 15 5 13 8 13Z"
+                                fill="#718675" opacity=".85" />
+                            <path d="M24 23H35M24 30H35" stroke="#29483B" stroke-width="2.5" stroke-linecap="round" />
+                            <path d="M34 28H54C57 28 59 30 59 33V46C59 49 57 51 54 51H49V57L41 51H34" fill="#F4F1E8"
+                                stroke="#29483B" stroke-width="2.5" stroke-linejoin="round" />
+                            <path d="M40 38H52M40 44H49" stroke="#718675" stroke-width="2.5" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="program-info">
+                        <h3 data-i18n="programLanguageTitle">Language Confidence</h3>
+                        <p data-i18n="programLanguageDescription">Develop confidence in speaking English and Hindi.</p>
+                        <a href="./pages/booking/booking.html" class="text-link">
+                            <span data-i18n="learnMore">Learn more</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- Program 12: Business Success -->
+                <article class="program-card">
+                    <div class="program-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 53V28H23V53M23 53V17H41V53M41 53V35H55V53" fill="#718675" opacity=".65" />
+                            <path d="M9 53V28H23V53M23 53V17H41V53M41 53V35H55V53" stroke="#29483B" stroke-width="2.8"
+                                stroke-linejoin="round" />
+                            <path d="M28 24H36M28 31H36M28 38H36" stroke="#F4F1E8" stroke-width="2"
+                                stroke-linecap="round" />
+                            <path d="M7 53H57" stroke="#29483B" stroke-width="3" stroke-linecap="round" />
+                            <path d="M13 22L26 11L34 16L50 6M42 6H50V14" stroke="#29483B" stroke-width="2.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <div class="program-info">
+                        <h3 data-i18n="programBusinessTitle">Business Success</h3>
+                        <p data-i18n="programBusinessDescription">Build confidence and direction for successful business
+                            ventures.</p>
+                        <a href="./pages/booking/booking.html" class="text-link">
+                            <span data-i18n="learnMore">Learn more</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- Program 13: Social & Spiritual Growth -->
+                <article class="program-card">
+                    <div class="program-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M32 52C21 44 17 35 21 27C26 30 30 35 32 42C34 35 38 30 43 27C47 35 43 44 32 52Z"
+                                fill="#718675" />
+                            <path d="M32 52C25 42 26 31 32 22C38 31 39 42 32 52Z" fill="#29483B" />
+                            <path d="M32 22V9M23 17L18 12M41 17L46 12" stroke="#29483B" stroke-width="2.5"
+                                stroke-linecap="round" />
+                            <path d="M15 53H49" stroke="#29483B" stroke-width="3" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="program-info">
+                        <h3 data-i18n="programSocialTitle">Social &amp; Spiritual Growth</h3>
+                        <p data-i18n="programSocialDescription">Cultivate purity and growth in social and spiritual
+                            life.</p>
+                        <a href="./pages/booking/booking.html" class="text-link">
+                            <span data-i18n="learnMore">Learn more</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- Booking Call to Action -->
+        <section class="booking-section" id="booking">
+
+            <div class="booking-content">
+
+                <p class="eyebrow">TAKE THE FIRST STEP</p>
+
+                <h2>
+                    Your journey begins here.
+                </h2>
+
+                <p>
+                    Take a step towards meaningful personal growth.
+                </p>
+
+                <a href="#" class="button button-light">
+                    Explore Booking
+                    <span aria-hidden="true">→</span>
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="site-footer" id="contact">
+
+        <a href="#home" class="footer-logo">SUNLAYA</a>
+
+        <p>Mind Power Training Center</p>
+
+        <div class="footer-links">
+            <a href="#about">About</a>
+            <a href="#programs">Programs</a>
+            <a href="#booking">Booking</a>
+        </div>
+
+        <p class="copyright">
+            © 2026 Sunlaya. All rights reserved.
+        </p>
+
+    </footer>
+    <script type="module" src="./shared/js/language.js"></script>
 </body>
 
 </html>

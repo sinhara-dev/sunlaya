@@ -1,0 +1,690 @@
+
+/* =========================================
+   1. BOOKING HERO
+========================================= */
+
+.booking-hero {
+    position: relative;
+    min-height: 310px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+    padding: 55px 24px 100px;
+
+    text-align: center;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(234, 230, 217, 0.6),
+            transparent 55%
+        ),
+        linear-gradient(
+            135deg,
+            #F4F1E8 0%,
+            #F1EFDF 55%,
+            #E3E9DE 100%
+        );
+}
+
+.booking-hero-content {
+    position: relative;
+    z-index: 2;
+
+    max-width: 750px;
+}
+
+.booking-hero .eyebrow {
+    margin-bottom: 18px;
+}
+
+.booking-hero .gold-line {
+    width: 75px;
+    margin: 18px auto 22px;
+}
+
+.booking-hero h1 {
+    font-size: clamp(42px, 5vw, 62px);
+    line-height: 1.05;
+
+    margin-bottom: 16px;
+}
+
+.booking-hero-content > p:last-child {
+    max-width: 560px;
+    margin: auto;
+
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.booking-decoration {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100px;
+
+    pointer-events: none;
+}
+
+.booking-decoration svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+
+/* =========================================
+   2. MAIN BOOKING LAYOUT
+========================================= */
+
+.booking-main {
+    padding: 65px 24px 85px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #EAEBDD 0%,
+            #F4F1E8 35%,
+            #F4F1E8 100%
+        );
+}
+
+.booking-layout {
+    width: 100%;
+    max-width: 1150px;
+
+    margin: auto;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 30px;
+
+    align-items: start;
+}
+
+
+/* =========================================
+   3. BOOKING FORM CARD
+========================================= */
+
+.booking-form-card {
+    background: var(--color-white);
+
+    padding: 38px;
+
+    border: 1px solid #E7E5DB;
+    border-radius: 18px;
+
+    box-shadow:
+        0 10px 40px rgba(41, 72, 59, 0.055);
+}
+
+.form-heading {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    padding-bottom: 28px;
+    margin-bottom: 28px;
+
+    border-bottom: 1px solid #EAE9E1;
+}
+
+.form-step {
+    width: 48px;
+    height: 48px;
+
+    flex: 0 0 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: var(--color-pale-sage);
+    color: var(--color-green);
+
+    font-family: var(--font-heading);
+    font-size: 24px;
+}
+
+.form-heading h2 {
+    font-size: 34px;
+    line-height: 1.1;
+
+    margin-bottom: 5px;
+}
+
+.form-heading p {
+    font-size: 14px;
+}
+
+
+/* =========================================
+   4. FORM SECTIONS
+========================================= */
+
+.form-section {
+    padding-bottom: 28px;
+    margin-bottom: 28px;
+
+    border-bottom: 1px solid #EAE9E1;
+}
+
+.form-section:last-of-type {
+    margin-bottom: 0;
+}
+
+.form-section h3 {
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+
+    color: var(--color-green);
+
+    margin-bottom: 20px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+
+/* =========================================
+   5. INPUTS AND LABELS
+========================================= */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-width: 0;
+}
+
+.form-group label {
+    color: var(--color-charcoal);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.optional {
+    color: #92978F;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+
+    padding: 13px 14px;
+
+    border: 1px solid #DCDDD2;
+    border-radius: 8px;
+
+    background: #FAF9F5;
+    color: var(--color-charcoal);
+
+    font-family: var(--font-body);
+    font-size: 14px;
+
+    outline: none;
+
+    transition:
+        border-color var(--transition),
+        box-shadow var(--transition),
+        background var(--transition);
+}
+
+.form-group input,
+.form-group select {
+    min-height: 49px;
+}
+
+.form-group textarea {
+    min-height: 115px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #A1A49C;
+    opacity: 1;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--color-sage);
+    background: #FFFFFF;
+
+    box-shadow:
+        0 0 0 3px rgba(113, 134, 117, 0.12);
+}
+
+.form-group select {
+    cursor: pointer;
+}
+
+.field-hint {
+    margin-top: 12px;
+
+    color: #858C81;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   6. FORM SUBMIT
+========================================= */
+
+.form-submit {
+    padding-top: 28px;
+}
+
+.form-submit .button {
+    width: 100%;
+    min-height: 54px;
+
+    border: none;
+    cursor: pointer;
+}
+
+.form-submit > p {
+    margin-top: 13px;
+
+    text-align: center;
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   7. BOOKING SIDEBAR
+========================================= */
+
+.booking-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.sidebar-card {
+    padding: 27px 24px;
+
+    background: rgba(255, 255, 255, 0.75);
+
+    border: 1px solid #E7E5DB;
+    border-radius: 14px;
+}
+
+.sidebar-icon {
+    width: 55px;
+    height: 55px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 18px;
+
+    background: var(--color-pale-sage);
+    border-radius: 50%;
+}
+
+.sidebar-icon svg {
+    width: 36px;
+    height: 36px;
+}
+
+.sidebar-card h3,
+.booking-help h3 {
+    font-size: 25px;
+    line-height: 1.15;
+
+    margin-bottom: 10px;
+}
+
+.sidebar-card p,
+.booking-help > p:not(.help-label) {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* Contact help panel */
+
+.booking-help {
+    padding: 27px 24px;
+
+    background: var(--color-green);
+
+    border-radius: 14px;
+}
+
+.help-label {
+    color: var(--color-gold);
+
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+
+    margin-bottom: 12px;
+}
+
+.booking-help h3 {
+    color: var(--color-ivory);
+}
+
+.booking-help > p:not(.help-label) {
+    color: #DCE4D3;
+    margin-bottom: 18px;
+}
+
+.booking-help .text-link {
+    color: var(--color-gold);
+    font-size: 13px;
+}
+
+
+/* =========================================
+   8. CLOSING SECTION
+========================================= */
+
+.booking-closing {
+    padding: 65px 24px 75px;
+
+    text-align: center;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 100%,
+            rgba(201, 213, 197, 0.45),
+            transparent 65%
+        ),
+        var(--color-ivory);
+}
+
+.booking-closing > p {
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.booking-closing .gold-line {
+    width: 65px;
+    margin: 18px auto;
+}
+
+.booking-closing h2 {
+    font-size: 42px;
+}
+
+
+/* =========================================
+   9. TABLET
+========================================= */
+
+@media (max-width: 1023px) {
+
+    .booking-layout {
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 20px;
+    }
+
+    .booking-form-card {
+        padding: 28px;
+    }
+
+    .sidebar-card,
+    .booking-help {
+        padding: 22px 18px;
+    }
+
+}
+
+
+/* =========================================
+   10. MOBILE
+========================================= */
+
+@media (max-width: 767px) {
+
+    .booking-hero {
+        min-height: 290px;
+        padding: 50px 24px 85px;
+    }
+
+    .booking-hero .eyebrow {
+        font-size: 11px;
+        letter-spacing: 1.8px;
+    }
+
+    .booking-hero h1 {
+        font-size: 44px;
+        line-height: 1.02;
+    }
+
+    .booking-hero-content > p:last-child {
+        font-size: 14px;
+    }
+
+    .booking-decoration {
+        height: 75px;
+    }
+
+
+    /* Main layout */
+
+    .booking-main {
+        padding: 30px 16px 55px;
+    }
+
+    .booking-layout {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+
+    /* Form */
+
+    .booking-form-card {
+        padding: 23px 19px;
+
+        border-radius: 16px;
+    }
+
+    .form-heading {
+        gap: 13px;
+
+        padding-bottom: 22px;
+        margin-bottom: 24px;
+    }
+
+    .form-step {
+        width: 42px;
+        height: 42px;
+        flex-basis: 42px;
+
+        font-size: 21px;
+    }
+
+    .form-heading h2 {
+        font-size: 30px;
+    }
+
+    .form-heading p {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .form-section {
+        padding-bottom: 23px;
+        margin-bottom: 23px;
+    }
+
+    .form-section h3 {
+        font-size: 15px;
+        margin-bottom: 16px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .form-group {
+        gap: 7px;
+    }
+
+    .form-group label {
+        font-size: 13px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+        min-height: 50px;
+    }
+
+    .form-group textarea {
+        min-height: 105px;
+    }
+
+    .field-hint {
+        font-size: 11px;
+    }
+
+    .form-submit {
+        padding-top: 22px;
+    }
+
+    .form-submit .button {
+        min-height: 52px;
+        font-size: 14px;
+    }
+
+    .form-submit > p {
+        font-size: 11px;
+    }
+
+
+    /* Sidebar */
+
+    .booking-sidebar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .sidebar-card {
+        padding: 19px 16px;
+    }
+
+    .sidebar-icon {
+        width: 46px;
+        height: 46px;
+        margin-bottom: 14px;
+    }
+
+    .sidebar-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .sidebar-card h3 {
+        font-size: 21px;
+    }
+
+    .sidebar-card p {
+        font-size: 12px;
+    }
+
+    .booking-help {
+        grid-column: 1 / -1;
+        padding: 23px;
+    }
+
+    .booking-help h3 {
+        font-size: 27px;
+    }
+
+
+    /* Closing */
+
+    .booking-closing {
+        padding: 50px 22px 60px;
+    }
+
+    .booking-closing > p {
+        font-size: 13px;
+    }
+
+    .booking-closing h2 {
+        font-size: 38px;
+    }
+
+}
+
+
+/* =========================================
+   11. SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+
+    .booking-hero h1 {
+        font-size: 39px;
+    }
+
+    .booking-form-card {
+        padding: 20px 15px;
+    }
+
+    .booking-sidebar {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-help {
+        grid-column: auto;
+    }
+
+}
+
+
+/* =========================================
+   12. ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
+
+}

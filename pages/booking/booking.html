@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" href="../../assets/icons/favicon.ico" />
+    <!-- <link rel="manifest" href="manifest.json" /> -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Force full-screen mode for Apple iOS Safari -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Sunlaya" />
+
+    <!-- Force full-screen mode for Android Chrome -->
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <meta name="theme-color" content="#F4F1E8">
+    <meta name="description" content="Sunlaya - Mind power training center">
+    <title>Book a Session | Sunlaya</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Shared design system -->
+    <link rel="stylesheet" href="../../shared/css/home.css">
+
+    <!-- Booking page styles -->
+    <link rel="stylesheet" href="booking.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="site-header">
+
+        <a href="../../index.html" class="logo">SUNLAYA</a>
+
+        <button type="button" id="language-toggle" class="language-toggle" aria-label="Switch to Malayalam">
+            മലയാളം
+        </button>
+
+        <input type="checkbox" id="menu-toggle" class="menu-toggle">
+
+        <label for="menu-toggle"
+               class="menu-button"
+               aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </label>
+
+        <nav class="navigation">
+            <a href="../../index.html">Home</a>
+            <a href="../../index.html#about">About</a>
+            <a href="../../index.html#programs">Programs</a>
+            <a href="../../index.html#contact">Contact</a>
+        </nav>
+
+    </header>
+
+
+    <main>
+
+        <!-- Booking Introduction -->
+        <section class="booking-hero">
+
+            <div class="booking-hero-content">
+
+                <p class="eyebrow">YOUR JOURNEY STARTS HERE</p>
+
+                <div class="gold-line"></div>
+
+                <h1>Let's take the first step.</h1>
+
+                <p>
+                    Choose a program, find a convenient time,
+                    and begin your journey towards positive change.
+                </p>
+
+            </div>
+
+            <div class="booking-decoration" aria-hidden="true">
+                <svg viewBox="0 0 700 150"
+                     preserveAspectRatio="none"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <path d="M0 80 C150 10 250 130 390 90
+                             C510 55 590 20 700 0
+                             L700 150 L0 150 Z"
+                          fill="#DCE4D3"
+                          opacity=".65"/>
+
+                    <path d="M0 110 C170 55 280 150 430 120
+                             C550 95 620 55 700 45
+                             L700 150 L0 150 Z"
+                          fill="#C9D5C5"
+                          opacity=".55"/>
+
+                </svg>
+            </div>
+
+        </section>
+
+
+        <!-- Booking Content -->
+        <section class="booking-main">
+
+            <div class="booking-layout">
+
+                <!-- Booking Form -->
+                <div class="booking-form-card">
+
+                    <div class="form-heading">
+                        <span class="form-step">01</span>
+
+                        <div>
+                            <h2>Book your session</h2>
+                            <p>Tell us a little about what you're looking for.</p>
+                        </div>
+                    </div>
+
+
+                    <form class="booking-form">
+
+                        <!-- Personal Information -->
+                        <div class="form-section">
+
+                            <h3>Your details</h3>
+
+                            <div class="form-grid">
+
+                                <div class="form-group full-width">
+                                    <label for="customer-name">
+                                        Full name
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="customer-name"
+                                        name="customer-name"
+                                        placeholder="Enter your full name"
+                                    >
+                                </div>
+
+
+                                <div class="form-group">
+                                    <label for="phone">
+                                        Mobile number
+                                    </label>
+
+                                    <input
+                                        type="tel"
+                                        id="phone"
+                                        name="phone"
+                                        placeholder="Enter mobile number"
+                                    >
+                                </div>
+
+
+                                <div class="form-group">
+                                    <label for="email">
+                                        Email address
+                                        <span class="optional">(Optional)</span>
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        id="email"
+                                        name="email"
+                                        placeholder="Enter email address"
+                                    >
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Program Information -->
+                        <div class="form-section">
+
+                            <h3>Choose your program</h3>
+
+                            <div class="form-grid">
+
+                                <div class="form-group full-width">
+                                    <label for="program">
+                                        Select a program
+                                    </label>
+
+                                    <select id="program" name="program">
+                                        <option value="">Choose a program</option>
+                                        <option>Program option 1</option>
+                                        <option>Program option 2</option>
+                                        <option>Program option 3</option>
+                                    </select>
+                                </div>
+
+
+                                <div class="form-group full-width">
+                                    <label for="trainer">
+                                        Preferred trainer
+                                    </label>
+
+                                    <select id="trainer" name="trainer">
+                                        <option value="">Select a trainer</option>
+                                        <option>Trainer option 1</option>
+                                        <option>Trainer option 2</option>
+                                    </select>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Date and Time -->
+                        <div class="form-section">
+
+                            <h3>Choose a convenient time</h3>
+
+                            <div class="form-grid">
+
+                                <div class="form-group">
+                                    <label for="booking-date">
+                                        Preferred date
+                                    </label>
+
+                                    <input
+                                        type="date"
+                                        id="booking-date"
+                                        name="booking-date"
+                                    >
+                                </div>
+
+
+                                <div class="form-group">
+                                    <label for="booking-time">
+                                        Available time
+                                    </label>
+
+                                    <select id="booking-time" name="booking-time">
+                                        <option value="">Select a time</option>
+                                        <option>09:00 AM</option>
+                                        <option>10:00 AM</option>
+                                        <option>11:00 AM</option>
+                                        <option>02:00 PM</option>
+                                        <option>03:00 PM</option>
+                                        <option>04:00 PM</option>
+                                    </select>
+                                </div>
+
+                            </div>
+
+                            <p class="field-hint">
+                                Available time slots will be shown after
+                                selecting your program, trainer and date.
+                            </p>
+
+                        </div>
+
+
+                        <!-- Additional Information -->
+                        <div class="form-section">
+
+                            <h3>Anything you'd like us to know?</h3>
+
+                            <div class="form-group full-width">
+
+                                <label for="message">
+                                    Message
+                                    <span class="optional">(Optional)</span>
+                                </label>
+
+                                <textarea
+                                    id="message"
+                                    name="message"
+                                    rows="4"
+                                    placeholder="Tell us if you have any questions or preferences..."
+                                ></textarea>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Submit -->
+                        <div class="form-submit">
+
+                            <button type="button" class="button button-primary">
+                                Continue with Booking
+                                <span aria-hidden="true">→</span>
+                            </button>
+
+                            <p>
+                                Your details will only be used for
+                                your booking and communication.
+                            </p>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- Side Information -->
+                <aside class="booking-sidebar">
+
+                    <div class="sidebar-card">
+
+                        <div class="sidebar-icon">
+                            <svg viewBox="0 0 64 64"
+                                 fill="none"
+                                 xmlns="http://www.w3.org/2000/svg">
+
+                                <circle cx="32" cy="32" r="25"
+                                        stroke="#718675"
+                                        stroke-width="2"/>
+
+                                <path d="M32 17V33L43 40"
+                                      stroke="#29483B"
+                                      stroke-width="3"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round"/>
+
+                            </svg>
+                        </div>
+
+                        <h3>Take your time.</h3>
+
+                        <p>
+                            Choose a session that fits comfortably
+                            into your schedule.
+                        </p>
+
+                    </div>
+
+
+                    <div class="sidebar-card">
+
+                        <div class="sidebar-icon">
+                            <svg viewBox="0 0 64 64"
+                                 fill="none"
+                                 xmlns="http://www.w3.org/2000/svg">
+
+                                <path d="M32 7L53 15V29
+                                         C53 43 44 52 32 58
+                                         C20 52 11 43 11 29V15L32 7Z"
+                                      stroke="#718675"
+                                      stroke-width="2.5"
+                                      stroke-linejoin="round"/>
+
+                                <path d="M22 32L29 39L43 24"
+                                      stroke="#29483B"
+                                      stroke-width="3"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round"/>
+
+                            </svg>
+                        </div>
+
+                        <h3>A personal experience.</h3>
+
+                        <p>
+                            Every session is designed around
+                            individual guidance and attention.
+                        </p>
+
+                    </div>
+
+
+                    <div class="booking-help">
+
+                        <p class="help-label">NEED HELP?</p>
+
+                        <h3>We're happy to help.</h3>
+
+                        <p>
+                            Have questions before booking?
+                            Get in touch with our team.
+                        </p>
+
+                        <a href="../../index.html#contact" class="text-link">
+                            Contact Sunlaya →
+                        </a>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </section>
+
+
+        <!-- Closing Section -->
+        <section class="booking-closing">
+
+            <p>
+                Every meaningful journey begins with a single step.
+            </p>
+
+            <div class="gold-line"></div>
+
+            <h2>Make that step yours.</h2>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="site-footer">
+
+        <a href="../../index.html" class="footer-logo">SUNLAYA</a>
+
+        <p>Personal Development & Life Coaching</p>
+
+        <div class="footer-links">
+            <a href="../../index.html">Home</a>
+            <a href="../../index.html#about">About</a>
+            <a href="../../index.html#programs">Programs</a>
+            <a href="../../index.html#contact">Contact</a>
+        </div>
+
+        <p class="copyright">
+            © 2026 Sunlaya. All rights reserved.
+        </p>
+
+    </footer>
+
+</body>
+</html>

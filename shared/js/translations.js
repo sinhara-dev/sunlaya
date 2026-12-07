@@ -1,0 +1,99 @@
+export const translations = {
+    en: {
+        pageTitle: "Sunlaya | Mind Power Training Center",
+        programsHeading: "Our Programs",
+        programsSubtitle: "Explore the possibilities within you.",
+
+        programStressTitle: "Stress & Tension Relief",
+        programStressDescription:
+            "Find freedom from mental stress and everyday tension.",
+
+        programFamilyTitle: "Family & Relationship Harmony",
+        programFamilyDescription:
+            "Build stronger relationships and resolve family challenges.",
+
+        programFinancialTitle: "Financial Growth",
+        programFinancialDescription:
+            "Overcome financial challenges and move towards progress.",
+
+        programHealthTitle: "Health & Well-being",
+        programHealthDescription:
+            "Work towards better well-being and a healthier life.",
+
+        programCareerTitle: "Career & Professional Success",
+        programCareerDescription:
+            "Find direction and achieve success in work and career.",
+
+        programStudentTitle: "Student Excellence",
+        programStudentDescription:
+            "Support academic achievement and personality development.",
+
+        programEmotionalTitle: "Emotional Well-being",
+        programEmotionalDescription:
+            "Navigate fear, anger, embarrassment and difficult emotions.",
+
+        programLanguageTitle: "Language Confidence",
+        programLanguageDescription:
+            "Develop confidence in speaking English and Hindi.",
+
+        programBusinessTitle: "Business Success",
+        programBusinessDescription:
+            "Build confidence and direction for successful business ventures.",
+
+        programSocialTitle: "Social & Spiritual Growth",
+        programSocialDescription:
+            "Cultivate purity and growth in social and spiritual life.",
+
+        learnMore: "Learn more",
+        bookSession: "Book a session",
+    },
+
+    ml: {
+        pageTitle: "സൺലയ | മൈൻഡ് പവർ ട്രെയിനിംഗ് സെന്റർ",
+        programsHeading: "ഞങ്ങളുടെ പ്രോഗ്രാമുകൾ",
+        programsSubtitle: "നിങ്ങളിലുള്ള സാധ്യതകൾ കണ്ടെത്താം.",
+
+        programStressTitle: "മാനസിക സമ്മർദ്ദത്തിൽ നിന്ന് മോചനം",
+        programStressDescription:
+            "മാനസിക സംഘർഷം, ടെൻഷൻ പൂർണമായും ഒഴിവാക്കാൻ.",
+
+        programFamilyTitle: "കുടുംബ ബന്ധങ്ങളിലെ ഐക്യം",
+        programFamilyDescription:
+            "ദാമ്പത്യ കുടുംബ പ്രശ്നങ്ങൾ പരിഹരിക്കാൻ",
+
+        programFinancialTitle: "സാമ്പത്തിക പുരോഗതി",
+        programFinancialDescription:
+            "സാമ്പത്തിക പ്രതിസന്ധി ഒഴിവാക്കാനും പുരോഗതിക്കും",
+
+        programHealthTitle: "ആരോഗ്യവും ക്ഷേമവും",
+        programHealthDescription:
+            "ആരോഗ്യ പ്രശ്നങ്ങൾ പരിഹരിക്കാൻ, സുഖം നേടാൻ",
+
+        programCareerTitle: "തൊഴിൽ, പ്രൊഫഷണൽ വിജയം",
+        programCareerDescription:
+            "വിദ്യാഭ്യാസത്തിലും ജോലിയിലും കരിയറിലും വിജയിക്കാൻ",
+
+        programStudentTitle: "വിദ്യാർത്ഥി മികവ്",
+        programStudentDescription:
+            "വിദ്യാർത്ഥികളുടെ പഠനമികവിനും വ്യക്തിത്വവികാസത്തിനും",
+
+        programEmotionalTitle: "വൈകാരിക ക്ഷേമം",
+        programEmotionalDescription:
+            "പേടി, ചമ്മൽ, ദേഷ്യം, വിഷാദം, നിരാശ എന്നിവയ്ക്ക് പരിഹാരം",
+
+        programLanguageTitle: "ഭാഷാ ആത്മവിശ്വാസം",
+        programLanguageDescription:
+            "ഇംഗ്ലീഷ്, ഹിന്ദി ഭാഷകൾ എളുപ്പത്തിൽ സംസാരിക്കാൻ",
+
+        programBusinessTitle: "ബിസിനസ് വിജയം",
+        programBusinessDescription:
+            "ബിസിനസ് സംരംഭങ്ങൾ വിജയിപ്പിക്കാൻ",
+
+        programSocialTitle: "സാമൂഹിക, ആത്മീയ വളർച്ച",
+        programSocialDescription:
+            "മറ്റ് സാമൂഹ്യ ആത്മീയ വിഷയങ്ങളിൽ പരിശുദ്ധി നേടാൻ",
+
+        learnMore: "കൂടുതൽ അറിയാം",
+        bookSession: "സെഷൻ ബുക്ക് ചെയ്യാം",
+    }
+};
