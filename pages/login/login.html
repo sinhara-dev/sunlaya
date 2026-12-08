@@ -1,0 +1,100 @@
+<!doctype html>
+<html>
+
+<head>
+    <link rel="icon" href="../../assets/icons/favicon.ico" />
+    <!-- <link rel="manifest" href="manifest.json" /> -->
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Force full-screen mode for Apple iOS Safari -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Sunlaya" />
+
+    <!-- Force full-screen mode for Android Chrome -->
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <meta name="theme-color" content="#F4F1E8">
+    <meta name="description" content="Sunlaya - Mind power training center">
+
+    <title>Sunlaya | Mind Power Training Center</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../shared/css/home.css" />
+    <link rel="stylesheet" href="login.css" />
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="site-header">
+        <a href="#" class="logo">SUNLAYA</a>
+
+        <!-- <button type="button" id="language-toggle" class="language-toggle" aria-label="Change language">
+            മലയാളം
+        </button> -->
+
+        <!-- CSS-only mobile menu -->
+        <input type="checkbox" id="menu-toggle" class="menu-toggle">
+
+        <label for="menu-toggle" class="menu-button" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </label>
+
+        <nav class="navigation">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#programs">Programs</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <main class="login-page">
+
+        <section class="login-section">
+
+            <div class="login-card">
+
+                <span class="login-eyebrow">
+                    SUNLAYA MANAGEMENT
+                </span>
+
+                <h1>Welcome Back</h1>
+
+                <p class="login-description">
+                    Sign in to access the Sunlaya management dashboard.
+                </p>
+
+                <div class="login-divider"></div>
+
+                <div id="google-signin-button"></div>
+
+                <p id="login-message" class="login-message" aria-live="polite"></p>
+
+                <p class="login-note">
+                    Access is restricted to authorised Sunlaya staff.
+                </p>
+
+                <a href="../../index.html" class="login-back-link">
+                    ← Back to website
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- <script type="module" src="../../shared/js/language.js"></script> -->
+    <script src="https://accounts.google.com/gsi/client" defer></script>
+    <script src="login.js" defer></script>
+</body>
+
+</html>

@@ -3,7 +3,7 @@
    1. BOOKING HERO
 ========================================= */
 
-.booking-hero {
+/* .booking-hero {
     position: relative;
     min-height: 310px;
 
@@ -44,7 +44,7 @@
 .booking-hero .gold-line {
     width: 75px;
     margin: 18px auto 22px;
-}
+} */
 
 .booking-hero h1 {
     font-size: clamp(42px, 5vw, 62px);

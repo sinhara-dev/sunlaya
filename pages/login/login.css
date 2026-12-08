@@ -1,0 +1,140 @@
+/* =========================================
+   LOGIN PAGE
+========================================= */
+
+.login-page {
+    min-height: calc(100vh - var(--header-height, 82px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 64px var(--page-padding, 64px);
+    background: var(--color-ivory, #F4F1E8);
+}
+
+.login-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 52px 44px;
+    text-align: center;
+
+    background: #FFFFFF;
+    border: 1px solid #E7E5DB;
+    border-radius: 16px;
+
+    box-shadow: 0 8px 30px rgba(41, 72, 59, 0.04);
+}
+
+.login-eyebrow {
+    display: block;
+    margin-bottom: 18px;
+
+    font-family: var(--font-body, "DM Sans"), sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+
+    color: var(--color-sage, #718675);
+}
+
+.login-card h1 {
+    margin: 0 0 12px;
+
+    font-family: var(--font-heading, "Cormorant Garamond"), serif;
+    font-size: 42px;
+    font-weight: 500;
+    line-height: 1.15;
+
+    color: var(--color-green, #29483B);
+}
+
+.login-description {
+    max-width: 300px;
+    margin: 0 auto;
+
+    font-family: var(--font-body, "DM Sans"), sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+
+    color: var(--color-secondary-text, #68766B);
+}
+
+.login-divider {
+    width: 48px;
+    height: 1px;
+    margin: 32px auto;
+
+    background: var(--color-gold, #D6B98C);
+}
+
+/* Google button container */
+
+#google-signin-button {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+}
+
+/* Login status */
+
+.login-message {
+    min-height: 20px;
+    margin: 16px 0 0;
+
+    font-family: var(--font-body, "DM Sans"), sans-serif;
+    font-size: 13px;
+    color: #A34A3A;
+}
+
+.login-note {
+    margin: 20px 0 0;
+
+    font-family: var(--font-body, "DM Sans"), sans-serif;
+    font-size: 11px;
+    line-height: 1.6;
+
+    color: #899188;
+}
+
+.login-back-link {
+    display: inline-block;
+    margin-top: 30px;
+
+    font-family: var(--font-body, "DM Sans"), sans-serif;
+    font-size: 13px;
+    text-decoration: none;
+
+    color: var(--color-green, #29483B);
+    transition: opacity 0.2s ease;
+}
+
+.login-back-link:hover {
+    opacity: 0.7;
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 767px) {
+
+    .login-page {
+        min-height: calc(100svh - var(--header-height, 76px));
+        padding: 48px 20px;
+    }
+
+    .login-card {
+        padding: 42px 24px;
+    }
+
+    .login-card h1 {
+        font-size: 36px;
+    }
+
+}
