@@ -58,7 +58,15 @@ export const translations = {
             "Take a step towards meaningful personal growth.",  
 
         learnMore: "Learn more",
-        bookSession: "Book a session",
+        bookSessionTitle: "Book a Session",
+        bookSessionDescription: "Choose a convenient date and explore the sessions available at Sunlaya.",
+        chooseADate: "Choose a date",
+        availableSessions: "Available sessions",
+        yourDetails: "Your details",
+        noSessionsForThisDate: "There are no sessions scheduled for this date.",
+        fullName: "Full Name",
+        mobileNumber: "Mobile Number",
+        place: "Place",
     },
 
     ml: {
@@ -110,15 +118,23 @@ export const translations = {
         programBusinessDescription:
             "ബിസിനസ് സംരംഭങ്ങൾ വിജയിപ്പിക്കാൻ",
 
-        programSocialTitle: "സാമൂഹിക, ആത്മീയ വളർച്ച",
+        programSocialTitle: "സാമൂഹ്യ, ആത്മീയ വളർച്ച",
         programSocialDescription:
             "മറ്റ് സാമൂഹ്യ ആത്മീയ വിഷയങ്ങളിൽ പരിശുദ്ധി നേടാൻ",
 
         journeyBeginsHereHeading: "TAKE THE FIRST STEP",
-        journeyBeginsHereTitle: "നിങ്ങളുടെ യാത്ര ഇവിടെ തുടങ്ങുന്നു.",
-        journeyBeginsHereDescription:"അർത്ഥവത്തായ വ്യക്തിഗത വളർച്ചയിലേക്കൊരു ചുവടുവെക്കൂ.",  
+        journeyBeginsHereTitle: "നിങ്ങളുടെ മാറ്റം ഇവിടെ തുടങ്ങുന്നു.",
+        journeyBeginsHereDescription:"അർത്ഥവത്തായ വ്യക്തിഗത വളർച്ചയിലേക്ക് ചുവടുവെക്കൂ.",  
 
         learnMore: "കൂടുതൽ അറിയാം",
-        bookSession: "സെഷൻ ബുക്ക് ചെയ്യാം",
+        bookSessionTitle: "സെഷൻ ബുക്ക് ചെയ്യാം",
+        bookSessionDescription: "സൗകര്യപ്രദമായ ഒരു തീയതി തിരഞ്ഞെടുത്ത്, സുൻലയയിൽ ലഭ്യമായ സെഷനുകൾ പരിശോധിക്കുക.",
+        chooseADate: "തീയതി തിരഞ്ഞെടുക്കുക",
+        availableSessions: "ലഭ്യമായ സെഷനുകൾ",
+        yourDetails: "നിങ്ങളുടെ വിശദാംശങ്ങൾ",
+        noSessionsForThisDate: "ഈ തീയതിയിൽ സെഷനുകളൊന്നും നിശ്ചയിച്ചിട്ടില്ല.",
+        fullName: "പേര്",
+        mobileNumber: "മൊബൈൽ നമ്പർ",
+        place: "സ്ഥലം",
     }
 };

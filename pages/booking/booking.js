@@ -356,9 +356,9 @@ async function loadSessionsForSelectedDate() {
     }
 }
 
-
 function renderSessions(sessions) {
     state.sessions = sessions;
+
     const dateLabel = formatDate(state.selectedDate);
 
     let html = `
@@ -366,40 +366,32 @@ function renderSessions(sessions) {
     `;
 
     sessions.forEach(session => {
-        const bookingModeLabel =
-            session.bookingMode === "INSTANT"
-                ? "Instant confirmation"
-                : "Requires approval";
+        // Adjust this condition to match the actual API response.
+        const isBooked = session.isBooked === true;
+
+        const isSelected =
+            state.selectedSessionId === session.sessionId;
+
+        const classes = [
+            "booking-session-card",
+            isBooked ? "booked" : "available",
+            isSelected ? "selected" : ""
+        ].filter(Boolean).join(" ");
 
         html += `
             <button
                 type="button"
-                class="booking-session-card"
-                data-session-id="${escapeHtml(session.sessionId)}">
-
-                <span class="booking-session-info">
-
-                    <span class="booking-session-title">
-                        ${escapeHtml(session.title)}
-                    </span>
-
-                    <span class="booking-session-meta">
-                        ${formatTime(session.startTime)}
-                        – ${formatTime(session.endTime)}
-                        <br>
-                        Trainer: ${escapeHtml(session.trainerName)}
-                    </span>
-
-                    <span class="booking-mode-label">
-                        ${bookingModeLabel}
-                    </span>
-
+                class="${classes}"
+                data-session-id="${escapeHtml(session.sessionId)}"
+                ${isBooked ? "disabled" : ""}
+                aria-pressed="${isSelected}"
+                ${isBooked ? 'aria-label="Already booked"' : ""}
+            >
+                <span class="booking-session-time">
+                    ${formatTime(session.startTime)}
+                    <span class="time-separator">–</span>
+                    ${formatTime(session.endTime)}
                 </span>
-
-                <span class="booking-session-arrow" aria-hidden="true">
-                    →
-                </span>
-
             </button>
         `;
     });
@@ -407,12 +399,69 @@ function renderSessions(sessions) {
     html += `</div>`;
 
     elements.sessionsContent.innerHTML = `
-        <p class="booking-session-meta" style="margin-bottom: 14px;">
+        <p class="booking-session-date">
             ${escapeHtml(dateLabel)}
         </p>
         ${html}
     `;
 }
+
+// function renderSessions(sessions) {
+//     state.sessions = sessions;
+//     const dateLabel = formatDate(state.selectedDate);
+
+//     let html = `
+//         <div class="booking-session-list">
+//     `;
+
+//     sessions.forEach(session => {
+//         const bookingModeLabel =
+//             session.bookingMode === "INSTANT"
+//                 ? "Instant confirmation"
+//                 : "Requires approval";
+
+//         html += `
+//             <button
+//                 type="button"
+//                 class="booking-session-card"
+//                 data-session-id="${escapeHtml(session.sessionId)}">
+
+//                 <span class="booking-session-info">
+
+//                     <span class="booking-session-title">
+//                         ${escapeHtml(session.title)}
+//                     </span>
+
+//                     <span class="booking-session-meta">
+//                         ${formatTime(session.startTime)}
+//                         – ${formatTime(session.endTime)}
+//                         <br>
+//                         Trainer: ${escapeHtml(session.trainerName)}
+//                     </span>
+
+//                     <span class="booking-mode-label">
+//                         ${bookingModeLabel}
+//                     </span>
+
+//                 </span>
+
+//                 <span class="booking-session-arrow" aria-hidden="true">
+//                     →
+//                 </span>
+
+//             </button>
+//         `;
+//     });
+
+//     html += `</div>`;
+
+//     elements.sessionsContent.innerHTML = `
+//         <p class="booking-session-meta" style="margin-bottom: 14px;">
+//             ${escapeHtml(dateLabel)}
+//         </p>
+//         ${html}
+//     `;
+// }
 
 
 function showSessionMessage(message) {

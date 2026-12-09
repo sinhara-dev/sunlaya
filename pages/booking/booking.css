@@ -1,4 +1,3 @@
-
 :root {
     --booking-ivory: #F4F1E8;
     --booking-white: #FFFFFF;
@@ -57,6 +56,15 @@ body {
     width: min(100% - 40px, 760px);
     margin: 0 auto;
     padding: 64px 0 100px;
+    
+    background:
+        radial-gradient(ellipse at 15% 15%,
+            rgba(234, 230, 217, 0.45),
+            transparent 55%),
+        linear-gradient(135deg,
+            #F4F1E8 0%,
+            #F1EFDF 55%,
+            #E3E9DE 100%);
 }
 
 .booking-intro {
@@ -95,7 +103,7 @@ body {
     margin-bottom: 18px;
 }
 
-.booking-section-heading > div {
+.booking-section-heading>div {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -293,33 +301,73 @@ body {
 
 .booking-session-list {
     display: grid;
-    gap: 12px;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(180px, 1fr)
+    );
+    gap: 14px;
+    margin-top: 18px;
 }
 
 .booking-session-card {
-    width: 100%;
-    padding: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    border: 1px solid var(--booking-border);
-    border-radius: 12px;
-    background: var(--booking-white);
-    color: inherit;
-    text-align: left;
+    min-height: 76px;
+    padding: 18px 14px;
+    border: 1px solid #d8d1c2;
+    border-radius: 10px;
+
+    background: #fffdf8;
+    color: #39352d;
+
     cursor: pointer;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
 }
 
-.booking-session-card:hover {
+/* Available */
+.booking-session-card.available {
+    background: var(--booking-input);
+    border: 1px solid var(--booking-border);
+    color: var(--booking-charcoal);
+}
+
+/* Available hover */
+.booking-session-card.available:hover {
+    background: var(--booking-pale-sage);
     border-color: var(--booking-sage);
-    background: #FCFCF9;
 }
 
+/* Selected */
 .booking-session-card.selected {
-    border-color: var(--booking-green);
-    box-shadow: 0 0 0 1px var(--booking-green);
+    background: var(--booking-green);
+    border: 1px solid var(--booking-gold);
+    color: var(--booking-white);
+    box-shadow: 0 4px 12px rgba(41, 72, 59, 0.18);
+}
+
+/* Booked */
+.booking-session-card.booked {
+    background: var(--booking-cream, #EAE6D9);
+    border: 1px solid var(--booking-border);
+    color: #9A9B91;
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+/* Keyboard accessibility */
+.booking-session-card:focus-visible {
+    outline: 2px solid #a58a52;
+    outline-offset: 3px;
+}
+
+.booking-session-time {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
 }
 
 .booking-session-info {
@@ -327,9 +375,20 @@ body {
     gap: 6px;
 }
 
+.time-separator {
+    padding: 0 5px;
+    color: #a58a52;
+}
+
 .booking-session-title {
     color: var(--booking-green);
     font-weight: 600;
+}
+
+.booking-session-date {
+    margin-bottom: 14px;
+    color: #777064;
+    font-size: 14px;
 }
 
 .booking-session-meta {
