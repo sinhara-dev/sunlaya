@@ -1,3 +1,7 @@
+import {
+    apiRequest,
+    getSessionToken
+} from "../../../shared/js/auth.js";
 
 const WEEKDAYS = [
     "Monday",
@@ -10,56 +14,51 @@ const WEEKDAYS = [
 ];
 
 
-// Temporary mock data.
-// Later, one GAS request will return both trainers and the timetable.
 async function loadWeeklyTimetable() {
+    const token = getSessionToken();
+
+    if (!token) {
+        throw new Error(
+            "Your session has expired. Please sign in again."
+        );
+    }
+
+    const response = await apiRequest({
+        action: "getWeeklyTimetable",
+        token
+    });
+
+    if (!response.success) {
+        throw new Error(
+            response.error?.message ||
+            "Unable to load the weekly timetable."
+        );
+    }
+
+    const data = response.data || {};
+    const backendTimetable = data.timetable || {};
+
+    // Convert backend weekday names to the frontend format.
+    const timetable = Object.fromEntries(
+        WEEKDAYS.map(day => [
+            day,
+            Array.isArray(backendTimetable[day.toUpperCase()])
+                ? backendTimetable[day.toUpperCase()].map(session => ({
+                    title: session.title || "",
+                    startTime: session.startTime || "",
+                    endTime: session.endTime || "",
+                    trainerId: session.trainerId || "",
+                    bookingMode: session.bookingMode || "INSTANT"
+                }))
+                : []
+        ])
+    );
+
     return {
-        trainers: [
-            { id: "trainer_1", name: "Trainer A", active: true },
-            { id: "trainer_2", name: "Trainer B", active: true }
-        ],
-
-        timetable: {
-            Monday: [
-                {
-                    title: "Individual Session",
-                    startTime: "09:30",
-                    endTime: "11:00",
-                    trainerId: "trainer_1",
-                    bookingMode: "INSTANT"
-                },
-                {
-                    title: "Advanced Session",
-                    startTime: "09:30",
-                    endTime: "12:30",
-                    trainerId: "trainer_2",
-                    bookingMode: "APPROVAL_REQUIRED"
-                },
-                {
-                    title: "Individual Session",
-                    startTime: "14:00",
-                    endTime: "15:30",
-                    trainerId: "trainer_1",
-                    bookingMode: "INSTANT"
-                }
-            ],
-
-            Tuesday: [
-                {
-                    title: "Individual Session",
-                    startTime: "09:30",
-                    endTime: "11:00",
-                    trainerId: "trainer_2",
-                    bookingMode: "INSTANT"
-                }
-            ],
-
-            Wednesday: [],
-            Thursday: [],
-            Friday: [],
-            Saturday: [],
-            Sunday: []
-        }
+        trainers: Array.isArray(data.trainers)
+            ? data.trainers.filter(trainer => trainer.active)
+            : [],
+        timetable
     };
 }
 
@@ -179,6 +178,7 @@ export function initSchedule(root) {
                     </button>
                 </div>
             `;
+            console.error("Weekly timetable load failed:", error);
         }
     }
 
@@ -227,7 +227,6 @@ export function initSchedule(root) {
                     <div class="schedule-editor-header">
                         <div>
                             <h3>Sessions</h3>
-                            <p>Each session can be booked by one customer.</p>
                         </div>
                         <button type="button" class="button button-light"
                                 data-action="add-weekday-session">
@@ -477,10 +476,15 @@ export function initSchedule(root) {
     }
 
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         if (event.target.id !== "weekday-form") return;
 
         event.preventDefault();
+
+        const form = event.target;
+        const submitButton = form.querySelector(
+            'button[type="submit"]'
+        );
 
         const sessionRows = [
             ...root.querySelectorAll(".schedule-session-editor")
@@ -494,7 +498,7 @@ export function initSchedule(root) {
             bookingMode: row.querySelector('[name="bookingMode"]').value
         }));
 
-        // Required fields
+        // Validate required fields.
         if (updatedSessions.some(session =>
             !session.title ||
             !session.startTime ||
@@ -505,11 +509,13 @@ export function initSchedule(root) {
             return;
         }
 
-        // Validate time ranges
+        // Validate time ranges.
         if (updatedSessions.some(session =>
             session.startTime >= session.endTime
         )) {
-            alert("The ending time must be later than the starting time.");
+            alert(
+                "The ending time must be later than the starting time."
+            );
             return;
         }
 
@@ -531,22 +537,73 @@ export function initSchedule(root) {
                     alert(
                         `Overlapping sessions found for ${trainer?.name || "this trainer"}.`
                     );
+
                     return;
                 }
             }
         }
 
-        // Sort sessions by starting time.
         updatedSessions.sort((a, b) =>
             a.startTime.localeCompare(b.startTime)
         );
 
-        // Temporary local update.
-        weeklyTimetable[selectedWeekday] = updatedSessions;
+        const token = getSessionToken();
 
-        alert("Updated locally for preview. Backend saving is not connected yet.");
+        if (!token) {
+            alert("Your session has expired. Please sign in again.");
+            return;
+        }
 
-        navigate("weekly");
+        submitButton.disabled = true;
+        submitButton.textContent = "Saving...";
+
+        try {
+            const response = await apiRequest({
+                action: "saveWeeklyTimetable",
+                token,
+                weekday: selectedWeekday.toUpperCase(),
+
+                // Backend expects snake_case properties.
+                sessions: updatedSessions.map(session => ({
+                    title: session.title,
+                    start_time: session.startTime,
+                    end_time: session.endTime,
+                    trainer_id: session.trainerId,
+                    booking_mode: session.bookingMode
+                }))
+            });
+
+            if (!response.success) {
+                throw new Error(
+                    response.error?.message ||
+                    "Unable to save the timetable."
+                );
+            }
+
+            // Update local cache only after successful backend save.
+            weeklyTimetable[selectedWeekday] = updatedSessions;
+
+            const effectiveDate = response.data?.effectiveFrom;
+
+            navigate("weekly");
+
+            alert(
+                effectiveDate
+                    ? `Timetable saved. Changes take effect from ${formatDate(effectiveDate)}.`
+                    : "Timetable saved successfully."
+            );
+
+        } catch (error) {
+            console.error("Weekly timetable save failed:", error);
+
+            alert(
+                error.message ||
+                "Unable to save the timetable. Please try again."
+            );
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Save Changes";
+        }
     }
 
 

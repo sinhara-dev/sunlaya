@@ -33,6 +33,7 @@ let currentUser = null;
 // =========================================
 
 async function initializeDashboard() {
+    console.log("Initializing dashboard...");
     const token = getSessionToken();
     if (!token) {
         redirectToLogin();
@@ -202,8 +203,18 @@ function renderMoreOptions() {
         view: "profile"
     });
 
+    options.push({
+        label: "Visit Website",
+        url: "../../index.html?view=public",
+        external: true
+    });
+
     moreOptions.innerHTML = options.map(option => `
-        <a href="#" class="more-option" data-option="${option.view}">
+        <a
+            href="${option.url || "#"}"
+            class="more-option"
+            ${option.external ? 'data-external="true"' : `data-option="${option.view}"`}
+        >
             <span>${option.label}</span>
             <span>→</span>
         </a>

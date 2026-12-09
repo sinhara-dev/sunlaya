@@ -62,7 +62,7 @@ export function clearSession() {
 
 
 // Common API request helper
-async function apiRequest(payload) {
+export async function apiRequest(payload) {
     const response = await fetch(API_URL, {
         method: "POST",
         headers: {

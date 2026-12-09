@@ -4,12 +4,23 @@ import {
     clearSession,
     loginWithGoogle
 } from "../../shared/js/auth.js";
+
 const GOOGLE_CLIENT_ID = "382055113607-tsn501fgtlisnflhf7ldeg87mh8f32n5.apps.googleusercontent.com";
 
 const googleButton = document.getElementById("google-signin-button");
 const loginMessage = document.getElementById("login-message");
 
 async function checkExistingSession() {
+
+    // Allow intentional visits to the public website.
+    const params = new URLSearchParams(window.location.search);
+    console.log("URL parameters:", params.toString());
+
+    if (params.get("view") === "public") {
+        initializeGoogleSignIn();
+        return;
+    }
+
     const token = getSessionToken();
 
     if (!token) {
@@ -32,7 +43,6 @@ async function checkExistingSession() {
     } catch (error) {
         console.error("Session validation failed:", error);
 
-        // Don't clear the session just because the network failed.
         showLoginMessage(
             "Unable to verify your session. Please check your internet connection and try again."
         );
@@ -97,6 +107,5 @@ function initializeGoogleSignIn() {
         }
     );
 }
-
 
 checkExistingSession();
