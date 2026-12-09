@@ -447,6 +447,40 @@
     </footer>
     <script type="module" src="./shared/js/language.js"></script>
     <script type="module" src="./shared/js/scroll-header.js"></script>
+    <script type="module">
+        import {
+            getSessionToken,
+            validateSession,
+            clearSession
+        } from "./shared/js/auth.js";
+
+        async function checkExistingSession() {
+            const token = getSessionToken();
+
+            // No saved session: show the public homepage normally.
+            if (!token) return;
+
+            try {
+                const result = await validateSession(token);
+
+                if (result.valid) {
+                    window.location.replace(
+                        "./pages/dashboard/dashboard.html"
+                    );
+                    return;
+                }
+
+                // Backend confirmed that the session is invalid.
+                clearSession();
+
+            } catch (error) {
+                // Network/API failure: preserve the session.
+                console.error("Unable to validate existing session:", error);
+            }
+        }
+
+        checkExistingSession();
+    </script>
 </body>
 
 </html>

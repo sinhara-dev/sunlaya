@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" href="../../assets/icons/favicon.ico" />
+    <!-- <link rel="manifest" href="manifest.json" /> -->
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Force full-screen mode for Apple iOS Safari -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Sunlaya" />
+
+    <!-- Force full-screen mode for Android Chrome -->
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <meta name="theme-color" content="#F4F1E8">
+    <meta name="description" content="Sunlaya - Mind power training center">
+
+    <title>Dashboard | Sunlaya</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../shared/css/home.css" />
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="modules/schedule.css">
+</head>
+
+<body class="dashboard-body">
+
+    <div id="dashboard-loading" class="dashboard-loading">
+        <span class="loading-spinner"></span>
+        <p>Preparing your dashboard...</p>
+    </div>
+
+    <div id="dashboard-app" class="dashboard-app" hidden>
+
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+
+            <a href="../../index.html" class="dashboard-brand">
+                <span class="brand-name">SUNLAYA</span>
+                <span class="brand-subtitle">MANAGEMENT</span>
+            </a>
+
+            <nav class="dashboard-navigation" aria-label="Main navigation">
+
+                <button class="nav-item active" data-view="home">
+                    <span class="nav-icon">⌂</span>
+                    <span>Home</span>
+                </button>
+
+                <button class="nav-item" data-view="schedule">
+                    <span class="nav-icon">▦</span>
+                    <span>Schedule</span>
+                </button>
+
+                <button class="nav-item" data-view="bookings">
+                    <span class="nav-icon">▤</span>
+                    <span>Bookings</span>
+                </button>
+
+                <button class="nav-item" data-view="more">
+                    <span class="nav-icon">⋯</span>
+                    <span>More</span>
+                </button>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="../../index.html" class="website-link">
+                    View Website ↗
+                </a>
+
+                <div class="sidebar-user">
+                    <div class="user-avatar" id="user-avatar">S</div>
+
+                    <div class="user-details">
+                        <span id="sidebar-user-name">User</span>
+                        <small id="sidebar-user-role">Staff</small>
+                    </div>
+
+                    <button id="logout-button" class="logout-button" aria-label="Logout" title="Logout">
+                        ↗
+                    </button>
+                </div>
+            </div>
+
+        </aside>
+
+
+        <!-- Main content -->
+        <main class="dashboard-main">
+
+            <header class="dashboard-header">
+
+                <div>
+                    <span class="header-eyebrow">SUNLAYA MANAGEMENT</span>
+                    <h1 id="page-title">Dashboard</h1>
+                </div>
+
+                <div class="header-user">
+                    <span id="header-user-name">Welcome</span>
+                    <div class="user-avatar" id="header-avatar">S</div>
+                </div>
+
+            </header>
+
+
+            <section id="dashboard-content" class="dashboard-content">
+
+                <!-- Home view -->
+                <div class="dashboard-view active" data-section="home">
+
+                    <div class="welcome-section">
+                        <span class="section-eyebrow">OVERVIEW</span>
+                        <h2 id="welcome-heading">Welcome back</h2>
+                        <p>Here's what's happening at Sunlaya today.</p>
+                    </div>
+
+                    <div class="dashboard-stats">
+
+                        <article class="stat-card">
+                            <span>Today's Sessions</span>
+                            <strong>—</strong>
+                            <small>Scheduled for today</small>
+                        </article>
+
+                        <article class="stat-card">
+                            <span>Pending Bookings</span>
+                            <strong>—</strong>
+                            <small>Awaiting confirmation</small>
+                        </article>
+
+                    </div>
+
+                    <div class="dashboard-panel">
+                        <div class="panel-heading">
+                            <h3>Today's Schedule</h3>
+                            <button class="text-button" data-navigate="schedule">
+                                View Schedule →
+                            </button>
+                        </div>
+
+                        <div class="empty-state">
+                            <p>Your schedule will appear here.</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-panel">
+                        <div class="panel-heading">
+                            <h3>Recent Bookings</h3>
+                            <button class="text-button" data-navigate="bookings">
+                                View All →
+                            </button>
+                        </div>
+
+                        <div class="empty-state">
+                            <p>Recent bookings will appear here.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- Schedule view -->
+                <!-- <div class="dashboard-view" data-section="schedule">
+                    <div class="welcome-section">
+                        <span class="section-eyebrow">SESSION MANAGEMENT</span>
+                        <h2>Schedule</h2>
+                        <p>Manage weekly timetables and date-specific schedules.</p>
+                    </div>
+
+                    <div class="dashboard-panel">
+                        <div class="empty-state">
+                            <p>Schedule management will be implemented here.</p>
+                        </div>
+                    </div>
+                </div> -->
+
+
+                <section class="dashboard-view" data-section="schedule">
+                    <div id="schedule-root"></div>
+                </section>
+
+
+
+                <!-- Bookings view -->
+                <div class="dashboard-view" data-section="bookings">
+                    <div class="welcome-section">
+                        <span class="section-eyebrow">CUSTOMER MANAGEMENT</span>
+                        <h2>Bookings</h2>
+                        <p>View and manage customer session bookings.</p>
+                    </div>
+
+                    <div class="dashboard-panel">
+                        <div class="empty-state">
+                            <p>Booking management will be implemented here.</p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- More view -->
+                <div class="dashboard-view" data-section="more">
+                    <div class="welcome-section">
+                        <span class="section-eyebrow">MANAGEMENT</span>
+                        <h2>More</h2>
+                        <p>Additional account and application options.</p>
+                    </div>
+
+                    <div class="dashboard-panel more-options" id="more-options">
+                        <!-- Role-specific options will be inserted by JS -->
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- Mobile bottom navigation -->
+        <nav class="mobile-navigation" aria-label="Mobile navigation">
+
+            <button class="nav-item active" data-view="home">
+                <span class="nav-icon">⌂</span>
+                <span>Home</span>
+            </button>
+
+            <button class="nav-item" data-view="schedule">
+                <span class="nav-icon">▦</span>
+                <span>Schedule</span>
+            </button>
+
+            <button class="nav-item" data-view="bookings">
+                <span class="nav-icon">▤</span>
+                <span>Bookings</span>
+            </button>
+
+            <button class="nav-item" data-view="more">
+                <span class="nav-icon">⋯</span>
+                <span>More</span>
+            </button>
+
+        </nav>
+
+    </div>
+
+    <script type="module" src="dashboard.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,256 @@
+
+import {
+    getSessionToken,
+    validateSession,
+    clearSession,
+    logout
+} from "../../shared/js/auth.js";
+
+import { initSchedule } from "./modules/schedule.js";
+
+
+const loadingScreen = document.getElementById("dashboard-loading");
+const dashboardApp = document.getElementById("dashboard-app");
+
+const pageTitle = document.getElementById("page-title");
+
+const sidebarUserName = document.getElementById("sidebar-user-name");
+const sidebarUserRole = document.getElementById("sidebar-user-role");
+const headerUserName = document.getElementById("header-user-name");
+
+const userAvatar = document.getElementById("user-avatar");
+const headerAvatar = document.getElementById("header-avatar");
+
+const welcomeHeading = document.getElementById("welcome-heading");
+
+const moreOptions = document.getElementById("more-options");
+
+let currentUser = null;
+
+
+// =========================================
+// INITIALIZE DASHBOARD
+// =========================================
+
+async function initializeDashboard() {
+    const token = getSessionToken();
+    if (!token) {
+        redirectToLogin();
+        return;
+    }
+
+    try {
+
+        const result = await validateSession(token);
+
+        if (!result.valid) {
+            clearSession();
+            redirectToLogin();
+            return;
+        }
+
+        currentUser = result.user;
+
+        initializeUserInterface();
+        initializeNavigation();
+        initializeLogout();
+
+        loadingScreen.hidden = true;
+        dashboardApp.hidden = false;
+
+
+        initSchedule(document.getElementById("schedule-root"));
+
+
+    } catch (error) {
+
+        console.error("Dashboard authentication failed:", error);
+
+        loadingScreen.innerHTML = `
+            <p>Unable to verify your session.</p>
+            <p>Please check your internet connection and refresh.</p>
+        `;
+    }
+}
+
+
+// =========================================
+// REDIRECT
+// =========================================
+
+function redirectToLogin() {
+    window.location.replace("../login/login.html");
+}
+
+
+// =========================================
+// USER INTERFACE
+// =========================================
+
+function initializeUserInterface() {
+
+    const name = currentUser.name || currentUser.email;
+    const role = currentUser.role;
+
+    sidebarUserName.textContent = name;
+    sidebarUserRole.textContent = role.toLowerCase();
+
+    headerUserName.textContent = name;
+
+    const initial = name.charAt(0).toUpperCase();
+
+    userAvatar.textContent = initial;
+    headerAvatar.textContent = initial;
+
+    welcomeHeading.textContent = `Welcome back, ${name.split(" ")[0]}`;
+
+    renderMoreOptions();
+}
+
+
+// =========================================
+// NAVIGATION
+// =========================================
+
+function initializeNavigation() {
+
+    const navigationButtons = document.querySelectorAll(
+        ".dashboard-app [data-view]"
+    );
+
+    navigationButtons.forEach(button => {
+
+        button.addEventListener("click", () => {
+            showView(button.dataset.view);
+        });
+
+    });
+
+    document.querySelectorAll("[data-navigate]").forEach(button => {
+
+        button.addEventListener("click", () => {
+            showView(button.dataset.navigate);
+        });
+
+    });
+
+}
+
+
+function showView(viewName) {
+
+    const view = document.querySelector(
+        `[data-section="${viewName}"]`
+    );
+
+    if (!view) return;
+
+    document.querySelectorAll(".dashboard-view").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    view.classList.add("active");
+
+    document.querySelectorAll("[data-view]").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.view === viewName
+        );
+    });
+
+    const titles = {
+        home: "Dashboard",
+        schedule: "Schedule",
+        bookings: "Bookings",
+        more: "More"
+    };
+
+    pageTitle.textContent = titles[viewName] || "Dashboard";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+// =========================================
+// MORE OPTIONS
+// =========================================
+
+function renderMoreOptions() {
+
+    const isAdmin = currentUser.role === "ADMIN";
+
+    const options = [];
+
+    if (isAdmin) {
+        options.push({
+            label: "Staff Management",
+            view: "staff"
+        });
+
+        options.push({
+            label: "Application Settings",
+            view: "settings"
+        });
+    }
+
+    options.push({
+        label: "My Profile",
+        view: "profile"
+    });
+
+    moreOptions.innerHTML = options.map(option => `
+        <a href="#" class="more-option" data-option="${option.view}">
+            <span>${option.label}</span>
+            <span>→</span>
+        </a>
+    `).join("");
+
+    moreOptions.querySelectorAll("[data-option]").forEach(item => {
+
+        item.addEventListener("click", event => {
+            event.preventDefault();
+
+            const option = item.dataset.option;
+
+            alert(`${option} will be implemented next.`);
+        });
+
+    });
+
+}
+
+
+// =========================================
+// LOGOUT
+// =========================================
+
+function initializeLogout() {
+
+    const logoutButton = document.getElementById("logout-button");
+
+    logoutButton.addEventListener("click", async () => {
+
+        logoutButton.disabled = true;
+
+        try {
+            await logout();
+        } catch (error) {
+            console.error("Logout failed:", error);
+        }
+
+        window.location.replace("../../index.html");
+
+    });
+
+}
+
+
+// =========================================
+// START
+// =========================================
+
+initializeDashboard();

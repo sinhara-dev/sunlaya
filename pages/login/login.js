@@ -1,16 +1,49 @@
+import {
+    getSessionToken,
+    validateSession,
+    clearSession,
+    loginWithGoogle
+} from "../../shared/js/auth.js";
 const GOOGLE_CLIENT_ID = "382055113607-tsn501fgtlisnflhf7ldeg87mh8f32n5.apps.googleusercontent.com";
 
 const googleButton = document.getElementById("google-signin-button");
 const loginMessage = document.getElementById("login-message");
 
+async function checkExistingSession() {
+    const token = getSessionToken();
+
+    if (!token) {
+        initializeGoogleSignIn();
+        return;
+    }
+
+    try {
+        const result = await validateSession(token);
+
+        if (result.valid) {
+            window.location.replace(
+                "../dashboard/dashboard.html"
+            );
+            return;
+        }
+
+        clearSession();
+
+    } catch (error) {
+        console.error("Session validation failed:", error);
+
+        // Don't clear the session just because the network failed.
+        showLoginMessage(
+            "Unable to verify your session. Please check your internet connection and try again."
+        );
+    }
+
+    initializeGoogleSignIn();
+}
 
 function showLoginMessage(message) {
     loginMessage.textContent = message;
 }
-
-
-const API_URL = "https://script.google.com/macros/s/AKfycbyMwfD2l4a9KFChLBLnYWBz13xqWgE4saYC0vn8yP_Th98kVrPEt426O9pMPZn2rMzZwQ/exec";
-
 
 async function handleGoogleCredential(response) {
 
@@ -22,42 +55,13 @@ async function handleGoogleCredential(response) {
     showLoginMessage("Verifying your account...");
 
     try {
+        await loginWithGoogle(response.credential);
 
-        const apiResponse = await fetch(API_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "text/plain;charset=utf-8"
-            },
-            body: JSON.stringify({
-                action: "login",
-                idToken: response.credential
-            })
-        });
-
-        const result = await apiResponse.json();
-
-        if (!result.success) {
-            throw new Error(result.error.message);
-        }
-
-        const session = result.data;
-
-        // Store our application session, NOT Google's ID token.
-        localStorage.setItem(
-            "sunlaya_session",
-            session.token
+        window.location.replace(
+            "../dashboard/dashboard.html"
         );
-
-        // Optional display information. Never trust this for authorization.
-        localStorage.setItem(
-            "sunlaya_user",
-            JSON.stringify(session.user)
-        );
-
-        window.location.href = "../dashboard/dashboard.html";
 
     } catch (error) {
-
         console.error("Login error:", error);
 
         showLoginMessage(
@@ -95,5 +99,4 @@ function initializeGoogleSignIn() {
 }
 
 
-// Render after the Google library has loaded.
-initializeGoogleSignIn();
+checkExistingSession();
