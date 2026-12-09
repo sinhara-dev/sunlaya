@@ -1,4 +1,4 @@
-import { apiRequest } from "../../../shared/js/auth.js";
+import { apiRequest } from "../../shared/js/auth.js";
 
 const elements = {
     month: document.getElementById("calendar-month"),
