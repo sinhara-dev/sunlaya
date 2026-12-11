@@ -307,54 +307,32 @@ async function loadSessionsForSelectedDate() {
 
     const availability = state.availability.get(date);
 
-    if (availability?.status === "NONE") {
-        showSessionMessage("There are no sessions scheduled for this date.");
-        return;
-    }
-
-    if (availability?.status === "FULL") {
-        showSessionMessage("All sessions for this date are fully booked.");
-        return;
-    }
-
-    elements.sessionsContent.innerHTML = `
-        <div class="booking-empty-state">
-            Loading available sessions...
-        </div>
-    `;
-
-    try {
-        const response = await apiRequest({
-            action: "getAvailableSessions",
-            date
-        });
-
-        if (!response.success) {
-            throw new Error(
-                response.error?.message ||
-                "Unable to load sessions."
-            );
-        }
-
-        const sessions = response.data;
-
-        if (!sessions || sessions.length === 0) {
-            showSessionMessage(
-                "There are currently no available sessions for this date."
-            );
-            return;
-        }
-
-        renderSessions(sessions);
-
-    } catch (error) {
-        console.error("Session loading failed:", error);
-
+    if (!availability) {
         showSessionMessage(
-            error.message || "Unable to load sessions. Please try again."
+            "Availability for this date is not loaded. Please try again."
         );
+        return;
     }
+
+    if (availability.status === "NONE") {
+        showSessionMessage(
+            "There are no sessions scheduled for this date."
+        );
+        return;
+    }
+
+    const sessions = availability.sessions || [];
+
+    if (sessions.length === 0) {
+        showSessionMessage(
+            "There are currently no sessions for this date."
+        );
+        return;
+    }
+
+    renderSessions(sessions);
 }
+
 
 function renderSessions(sessions) {
     state.sessions = sessions;
@@ -505,10 +483,10 @@ function handleSessionClick(event) {
     elements.formMessage.textContent = "";
     elements.result.hidden = true;
 
-    elements.formSection.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
+    // elements.formSection.scrollIntoView({
+    //     behavior: "smooth",
+    //     block: "start"
+    // });
 }
 
 
