@@ -53,160 +53,189 @@
         </label>
 
         <nav class="navigation">
-            <a href="#home">Home</a>
-            <a href="#about">About</a>
-            <a href="#programs">Programs</a>
-            <a href="#contact">Contact</a>
-            <a href="./pages/login/login.html">Staff Login</a>
+            <a href="../../index.html">Home</a>
+            <a href="../../index.html#about">About</a>
+            <a href="../../index.html#programs">Programs</a>
+            <a href="../../index.html#contact">Contact</a>
+            <a href="#my-bookings" id="my-bookings-link">My Bookings</a>
+            <a href="../login/login.html">Staff Login</a>
         </nav>
     </header>
 
     <main class="booking-page">
 
-        <section class="booking-intro">
-            <span class="booking-eyebrow" data-i18n="journeyBeginsHereTitle">YOUR JOURNEY BEGINS HERE</span>
+        <div id="booking-view">
 
-            <h1 data-i18n="bookSessionTitle">Book a Session</h1>
+            <section class="booking-intro">
+                <span class="booking-eyebrow" data-i18n="journeyBeginsHereTitle">YOUR JOURNEY BEGINS HERE</span>
 
-            <p data-i18n="bookSessionDescription">
-                Choose a convenient date and explore the sessions
-                available at Sunlaya.
-            </p>
-        </section>
+                <h1 data-i18n="bookSessionTitle">Book a Session</h1>
 
-        <section class="booking-calendar-section">
+                <p data-i18n="bookSessionDescription">
+                    Choose a convenient date and explore the sessions
+                    available at Sunlaya.
+                </p>
+            </section>
 
-            <div class="booking-section-heading">
-                <div>
-                    <span class="booking-step">01</span>
-                    <h2 data-i18n="chooseADate">Choose a date</h2>
-                </div>
-            </div>
+            <section class="booking-calendar-section">
 
-            <div class="booking-calendar">
-
-                <div class="calendar-header">
-                    <h3 id="calendar-month">Loading...</h3>
-
-                    <div class="calendar-navigation">
-                        <button type="button" id="previous-month" aria-label="Previous month">
-                            ←
-                        </button>
-
-                        <button type="button" id="next-month" aria-label="Next month">
-                            →
-                        </button>
+                <div class="booking-section-heading">
+                    <div>
+                        <span class="booking-step">01</span>
+                        <h2 data-i18n="chooseADate">Choose a date</h2>
                     </div>
                 </div>
 
-                <div class="calendar-weekdays">
-                    <span>Sun</span>
-                    <span>Mon</span>
-                    <span>Tue</span>
-                    <span>Wed</span>
-                    <span>Thu</span>
-                    <span>Fri</span>
-                    <span>Sat</span>
-                </div>
+                <div class="booking-calendar">
 
-                <div class="calendar-grid" id="calendar-grid" aria-label="Booking calendar">
-                </div>
+                    <div class="calendar-header">
+                        <h3 id="calendar-month">Loading...</h3>
 
-                <div class="calendar-legend">
-                    <span>
-                        <i class="availability-dot available"></i>
-                        Available
-                    </span>
+                        <div class="calendar-navigation">
+                            <button type="button" id="previous-month" aria-label="Previous month">
+                                ←
+                            </button>
 
-                    <span>
-                        <i class="availability-dot full"></i>
-                        Fully booked
-                    </span>
+                            <button type="button" id="next-month" aria-label="Next month">
+                                →
+                            </button>
+                        </div>
+                    </div>
 
-                    <span>
-                        <i class="availability-dot none"></i>
-                        No sessions
-                    </span>
-                </div>
+                    <div class="calendar-weekdays">
+                        <span>Sun</span>
+                        <span>Mon</span>
+                        <span>Tue</span>
+                        <span>Wed</span>
+                        <span>Thu</span>
+                        <span>Fri</span>
+                        <span>Sat</span>
+                    </div>
 
-                <p class="calendar-message" id="calendar-message" role="status">
-                </p>
+                    <div class="calendar-grid" id="calendar-grid" aria-label="Booking calendar">
+                    </div>
 
-            </div>
-        </section>
+                    <div class="calendar-legend">
+                        <span>
+                            <i class="availability-dot available"></i>
+                            Available
+                        </span>
 
-        <section class="booking-sessions-section" id="sessions-section">
+                        <span>
+                            <i class="availability-dot full"></i>
+                            Fully booked
+                        </span>
 
-            <div class="booking-section-heading">
-                <div>
-                    <span class="booking-step">02</span>
-                    <h2 data-i18n="availableSessions">Available sessions</h2>
-                </div>
-            </div>
+                        <span>
+                            <i class="availability-dot none"></i>
+                            No sessions
+                        </span>
+                    </div>
 
-            <div id="sessions-content" aria-live="polite">
-                <div class="booking-empty-state">
-                    <p data-i18n="noSessionsForThisDate">
-                        There are no sessions scheduled for this date.
+                    <p class="calendar-message" id="calendar-message" role="status">
                     </p>
+
                 </div>
+            </section>
+
+            <section class="booking-sessions-section" id="sessions-section">
+
+                <div class="booking-section-heading">
+                    <div>
+                        <span class="booking-step">02</span>
+                        <h2 data-i18n="availableSessions">Available sessions</h2>
+                    </div>
+                </div>
+
+                <div id="sessions-content" aria-live="polite">
+                    <div class="booking-empty-state">
+                        <p data-i18n="selectDateToExploreSessions">
+                            Select a date from the calendar to explore available sessions.
+                        </p>
+                    </div>
+                </div>
+
+            </section>
+
+            <section class="booking-form-section" id="booking-form-section" hidden>
+
+                <div class="booking-section-heading">
+                    <div>
+                        <span class="booking-step">03</span>
+                        <h2 data-i18n="yourDetails">Your details</h2>
+                    </div>
+                </div>
+
+                <div id="selected-session-summary"></div>
+
+                <form id="booking-form">
+
+                    <div class="booking-form-grid">
+
+                        <div class="booking-field">
+                            <label for="customer-name" data-i18n="fullName">Full name</label>
+                            <input type="text" id="customer-name" name="customerName" maxlength="100"
+                                autocomplete="name" placeholder="Enter your full name" required>
+                        </div>
+
+                        <div class="booking-field">
+                            <label for="customer-mobile" data-i18n="mobileNumber">Mobile number</label>
+                            <input type="tel" id="customer-mobile" name="mobile" maxlength="20" autocomplete="tel"
+                                placeholder="Enter your mobile number" required>
+                        </div>
+
+                        <div class="booking-field booking-field-full">
+                            <label for="customer-place" data-i18n="place">Place</label>
+                            <input type="text" id="customer-place" name="place" maxlength="150"
+                                autocomplete="address-level2" placeholder="Enter your place" required>
+                        </div>
+
+                    </div>
+
+                    <p class="booking-form-message" id="booking-form-message" role="alert">
+                    </p>
+
+                    <button type="submit" class="booking-submit-button" id="booking-submit-button">
+                        Confirm Booking
+                    </button>
+
+                    <p class="booking-form-note">
+                        Your booking will be processed according to the
+                        selected session's booking policy.
+                    </p>
+
+                </form>
+
+            </section>
+
+            <div class="booking-result" id="booking-result" role="status" aria-live="polite" hidden>
             </div>
 
-        </section>
-
-        <section class="booking-form-section" id="booking-form-section" hidden>
-
-            <div class="booking-section-heading">
-                <div>
-                    <span class="booking-step">03</span>
-                    <h2 data-i18n="yourDetails">Your details</h2>
-                </div>
-            </div>
-
-            <div id="selected-session-summary"></div>
-
-            <form id="booking-form">
-
-                <div class="booking-form-grid">
-
-                    <div class="booking-field">
-                        <label for="customer-name" data-i18n="fullName">Full name</label>
-                        <input type="text" id="customer-name" name="customerName" maxlength="100" autocomplete="name"
-                            placeholder="Enter your full name" required>
-                    </div>
-
-                    <div class="booking-field">
-                        <label for="customer-mobile" data-i18n="mobileNumber">Mobile number</label>
-                        <input type="tel" id="customer-mobile" name="mobile" maxlength="20" autocomplete="tel"
-                            placeholder="Enter your mobile number" required>
-                    </div>
-
-                    <div class="booking-field booking-field-full">
-                        <label for="customer-place" data-i18n="place">Place</label>
-                        <input type="text" id="customer-place" name="place" maxlength="150"
-                            autocomplete="address-level2" placeholder="Enter your place" required>
-                    </div>
-
-                </div>
-
-                <p class="booking-form-message" id="booking-form-message" role="alert">
-                </p>
-
-                <button type="submit" class="booking-submit-button" id="booking-submit-button">
-                    Confirm Booking
-                </button>
-
-                <p class="booking-form-note">
-                    Your booking will be processed according to the
-                    selected session's booking policy.
-                </p>
-
-            </form>
-
-        </section>
-
-        <div class="booking-result" id="booking-result" role="status" aria-live="polite" hidden>
         </div>
+
+        <section class="my-bookings-view" id="my-bookings-view" hidden>
+
+            <button type="button" class="my-bookings-top-back" id="my-bookings-top-back">
+                ← Back to booking
+            </button>
+
+            <div class="my-bookings-header">
+                <span class="booking-eyebrow">YOUR SUNLAYA JOURNEY</span>
+
+                <h1>My Bookings</h1>
+
+                <p>
+                    View your upcoming sessions and previously booked sessions.
+                </p>
+            </div>
+
+            <div id="my-bookings-content"></div>
+
+            <button type="button" class="booking-submit-button my-bookings-back-button" id="back-to-booking">
+                Book a Session
+            </button>
+
+        </section>
 
     </main>
 

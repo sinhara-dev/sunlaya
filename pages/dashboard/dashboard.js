@@ -33,7 +33,6 @@ let currentUser = null;
 // =========================================
 
 async function initializeDashboard() {
-    console.log("Initializing dashboard...");
     const token = getSessionToken();
     if (!token) {
         redirectToLogin();

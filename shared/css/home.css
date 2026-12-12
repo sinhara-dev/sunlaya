@@ -351,7 +351,11 @@ section {
     min-height: 52px;
     padding: 13px 30px;
 
+    border: 1px solid transparent;
     border-radius: var(--radius-pill);
+
+    appearance: none;
+    cursor: pointer;
 
     font-family: var(--font-body);
     font-size: 15px;
@@ -359,6 +363,8 @@ section {
 
     transition:
         background var(--transition),
+        color var(--transition),
+        border-color var(--transition),
         transform var(--transition);
 }
 
@@ -382,6 +388,16 @@ section {
 
 .button-light:hover {
     background: var(--color-white);
+}
+
+.button-outline {
+    background: transparent;
+    color: var(--color-green);
+    border-color: var(--color-green);
+}
+
+.button-outline:hover {
+    background: var(--color-pale-sage);
 }
 
 

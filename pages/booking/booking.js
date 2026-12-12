@@ -18,7 +18,17 @@ const elements = {
     formMessage: document.getElementById("booking-form-message"),
     submitButton: document.getElementById("booking-submit-button"),
 
-    result: document.getElementById("booking-result")
+    result: document.getElementById("booking-result"),
+
+    bookingView: document.getElementById("booking-view"),
+    myBookingsView: document.getElementById("my-bookings-view"),
+    myBookingsContent: document.getElementById("my-bookings-content"),
+    myBookingsLink: document.getElementById("my-bookings-link"),
+    backToBookingButton: document.getElementById("back-to-booking"),
+    menuToggle: document.getElementById("menu-toggle"),
+    topBackToBookingButton: document.getElementById(
+        "my-bookings-top-back"
+    ),
 };
 
 const state = {
@@ -35,7 +45,6 @@ const state = {
     submitting: false,
     sessions: []
 };
-
 
 /* ------------------------------------------------------------------
  * Initialization
@@ -67,14 +76,397 @@ async function initializeBookingPage() {
         handleBookingSubmit
     );
 
+    elements.myBookingsLink.addEventListener(
+        "click",
+        showMyBookingsView
+    );
+
+    elements.topBackToBookingButton.addEventListener(
+        "click",
+        showBookingView
+    );
+
+    elements.backToBookingButton.addEventListener(
+        "click",
+        showBookingView
+    );
+
+    elements.myBookingsContent.addEventListener(
+        "click",
+        handleMyBookingsClick
+    );
+
+    prefillCustomerDetails();
+
     await loadCalendarMonth();
+
+    // Start with no date or session selected.
+    state.selectedDate = null;
+    state.selectedSession = null;
+    state.sessions = [];
+    
+    elements.sessionsContent.innerHTML = `
+        <div class="booking-empty-state">
+            Select a date from the calendar to explore available sessions.
+        </div>
+    `;
+}
+
+/* ------------------------------------------------------------------
+ * Customer details and local bookings
+ * ------------------------------------------------------------------ */
+
+const CUSTOMER_STORAGE_KEY = "sunlaya_customer_details";
+const BOOKINGS_STORAGE_KEY = "sunlaya_my_bookings";
+
+function saveCustomerDetails(details) {
+    try {
+        localStorage.setItem(
+            CUSTOMER_STORAGE_KEY,
+            JSON.stringify(details)
+        );
+    } catch (error) {
+        console.warn("Unable to save customer details:", error);
+    }
+}
+
+function getCustomerDetails() {
+    try {
+        return JSON.parse(
+            localStorage.getItem(CUSTOMER_STORAGE_KEY) || "null"
+        );
+    } catch (error) {
+        console.warn("Unable to read customer details:", error);
+        return null;
+    }
+}
+
+function prefillCustomerDetails() {
+    const details = getCustomerDetails();
+
+    if (!details) return;
+
+    elements.form.elements.customerName.value = details.name || "";
+    elements.form.elements.mobile.value = details.mobile || "";
+    elements.form.elements.place.value = details.place || "";
+}
+
+function getLocalBookings() {
+    try {
+        const bookings = JSON.parse(
+            localStorage.getItem(BOOKINGS_STORAGE_KEY) || "[]"
+        );
+
+        return Array.isArray(bookings) ? bookings : [];
+
+    } catch (error) {
+        console.warn("Unable to read local bookings:", error);
+        return [];
+    }
+}
+
+function saveLocalBooking(booking) {
+    try {
+        const bookings = getLocalBookings();
+
+        if (bookings.some(
+            item => item.bookingId === booking.bookingId
+        )) {
+            return;
+        }
+
+        bookings.push(booking);
+
+        localStorage.setItem(
+            BOOKINGS_STORAGE_KEY,
+            JSON.stringify(bookings)
+        );
+
+    } catch (error) {
+        console.warn("Unable to save local booking:", error);
+    }
+}
+
+function updateLocalBookingStatus(bookingId, status) {
+    try {
+        const bookings = getLocalBookings();
+
+        const updatedBookings = bookings.map(booking => {
+            if (String(booking.bookingId) !== String(bookingId)) {
+                return booking;
+            }
+
+            return {
+                ...booking,
+                status,
+                cancelledAt: new Date().toISOString()
+            };
+        });
+
+        localStorage.setItem(
+            BOOKINGS_STORAGE_KEY,
+            JSON.stringify(updatedBookings)
+        );
+
+    } catch (error) {
+        console.warn("Unable to update local booking:", error);
+    }
+}
+
+
+async function handleMyBookingsClick(event) {
+    const button = event.target.closest("[data-cancel-booking]");
+
+    if (!button) return;
+
+    const bookingId = button.dataset.cancelBooking;
+
+    const booking = getLocalBookings().find(
+        item => String(item.bookingId) === String(bookingId)
+    );
+
+    if (!booking) {
+        alert("Booking details could not be found.");
+        return;
+    }
+
+    if (!booking.mobile) {
+        alert("The mobile number for this booking is missing.");
+        return;
+    }
+
+    const confirmed = window.confirm(
+        "Are you sure you want to cancel this session? This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Cancelling...";
+
+    try {
+        const response = await apiRequest({
+            action: "cancelCustomerBooking",
+            bookingId: booking.bookingId,
+            mobile: booking.mobile
+        });
+
+        if (!response.success) {
+            throw new Error(
+                response.error?.message ||
+                "Unable to cancel this booking."
+            );
+        }
+
+        updateLocalBookingStatus(
+            booking.bookingId,
+            "CANCELLED"
+        );
+
+        renderMyBookings();
+        loadCalendarMonth();
+        
+
+    } catch (error) {
+        console.error("Booking cancellation failed:", error);
+
+        alert(
+            error.message ||
+            "Unable to cancel this booking. Please try again."
+        );
+
+        button.disabled = false;
+        button.textContent = "Cancel Booking";
+    }
+}
+
+
+/* ------------------------------------------------------------------
+ * Page views
+ * ------------------------------------------------------------------ */
+
+function showMyBookingsView(event) {
+    event?.preventDefault();
+
+    elements.bookingView.hidden = true;
+    elements.myBookingsView.hidden = false;
+
+    if (elements.menuToggle) {
+        elements.menuToggle.checked = false;
+    }
+
+    renderMyBookings();
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+function showBookingView() {
+    elements.myBookingsView.hidden = true;
+    elements.bookingView.hidden = false;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+/* ------------------------------------------------------------------
+ * My Bookings
+ * ------------------------------------------------------------------ */
+
+function renderMyBookings() {
+    const bookings = getLocalBookings();
 
     const today = getLocalDateString(new Date());
 
-    state.selectedDate = today;
+    const upcoming = bookings
+        .filter(booking => booking.date >= today)
+        .sort((a, b) => {
+            const dateComparison = a.date.localeCompare(b.date);
 
-    renderCalendar();
-    await loadSessionsForSelectedDate();
+            if (dateComparison !== 0) {
+                return dateComparison;
+            }
+
+            return a.startTime.localeCompare(b.startTime);
+        });
+
+    const past = bookings
+        .filter(booking => booking.date < today)
+        .sort((a, b) => {
+            return b.date.localeCompare(a.date);
+        });
+
+    elements.myBookingsContent.innerHTML = `
+        <section class="my-bookings-group">
+
+            <div class="my-bookings-section-heading">
+                <h2>Upcoming Sessions</h2>
+                <span>${upcoming.length}</span>
+            </div>
+
+            ${upcoming.length
+            ? upcoming.map(renderBookingCard).join("")
+            : `
+                        <div class="booking-empty-state">
+                            You don't have any upcoming bookings.
+                        </div>
+                    `
+        }
+
+        </section>
+
+        <section class="my-bookings-group">
+
+            <div class="my-bookings-section-heading">
+                <h2>Past Sessions</h2>
+                <span>${past.length}</span>
+            </div>
+
+            ${past.length
+            ? past.map(renderBookingCard).join("")
+            : `
+                        <div class="booking-empty-state">
+                            Your previous bookings will appear here.
+                        </div>
+                    `
+        }
+
+        </section>
+    `;
+}
+
+function renderBookingCard(booking) {
+    const status = String(
+        booking.status || "PENDING"
+    ).toUpperCase();
+
+    const statusLabels = {
+        CONFIRMED: "Confirmed",
+        PENDING: "Pending approval",
+        CANCELLED: "Cancelled",
+        REJECTED: "Rejected"
+    };
+
+    const statusClass = {
+        CONFIRMED: "confirmed",
+        PENDING: "pending",
+        CANCELLED: "cancelled",
+        REJECTED: "cancelled"
+    };
+
+    const statusLabel = statusLabels[status] || status;
+    const statusStyle = statusClass[status] || "unknown";
+
+    const today = getLocalDateString(new Date());
+
+    const canCancel =
+        booking.date >= today &&
+        ["PENDING", "CONFIRMED"].includes(status);
+
+    return `
+        <article class="my-booking-card">
+
+            <div class="my-booking-card-header">
+
+                <div>
+                    <h3>${escapeHtml(booking.title || "Training Session")}</h3>
+
+                    <span class="my-booking-date">
+                        ${escapeHtml(formatDate(booking.date))}
+                    </span>
+                </div>
+
+                <span class="my-booking-status ${statusStyle}">
+                    ${escapeHtml(statusLabel)}
+                </span>
+
+            </div>
+
+            <div class="my-booking-details">
+
+                <div>
+                    <span class="detail-label">Time</span>
+                    <strong>
+                        ${escapeHtml(formatTime(booking.startTime))}
+                        – ${escapeHtml(formatTime(booking.endTime))}
+                    </strong>
+                </div>
+
+                ${booking.trainerName
+                    ? `
+                        <div>
+                            <span class="detail-label">Trainer</span>
+                            <strong>${escapeHtml(booking.trainerName)}</strong>
+                        </div>
+                    `
+                    : ""
+                }
+
+            </div>
+
+            <div class="my-booking-reference">
+                Booking reference:
+                <strong>${escapeHtml(booking.bookingId)}</strong>
+            </div>
+
+            ${canCancel
+                ? `
+                    <button
+                        type="button"
+                        class="cancel-booking-button"
+                        data-cancel-booking="${escapeHtml(booking.bookingId)}">
+                        Cancel Booking
+                    </button>
+                `
+                : ""
+            }
+
+        </article>
+    `;
 }
 
 
@@ -83,6 +475,11 @@ async function initializeBookingPage() {
  * ------------------------------------------------------------------ */
 
 async function loadCalendarMonth() {
+    state.selectedSession = null;
+    state.selectedDate = null;
+
+    showCalendarLoading();
+
     const year = state.currentMonth.getFullYear();
     const month = state.currentMonth.getMonth();
 
@@ -202,6 +599,17 @@ function renderCalendar() {
     updateMonthNavigation();
 }
 
+function showCalendarLoading() {
+    elements.calendar.innerHTML = `
+        <span class="calendar-day empty" aria-hidden="true"></span>
+        <span class="calendar-day empty" aria-hidden="true"></span>
+        <span class="calendar-day empty" aria-hidden="true"></span>    
+        <div class="calendar-loading">
+            <span class="calendar-spinner"></span>
+            <p>Loading...</p>
+        </div>
+    `;
+}
 
 function getAvailabilityLabel(availability) {
     if (!availability) return "Availability unknown";
@@ -348,7 +756,8 @@ function renderSessions(sessions) {
         const isBooked = session.isBooked === true;
 
         const isSelected =
-            state.selectedSessionId === session.sessionId;
+            String(state.selectedSession?.sessionId || "") ===
+            String(session.sessionId);
 
         const classes = [
             "booking-session-card",
@@ -383,64 +792,6 @@ function renderSessions(sessions) {
         ${html}
     `;
 }
-
-// function renderSessions(sessions) {
-//     state.sessions = sessions;
-//     const dateLabel = formatDate(state.selectedDate);
-
-//     let html = `
-//         <div class="booking-session-list">
-//     `;
-
-//     sessions.forEach(session => {
-//         const bookingModeLabel =
-//             session.bookingMode === "INSTANT"
-//                 ? "Instant confirmation"
-//                 : "Requires approval";
-
-//         html += `
-//             <button
-//                 type="button"
-//                 class="booking-session-card"
-//                 data-session-id="${escapeHtml(session.sessionId)}">
-
-//                 <span class="booking-session-info">
-
-//                     <span class="booking-session-title">
-//                         ${escapeHtml(session.title)}
-//                     </span>
-
-//                     <span class="booking-session-meta">
-//                         ${formatTime(session.startTime)}
-//                         – ${formatTime(session.endTime)}
-//                         <br>
-//                         Trainer: ${escapeHtml(session.trainerName)}
-//                     </span>
-
-//                     <span class="booking-mode-label">
-//                         ${bookingModeLabel}
-//                     </span>
-
-//                 </span>
-
-//                 <span class="booking-session-arrow" aria-hidden="true">
-//                     →
-//                 </span>
-
-//             </button>
-//         `;
-//     });
-
-//     html += `</div>`;
-
-//     elements.sessionsContent.innerHTML = `
-//         <p class="booking-session-meta" style="margin-bottom: 14px;">
-//             ${escapeHtml(dateLabel)}
-//         </p>
-//         ${html}
-//     `;
-// }
-
 
 function showSessionMessage(message) {
     elements.sessionsContent.innerHTML = `
@@ -483,10 +834,10 @@ function handleSessionClick(event) {
     elements.formMessage.textContent = "";
     elements.result.hidden = true;
 
-    // elements.formSection.scrollIntoView({
-    //     behavior: "smooth",
-    //     block: "start"
-    // });
+    elements.formSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 }
 
 
@@ -506,11 +857,10 @@ function renderSelectedSessionSummary() {
                 <br>
                 Trainer: ${escapeHtml(session.trainerName)}
                 <br>
-                ${
-                    session.bookingMode === "INSTANT"
-                        ? "Booking will be confirmed immediately."
-                        : "Booking will be confirmed after staff approval."
-                }
+                ${session.bookingMode === "INSTANT"
+            ? "Booking will be confirmed immediately."
+            : "Booking will be confirmed after staff approval."
+        }
             </p>
         </div>
     `;
@@ -563,17 +913,57 @@ async function handleBookingSubmit(event) {
 
         const booking = response.data;
 
+        const selectedSession = state.selectedSession;
+
+        // Remember customer details.
+        saveCustomerDetails({
+            name: details.customerName,
+            mobile: details.mobile,
+            place: details.place
+        });
+
+        // Remember the confirmed or pending booking.
+        saveLocalBooking({
+            bookingId: booking.bookingId,
+            sessionId: booking.sessionId || details.sessionId,
+
+            date: details.date,
+            title: selectedSession.title,
+            startTime: selectedSession.startTime,
+            endTime: selectedSession.endTime,
+            trainerName: selectedSession.trainerName,
+
+            customerName: details.customerName,
+            mobile: details.mobile,
+            place: details.place,
+
+            status: booking.status,
+            bookedAt: new Date().toISOString()
+        });
+
         showBookingResult(booking);
 
         elements.formSection.hidden = true;
         elements.form.reset();
 
+        prefillCustomerDetails();
+
+        // Clear the previous date and session selection.
+        state.selectedDate = null;
         state.selectedSession = null;
-
+        state.sessions = [];
+            
+        elements.selectedSessionSummary.innerHTML = "";
+            
+        elements.sessionsContent.innerHTML = `
+            <div class="booking-empty-state">
+                Your booking was submitted successfully.
+                Select another date to explore available sessions.
+            </div>
+        `;
+            
+        // Refresh calendar availability and remove the selected date highlight.
         await refreshSelectedMonth();
-
-        // Refresh the session list after the booking is completed.
-        await loadSessionsForSelectedDate();
 
     } catch (error) {
         console.error("Booking submission failed:", error);
@@ -598,11 +988,10 @@ function showBookingResult(booking) {
         </h2>
 
         <p>
-            ${
-                confirmed
-                    ? "Your session has been successfully booked."
-                    : "Your booking request has been received. Our team will review and confirm it."
-            }
+            ${confirmed
+            ? "Your session has been successfully booked."
+            : "Your booking request has been received. Our team will review and confirm it."
+        }
         </p>
 
         <p style="margin-top: 12px;">

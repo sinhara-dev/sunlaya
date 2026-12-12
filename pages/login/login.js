@@ -14,7 +14,6 @@ async function checkExistingSession() {
 
     // Allow intentional visits to the public website.
     const params = new URLSearchParams(window.location.search);
-    console.log("URL parameters:", params.toString());
 
     if (params.get("view") === "public") {
         initializeGoogleSignIn();
