@@ -1,0 +1,217 @@
+
+/* =========================================
+   SUNLAYA APP ENTRY SCREEN
+========================================= */
+
+.app-entry {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(234, 230, 217, 0.45),
+            transparent 55%
+        ),
+        linear-gradient(
+            135deg,
+            #F4F1E8 0%,
+            #F1EFDF 55%,
+            #E3E9DE 100%
+        );
+}
+
+.app-entry[hidden] {
+    display: none !important;
+}
+
+.entry-content {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    padding: 24px;
+
+    text-align: center;
+
+    animation: entry-content-reveal 1.4s ease both;
+}
+
+.entry-logo {
+    color: var(--color-green);
+
+    font-family: var(--font-heading);
+    font-size: clamp(58px, 11vw, 94px);
+    font-weight: 500;
+    line-height: 1;
+
+    letter-spacing: -2px;
+}
+
+.entry-gold-line {
+    width: 68px;
+    height: 2px;
+
+    margin: 25px auto 19px;
+
+    background: var(--color-gold);
+
+    transform-origin: center;
+    animation: entry-line-reveal 1.1s 0.5s ease both;
+}
+
+.entry-subtitle {
+    color: var(--color-sage);
+
+    font-family: var(--font-body);
+    font-size: clamp(10px, 2vw, 13px);
+    font-weight: 600;
+
+    letter-spacing: clamp(2px, 0.5vw, 3.5px);
+    line-height: 1.6;
+
+    animation: entry-subtitle-reveal 1.2s 0.45s ease both;
+}
+
+/* Decorative waves */
+
+.entry-waves {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+
+    width: 100%;
+    height: min(32vh, 250px);
+
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.entry-waves svg {
+    display: block;
+
+    width: 110%;
+    height: 100%;
+
+    transform: translateX(-2%);
+    animation: entry-wave-drift 18s ease-in-out infinite alternate;
+}
+
+/* Error state */
+
+.entry-error {
+    position: absolute;
+    z-index: 3;
+
+    left: 20px;
+    right: 20px;
+    bottom: 28px;
+
+    max-width: 420px;
+    margin: auto;
+    padding: 18px;
+
+    text-align: center;
+
+    background: rgba(244, 241, 232, 0.95);
+    border: 1px solid rgba(113, 134, 117, 0.25);
+    border-radius: 12px;
+}
+
+.entry-error p {
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.entry-error-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+.entry-error-actions button,
+.entry-error-actions a {
+    padding: 8px 16px;
+
+    border: 1px solid var(--color-green);
+    border-radius: 30px;
+
+    background: var(--color-green);
+    color: var(--color-white);
+
+    font-size: 13px;
+    font-family: var(--font-body);
+    cursor: pointer;
+}
+
+.entry-error-actions a {
+    background: transparent;
+    color: var(--color-green);
+}
+
+/* Animations */
+
+@keyframes entry-content-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes entry-line-reveal {
+    from {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+
+    to {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+
+@keyframes entry-subtitle-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes entry-wave-drift {
+    from {
+        transform: translateX(-3%);
+    }
+
+    to {
+        transform: translateX(2%);
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .entry-content,
+    .entry-gold-line,
+    .entry-subtitle,
+    .entry-waves svg {
+        animation: none !important;
+    }
+}

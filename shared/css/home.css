@@ -104,6 +104,33 @@ section {
     scroll-margin-top: 70px;
 }
 
+/* Remove the default blue tap highlight on interactive elements */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent the default focus outline on mouse/touch interaction */
+button,
+a,
+input,
+select,
+textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Keep keyboard navigation accessible */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+}
+
+[hidden] {
+    display: none !important;
+}
 
 /* =========================================
    3. HEADER AND NAVIGATION

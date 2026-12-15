@@ -1,4 +1,3 @@
-
 const API_URL = "https://script.google.com/macros/s/AKfycbyMwfD2l4a9KFChLBLnYWBz13xqWgE4saYC0vn8yP_Th98kVrPEt426O9pMPZn2rMzZwQ/exec";
 
 // Local storage keys
@@ -8,41 +7,51 @@ const AUTH_KEYS = {
     EXPIRES_AT: "sunlaya_session_expires_at"
 };
 
-export async function loginWithGoogle(idToken) {
-    const response = await apiRequest({
-        action: "login",
-        idToken: idToken
-    });
+// Backend authentication error codes
+export const AUTH_ERROR_CODES = {
+    INVALID_SESSION: "INVALID_SESSION",
+    USER_NOT_FOUND: "USER_NOT_FOUND",
+    USER_INACTIVE: "USER_INACTIVE",
+    INVALID_ROLE: "INVALID_ROLE"
+};
 
-    if (!response.success) {
-        throw new Error(
-            response.error?.message || "Login failed."
-        );
+// Custom API error
+export class ApiError extends Error {
+    constructor(message, code = "INTERNAL_ERROR") {
+        super(message);
+        this.name = "ApiError";
+        this.code = code;
     }
-
-    saveSession(response.data);
-
-    return response.data;
 }
 
-// Save the session returned by the backend
+// Check whether an error means the stored session is no longer valid.
+export function isSessionInvalidError(error) {
+    return Object.values(AUTH_ERROR_CODES).includes(error?.code);
+}
+
+// Save the session returned by the backend.
 export function saveSession(data) {
+    if (!data?.token || !data?.user) {
+        throw new Error("Invalid session data received from the server.");
+    }
+
     localStorage.setItem(AUTH_KEYS.TOKEN, data.token);
     localStorage.setItem(
         AUTH_KEYS.USER,
         JSON.stringify(data.user)
     );
-    localStorage.setItem(AUTH_KEYS.EXPIRES_AT, data.expiresAt);
+    localStorage.setItem(
+        AUTH_KEYS.EXPIRES_AT,
+        data.expiresAt || ""
+    );
 }
 
-
-// Retrieve the stored token
+// Retrieve the stored token.
 export function getSessionToken() {
     return localStorage.getItem(AUTH_KEYS.TOKEN);
 }
 
-
-// Retrieve stored user details for UI display
+// Retrieve stored user details for UI display.
 export function getStoredUser() {
     try {
         const user = localStorage.getItem(AUTH_KEYS.USER);
@@ -52,56 +61,89 @@ export function getStoredUser() {
     }
 }
 
-
-// Clear all locally stored session information
+// Clear all locally stored session information.
 export function clearSession() {
     Object.values(AUTH_KEYS).forEach(key => {
         localStorage.removeItem(key);
     });
 }
 
-
-// Common API request helper
-export async function apiRequest(payload) {
+// Common API request helper.
+// Preserve the existing { success, data, error } response contract.
+export async function apiRequest(payload, options = {}) {
+    console.log(`POST ${payload.action}`);
     const response = await fetch(API_URL, {
         method: "POST",
         headers: {
             "Content-Type": "text/plain;charset=utf-8"
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: options.signal
     });
 
     if (!response.ok) {
-        throw new Error(`API request failed: ${response.status}`);
+        throw new ApiError(
+            `API request failed: ${response.status}`,
+            "HTTP_ERROR"
+        );
     }
 
     return await response.json();
 }
 
-
-// Validate the session with Apps Script
-export async function validateSession(token = getSessionToken()) {
-    if (!token) {
-        return { valid: false };
-    }
-
-    const response = await apiRequest({
-        action: "validate",
-        token: token
-    });
-
+// Convert a backend response into either data or a structured error.
+function unwrapResponse(response) {
     if (!response.success) {
-        return { valid: false };
+        throw new ApiError(
+            response.error?.message || "The request could not be completed.",
+            response.error?.code || "INTERNAL_ERROR"
+        );
     }
+
+    return response.data;
+}
+
+// Validate the session with Apps Script.
+export async function validateSession(
+    token = getSessionToken(),
+    options = {}
+) {
+    if (!token) {
+        throw new ApiError(
+            "Session token is missing.",
+            AUTH_ERROR_CODES.INVALID_SESSION
+        );
+    }
+
+    const response = await apiRequest(
+        {
+            action: "validate",
+            token: token
+        },
+        options
+    );
 
     return {
         valid: true,
-        user: response.data
+        user: unwrapResponse(response)
     };
 }
 
+// Authenticate using Google Sign-In.
+export async function loginWithGoogle(idToken) {
+    const response = await apiRequest({
+        action: "login",
+        idToken: idToken
+    });
 
-// Logout and revoke the server-side session
+    const data = unwrapResponse(response);
+
+    saveSession(data);
+
+    return data;
+}
+
+// Logout and revoke the server-side session.
 export async function logout() {
     const token = getSessionToken();
 

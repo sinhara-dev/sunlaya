@@ -2,6 +2,7 @@ import {
     getSessionToken,
     validateSession,
     clearSession,
+    isSessionInvalidError,
     loginWithGoogle
 } from "../../shared/js/auth.js";
 
@@ -10,52 +11,43 @@ const GOOGLE_CLIENT_ID = "382055113607-tsn501fgtlisnflhf7ldeg87mh8f32n5.apps.goo
 const googleButton = document.getElementById("google-signin-button");
 const loginMessage = document.getElementById("login-message");
 
-async function checkExistingSession() {
-
-    // Allow intentional visits to the public website.
-    const params = new URLSearchParams(window.location.search);
-
-    if (params.get("view") === "public") {
-        initializeGoogleSignIn();
-        return;
-    }
-
-    const token = getSessionToken();
-
-    if (!token) {
-        initializeGoogleSignIn();
-        return;
-    }
-
-    try {
-        const result = await validateSession(token);
-
-        if (result.valid) {
-            window.location.replace(
-                "../dashboard/dashboard.html"
-            );
-            return;
-        }
-
-        clearSession();
-
-    } catch (error) {
-        console.error("Session validation failed:", error);
-
-        showLoginMessage(
-            "Unable to verify your session. Please check your internet connection and try again."
-        );
-    }
-
-    initializeGoogleSignIn();
-}
-
 function showLoginMessage(message) {
     loginMessage.textContent = message;
 }
 
-async function handleGoogleCredential(response) {
+async function checkLoginSession() {
+    const token = getSessionToken();
 
+    if (!token) {
+        return;
+    }
+
+    showLoginMessage("Checking your existing session...");
+
+    try {
+        await validateSession(token);
+
+        window.location.replace(
+            "../dashboard/dashboard.html"
+        );
+
+    } catch (error) {
+        console.error("Existing session check failed:", error);
+
+        if (isSessionInvalidError(error)) {
+            clearSession();
+            showLoginMessage("");
+            return;
+        }
+
+        // Keep the token. The backend may simply be unavailable.
+        showLoginMessage(
+            "Unable to verify your existing session. You can try signing in again."
+        );
+    }
+}
+
+async function handleGoogleCredential(response) {
     if (!response || !response.credential) {
         showLoginMessage("Google sign-in failed. Please try again.");
         return;
@@ -79,11 +71,11 @@ async function handleGoogleCredential(response) {
     }
 }
 
-
 function initializeGoogleSignIn() {
-
-    if (!window.google || !google.accounts) {
-        showLoginMessage("Unable to load Google Sign-In. Please refresh.");
+    if (!window.google || !window.google.accounts) {
+        showLoginMessage(
+            "Unable to load Google Sign-In. Please refresh."
+        );
         return;
     }
 
@@ -107,4 +99,7 @@ function initializeGoogleSignIn() {
     );
 }
 
-checkExistingSession();
+document.addEventListener("DOMContentLoaded", async () => {
+    await checkLoginSession();
+    initializeGoogleSignIn();
+});

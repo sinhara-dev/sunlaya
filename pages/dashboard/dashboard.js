@@ -2,6 +2,7 @@
 import {
     getSessionToken,
     validateSession,
+    isSessionInvalidError,
     clearSession,
     logout
 } from "../../shared/js/auth.js";
@@ -34,20 +35,14 @@ let currentUser = null;
 
 async function initializeDashboard() {
     const token = getSessionToken();
+
     if (!token) {
-        redirectToLogin();
+        redirectToEntry();
         return;
     }
 
     try {
-
         const result = await validateSession(token);
-
-        if (!result.valid) {
-            clearSession();
-            redirectToLogin();
-            return;
-        }
 
         currentUser = result.user;
 
@@ -58,18 +53,32 @@ async function initializeDashboard() {
         loadingScreen.hidden = true;
         dashboardApp.hidden = false;
 
-
-        initSchedule(document.getElementById("schedule-root"));
-
+        initSchedule(
+            document.getElementById("schedule-root")
+        );
 
     } catch (error) {
-
         console.error("Dashboard authentication failed:", error);
 
+        if (isSessionInvalidError(error)) {
+            clearSession();
+            redirectToEntry();
+            return;
+        }
+
+        // A network or unexpected backend error is not proof
+        // that the stored session is invalid.
         loadingScreen.innerHTML = `
             <p>Unable to verify your session.</p>
-            <p>Please check your internet connection and refresh.</p>
+            <p>Please check your internet connection and try again.</p>
+            <button type="button" id="retry-authentication">
+                Retry
+            </button>
         `;
+
+        document
+            .getElementById("retry-authentication")
+            .addEventListener("click", initializeDashboard);
     }
 }
 
@@ -78,8 +87,8 @@ async function initializeDashboard() {
 // REDIRECT
 // =========================================
 
-function redirectToLogin() {
-    window.location.replace("../login/login.html");
+function redirectToEntry() {
+    window.location.replace("../../index.html");
 }
 
 
