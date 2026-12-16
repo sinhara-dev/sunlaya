@@ -396,6 +396,12 @@
     font-size: 0.9rem;
 }
 
+#date-session-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
 .schedule-loading,
 .schedule-message {
     padding: 40px 20px;
