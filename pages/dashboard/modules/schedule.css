@@ -402,6 +402,19 @@
     gap: 12px;
 }
 
+.schedule-date-closed-notice {
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--surface-secondary);
+}
+
+.schedule-date-closed-notice p {
+    margin-top: 8px;
+    color: var(--text-secondary);
+}
+
 .schedule-loading,
 .schedule-message {
     padding: 40px 20px;
