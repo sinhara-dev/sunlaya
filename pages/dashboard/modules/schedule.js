@@ -529,7 +529,7 @@ export function initSchedule(root) {
 
         syncSelectedDateFromCache();
         root.querySelector("#schedule-date-action-panel")?.replaceChildren();
-        renderDateControls();
+        // renderDateControls();
     }
 
     async function handleAddExtraSessionSubmit(event) {
@@ -954,7 +954,7 @@ export function initSchedule(root) {
             syncSelectedDateFromCache();
             isDateInfoLoading = false;
             isLoadingDateSessions = false;
-            renderDateControls();
+            // renderDateControls();
 
             if (
                 selectedDateAction === "VIEW_SESSIONS" ||
@@ -967,9 +967,9 @@ export function initSchedule(root) {
 
         isDateInfoLoading = true;
         isLoadingDateSessions = true;
-        renderDateControls();
+        // renderDateControls();
 
-        const panel = root.querySelector("#schedule-date-action-panel");
+        const panel = getActiveDateActionPanel();
         if (panel) {
             panel.innerHTML = `
                 <div class="schedule-loading">
@@ -1023,7 +1023,7 @@ export function initSchedule(root) {
 
             isDateInfoLoading = false;
             isLoadingDateSessions = false;
-            renderDateControls();
+            // renderDateControls();
 
             if (
                 selectedDateAction === "VIEW_SESSIONS" ||
@@ -1040,9 +1040,9 @@ export function initSchedule(root) {
             isDateInfoLoading = false;
             isLoadingDateSessions = false;
 
-            renderDateControls();
+            // renderDateControls();
 
-            const panelElement = root.querySelector("#schedule-date-action-panel");
+            const panelElement = getActiveDateActionPanel();
             if (panelElement) {
                 panelElement.innerHTML = `
                     <div class="schedule-message schedule-error">
@@ -1057,8 +1057,66 @@ export function initSchedule(root) {
         }
     }
 
+    function getDateActionButton(action) {
+        const actions = {
+            VIEW_SESSIONS: "date-view",
+            ADD_SESSION: "date-add",
+            MODIFY_SESSIONS: "date-modify",
+            CLOSE_DAY: "date-close",
+            REOPEN_DAY: "date-reopen"
+        };
+
+        return actions[action] || "";
+    }
+
+    function getActiveDateActionPanel() {
+        if (!selectedDateAction) return null;
+
+        return root.querySelector(
+            `[data-panel-for="${selectedDateAction}"]`
+        );
+    }
+
+    function updateAccordionVisibility() {
+        const actions = [
+            "VIEW_SESSIONS",
+            "ADD_SESSION",
+            "MODIFY_SESSIONS",
+            "CLOSE_DAY",
+            "REOPEN_DAY"
+        ];
+
+        actions.forEach(action => {
+            const buttonAction = getDateActionButton(action);
+
+            const button = root.querySelector(
+                `[data-action="${buttonAction}"]`
+            );
+
+            const panel = button?.nextElementSibling;
+
+            if (!button || !panel) return;
+
+            const isOpen = selectedDateAction === action;
+
+            panel.classList.toggle("is-open", isOpen);
+            panel.setAttribute("aria-hidden", String(!isOpen));
+            button.setAttribute("aria-expanded", String(isOpen));
+
+            const arrow = button.querySelector("span:last-child");
+
+            if (arrow) {
+                arrow.textContent = isOpen ? "⌄" : "›";
+            }
+        });
+    }
+
     async function setDateAction(action) {
-        if (action && isDateClosed && !["VIEW_SESSIONS", "REOPEN_DAY"].includes(action)) {
+        if (
+            action &&
+            isDateClosed &&
+            !["VIEW_SESSIONS", "REOPEN_DAY"].includes(action)
+        ) {
             alert("This day is closed. Reopen it before making changes.");
             return;
         }
@@ -1074,16 +1132,21 @@ export function initSchedule(root) {
         selectedDateSession = null;
         isSessionsExpanded = action === "VIEW_SESSIONS";
 
-        renderDateControls();
+        updateAccordionVisibility();
 
         if (!action) return;
 
-        const panel = root.querySelector("#schedule-date-action-panel");
-        if (!panel) return;
+        const panel = getActiveDateActionPanel();
+        if (!panel) {
+            console.error(`Content panel not found for action: ${action}`);
+            return;
+        }
 
         if (!selectedDate) {
             panel.innerHTML = `
-            <p class="schedule-error-text">Please select a date first.</p>
+            <p class="schedule-error-text">
+                Please select a date first.
+            </p>
         `;
             return;
         }
@@ -1123,7 +1186,7 @@ export function initSchedule(root) {
     }
 
     async function loadAddSessionForm() {
-        const panel = root.querySelector("#schedule-date-action-panel");
+        const panel = getActiveDateActionPanel();
         if (!panel) return;
 
         panel.innerHTML = `
@@ -1157,7 +1220,7 @@ export function initSchedule(root) {
                 selectedDate !== requestedDate
             ) return;
 
-            const currentPanel = root.querySelector("#schedule-date-action-panel");
+            const currentPanel = getActiveDateActionPanel();
             if (!currentPanel) return;
 
             currentPanel.innerHTML = `
@@ -1174,7 +1237,7 @@ export function initSchedule(root) {
     }
 
     function renderAddSessionForm() {
-        const panel = root.querySelector("#schedule-date-action-panel");
+        const panel = getActiveDateActionPanel();
         if (!panel) return;
 
         panel.innerHTML = `
@@ -1273,70 +1336,71 @@ export function initSchedule(root) {
         </button>
     `;
 
+        // Every accordion gets its own permanent content container.
         const renderAccordionPanel = action => `
-            <div class="schedule-accordion-panel ${activeAction === action ? "is-open" : ""
+        <div class="schedule-accordion-panel ${activeAction === action ? "is-open" : ""
             }"
-                 aria-hidden="${activeAction !== action}">
-                <div class="schedule-accordion-inner">
-                    ${activeAction === action
-                ? '<div id="schedule-date-action-panel"></div>'
-                : ""
-            }
-                </div>
+             aria-hidden="${activeAction !== action}">
+            <div class="schedule-accordion-inner">
+                <div class="schedule-date-action-content"
+                     data-panel-for="${action}"></div>
             </div>
-        `;
+        </div>
+    `;
 
         if (isDateClosed) {
             controls.innerHTML = `
-                <div class="schedule-date-actions">
-                    <div class="schedule-date-closed-notice">
-                        <strong>This day is closed.</strong>
-                        <p>
-                            Sessions have not been deleted. Reopen the day
-                            to make eligible sessions available again.
-                        </p>
-                    </div>
-
-                    ${viewButton}
-                    ${renderAccordionPanel("VIEW_SESSIONS")}
-
-                    <button class="schedule-action-row"
-                            data-action="date-reopen"
-                            aria-expanded="${activeAction === "REOPEN_DAY"}">
-                        <span>
-                            <strong>Reopen day</strong>
-                            <small>
-                                Restore the date without changing individual
-                                session settings.
-                            </small>
-                        </span>
-                        <span>${menuArrow("REOPEN_DAY")}</span>
-                    </button>
-
-                    ${renderAccordionPanel("REOPEN_DAY")}
-                </div>
-            `;
-            return;
-        }
-
-        controls.innerHTML = `
             <div class="schedule-date-actions">
-                <h3>What would you like to do?</h3>
+                <div class="schedule-date-closed-notice">
+                    <strong>This day is closed.</strong>
+                    <p>
+                        Sessions have not been deleted. Reopen the day
+                        to make eligible sessions available again.
+                    </p>
+                </div>
 
                 ${viewButton}
                 ${renderAccordionPanel("VIEW_SESSIONS")}
 
-                ${addButton}
-                ${renderAccordionPanel("ADD_SESSION")}
+                <button class="schedule-action-row"
+                        data-action="date-reopen"
+                        aria-expanded="${activeAction === "REOPEN_DAY"}">
+                    <span>
+                        <strong>Reopen day</strong>
+                        <small>
+                            Restore the date without changing individual
+                            session settings.
+                        </small>
+                    </span>
+                    <span>${menuArrow("REOPEN_DAY")}</span>
+                </button>
 
-                ${modifyButton}
-                ${renderAccordionPanel("MODIFY_SESSIONS")}
-
-                ${closeButton}
-                ${renderAccordionPanel("CLOSE_DAY")}
+                ${renderAccordionPanel("REOPEN_DAY")}
             </div>
         `;
 
+            return;
+        }
+
+        controls.innerHTML = `
+        <div class="schedule-date-actions">
+            <h3>What would you like to do?</h3>
+
+            ${viewButton}
+            ${renderAccordionPanel("VIEW_SESSIONS")}
+
+            ${addButton}
+            ${renderAccordionPanel("ADD_SESSION")}
+
+            ${modifyButton}
+            ${renderAccordionPanel("MODIFY_SESSIONS")}
+
+            ${closeButton}
+            ${renderAccordionPanel("CLOSE_DAY")}
+        </div>
+    `;
+
+        updateAccordionVisibility();
     }
 
     async function submitDayAction(action, button) {
@@ -1381,7 +1445,7 @@ export function initSchedule(root) {
             // Modify action will retrieve fresh per-session eligibility data.
             invalidateSelectedMonthCache();
             root.querySelector("#schedule-date-action-panel")?.replaceChildren();
-            renderDateControls();
+            // renderDateControls();
 
             alert(isClosing ? "Day closed successfully." : "Day reopened successfully.");
         } catch (error) {
@@ -1393,7 +1457,7 @@ export function initSchedule(root) {
     }
 
     function renderDateSessionList() {
-        const panel = root.querySelector("#schedule-date-action-panel");
+        const panel = getActiveDateActionPanel();
         if (!panel) return;
 
         const isReadOnly = selectedDateAction === "VIEW_SESSIONS";
@@ -1502,7 +1566,7 @@ export function initSchedule(root) {
     }
 
     function renderDateSessionEditor() {
-        const panel = root.querySelector("#schedule-date-action-panel");
+        const panel = getActiveDateActionPanel();
 
         if (!panel || !selectedDateSession) return;
 
@@ -1613,7 +1677,7 @@ export function initSchedule(root) {
     }
 
     function renderDayConfirmation(action) {
-        const panel = root.querySelector("#schedule-date-action-panel");
+        const panel = getActiveDateActionPanel();
         if (!panel) return;
 
         const isClosing = action === "CLOSE_DAY";
@@ -1662,9 +1726,9 @@ export function initSchedule(root) {
             isSessionsExpanded = action === "VIEW_SESSIONS";
         }
 
-        renderDateControls();
+        // renderDateControls();
 
-        const panel = root.querySelector("#schedule-date-action-panel");
+        const panel = getActiveDateActionPanel();
         if (!selectedDate) {
             panel.innerHTML = `<p class="schedule-error-text">Please select a date first.</p>`;
             return;

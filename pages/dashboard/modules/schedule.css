@@ -520,6 +520,7 @@
 
 /* Accordion layout and animation */
 
+
 .schedule-date-actions {
     gap: 0;
 }
@@ -543,16 +544,20 @@
     width: 20px;
     text-align: center;
     line-height: 1;
-    transition: transform 0.2s ease;
 }
+
+/* Accordion expansion and collapse */
 
 .schedule-accordion-panel {
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
+    overflow: hidden;
+    margin: 0;
+
     transition:
-        grid-template-rows 0.28s ease,
-        opacity 0.2s ease;
+        grid-template-rows 350ms ease,
+        opacity 250ms ease;
 }
 
 .schedule-accordion-panel.is-open {
@@ -565,39 +570,32 @@
     overflow: hidden;
 }
 
-.schedule-accordion-panel.is-open .schedule-accordion-inner {
-    overflow: visible;
-}
+/* Content inside each accordion */
 
-#schedule-date-action-panel {
+.schedule-date-action-content {
     margin-top: 12px;
     padding: 20px;
     background: #FAF9F5;
     border: 1px solid #E7E5DB;
     border-radius: 10px;
-    animation: schedule-panel-content-in 0.22s ease both;
+
+    opacity: 0;
+    transform: translateY(-6px);
+
+    transition:
+        opacity 250ms ease,
+        transform 350ms ease;
 }
 
-@keyframes schedule-panel-content-in {
-    from {
-        opacity: 0;
-        transform: translateY(-5px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.schedule-accordion-panel.is-open
+.schedule-date-action-content {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
     .schedule-accordion-panel,
-    .schedule-action-row,
-    .schedule-action-row > span:last-child {
+    .schedule-date-action-content {
         transition: none;
     }
-
-    #schedule-date-action-panel {
-        animation: none;
-    }
 }
-
