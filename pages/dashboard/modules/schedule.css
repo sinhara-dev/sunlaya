@@ -529,7 +529,7 @@
     box-sizing: border-box;
     min-height: 76px;
     flex-shrink: 0;
-    margin: 0;
+    margin: 4px 0;
     position: relative;
     z-index: 1;
     transition: background-color 0.2s, border-color 0.2s;
@@ -598,4 +598,19 @@
     .schedule-date-action-content {
         transition: none;
     }
+}
+
+.schedule-menu-loading {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #E7E5DB;
+    color: #77786F;
+    font-size: 14px;
+}
+
+.schedule-menu-loading .schedule-spinner {
+    flex-shrink: 0;
 }
