@@ -78,6 +78,9 @@ export function initSchedule(root) {
     let isDateClosed = false;
     let isDateInfoLoading = false;
     let dateInfoRequestId = 0;
+    let monthSessionCache = new Map();
+    let knownDateClosedStates = new Map();
+    let isSessionsExpanded = false;
 
     renderOverview();
 
@@ -351,7 +354,7 @@ export function initSchedule(root) {
 
 
 
-    async function renderSpecificDate() {
+    function renderSpecificDate() {
         const today = new Date();
         const todayString = [
             today.getFullYear(),
@@ -360,29 +363,18 @@ export function initSchedule(root) {
         ].join("-");
 
         selectedDate ||= todayString;
+        dateInfoRequestId++;
+        selectedDateAction = null;
+        selectedDateSession = null;
+        isDateInfoLoading = false;
+        isLoadingDateSessions = false;
+        isSessionsExpanded = false;
+
+        // Opening this screen is intentionally local-only. Data is fetched
+        // only after the user chooses View Sessions or Modify Sessions.
+        syncSelectedDateFromCache();
 
         root.innerHTML = `
-        <div class="schedule-module">
-            <button class="schedule-back-button" data-action="back-overview">
-                ← Back to Schedule
-            </button>
-            <div class="schedule-loading">
-                <span class="schedule-spinner"></span>
-                <p>Loading schedule...</p>
-            </div>
-        </div>
-    `;
-
-        try {
-            if (weeklyTimetable === null) {
-                const data = await loadWeeklyTimetable();
-                weeklyTimetable = data.timetable;
-                trainers = data.trainers;
-            }
-
-            if (currentScreen !== "specific-date") return;
-
-            root.innerHTML = `
             <div class="schedule-module">
                 <button class="schedule-back-button" data-action="back-overview">
                     ← Back to Schedule
@@ -403,38 +395,12 @@ export function initSchedule(root) {
                     </label>
                 </div>
 
-                <div id="schedule-date-controls">
-                    <div class="schedule-loading">
-                        <span class="schedule-spinner"></span>
-                        <p>Loading date information...</p>
-                    </div>
-                </div>
-
-                <div id="schedule-date-action-panel"></div>
+                <div id="schedule-date-controls"></div>
             </div>
         `;
 
-            loadDateSessions();
-        } catch (error) {
-            console.error("Specific date schedule load failed:", error);
-
-            root.innerHTML = `
-            <div class="schedule-module">
-                <button class="schedule-back-button" data-action="back-overview">
-                    ← Back to Schedule
-                </button>
-                <div class="schedule-message schedule-error">
-                    <p>Unable to load schedule information.</p>
-                    <button class="button button-light"
-                            data-action="open-specific-date">
-                        Try again
-                    </button>
-                </div>
-            </div>
-        `;
-        }
+        renderDateControls();
     }
-
 
     function handleClick(event) {
         const button = event.target.closest("[data-action]");
@@ -478,16 +444,19 @@ export function initSchedule(root) {
                 break;
 
             case "date-add":
-                showDateAction("ADD_SESSION");
+                openAddSessionForm();
+                break;
+
+            case "date-view":
+                toggleViewSessions();
                 break;
 
             case "date-modify":
-                showDateAction("MODIFY_SESSIONS");
-                loadDateSessions();
+                openModifySessions();
                 break;
 
             case "edit-date-session":
-                openDateSessionEditor(button.dataset.sessionId);
+                openDateSessionEditorWithTrainers(button.dataset.sessionId);
                 break;
 
             case "back-date-sessions":
@@ -512,36 +481,34 @@ export function initSchedule(root) {
                 break;
 
             case "retry-date-info":
-                loadDateSessions();
+                loadDateSessions(true);
                 break;
 
             case "back-specific-date":
                 selectedDateAction = null;
-                renderSpecificDate();
+                selectedDateSession = null;
+                isSessionsExpanded = false;
+                renderDateControls();
+                root.querySelector("#schedule-date-action-panel")?.replaceChildren();
                 break;
         }
     }
 
     function handleChange(event) {
-        if (event.target.id === "schedule-date") {
-            selectedDate = event.target.value;
+        if (event.target.id !== "schedule-date") return;
 
-            const panel = root.querySelector(
-                "#schedule-date-action-panel"
-            );
+        selectedDate = event.target.value;
+        selectedDateAction = null;
+        selectedDateSession = null;
+        isSessionsExpanded = false;
+        isDateInfoLoading = false;
+        isLoadingDateSessions = false;
+        dateInfoRequestId++;
 
-            if (panel) {
-                panel.innerHTML = "";
-            }
-
-            selectedDateSession = null;
-            selectedDateAction = null;
-            dateSessions = [];
-            isDateClosed = false;
-            loadDateSessions();
-        }
+        syncSelectedDateFromCache();
+        root.querySelector("#schedule-date-action-panel")?.replaceChildren();
+        renderDateControls();
     }
-
 
     async function handleAddExtraSessionSubmit(event) {
         event.preventDefault();
@@ -600,7 +567,7 @@ export function initSchedule(root) {
                 );
             }
 
-            const createdSession = response.data;
+            invalidateSelectedMonthCache();
 
             form.innerHTML = `
             <div class="schedule-message schedule-success">
@@ -698,12 +665,10 @@ export function initSchedule(root) {
             }
 
             selectedDateSession = null;
+            invalidateSelectedMonthCache();
 
             alert("Session updated successfully.");
-            
-            // Rebuild the session list before loading updated data.
-            showDateAction("MODIFY_SESSIONS");
-            await loadDateSessions();
+            await loadDateSessions(true);
 
 
         } catch (error) {
@@ -909,21 +874,85 @@ export function initSchedule(root) {
         });
     }
 
-    async function loadDateSessions() {
-        if (!selectedDate || currentScreen !== "specific-date") return;
+    function getSelectedMonthKey() {
+        return selectedDate ? selectedDate.slice(0, 7) : "";
+    }
+
+    function getSelectedMonthRange() {
+        const [year, month] = selectedDate.split("-").map(Number);
+        const lastDay = new Date(year, month, 0).getDate();
+        return {
+            startDate: `${year}-${String(month).padStart(2, "0")}-01`,
+            endDate: `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`
+        };
+    }
+
+    function getSelectedDayFromCache() {
+        const monthData = monthSessionCache.get(getSelectedMonthKey());
+        return monthData?.get(selectedDate) || null;
+    }
+
+    function syncSelectedDateFromCache() {
+        const day = getSelectedDayFromCache();
+        dateSessions = day?.sessions || [];
+
+        if (day) {
+            isDateClosed = Boolean(day.isClosed);
+            knownDateClosedStates.set(selectedDate, isDateClosed);
+        } else {
+            isDateClosed = knownDateClosedStates.get(selectedDate) || false;
+        }
+    }
+
+    function invalidateSelectedMonthCache() {
+        const key = getSelectedMonthKey();
+        if (key) monthSessionCache.delete(key);
+    }
+
+    async function ensureTrainersLoaded() {
+        if (trainers.length) return;
+
+        const data = await loadWeeklyTimetable();
+        trainers = data.trainers || [];
+
+        // Keep the weekly timetable cache in sync if it has not been loaded.
+        if (weeklyTimetable === null) {
+            weeklyTimetable = data.timetable;
+        }
+    }
+
+    async function loadDateSessions(force = false) {
+        if (!selectedDate || currentScreen !== "specific-date") return false;
+        if (isDateInfoLoading) return false;
 
         const requestedDate = selectedDate;
+        const monthKey = getSelectedMonthKey();
         const requestId = ++dateInfoRequestId;
+
+        if (!force && monthSessionCache.has(monthKey)) {
+            syncSelectedDateFromCache();
+            isDateInfoLoading = false;
+            isLoadingDateSessions = false;
+            renderDateControls();
+            if (selectedDateAction === "VIEW_SESSIONS") {
+                renderDateSessionList();
+            } else if (selectedDateAction === "MODIFY_SESSIONS") {
+                showDateAction("MODIFY_SESSIONS");
+                renderDateSessionList();
+            }
+            return true;
+        }
+
         isDateInfoLoading = true;
         isLoadingDateSessions = true;
         renderDateControls();
 
-        const list = root.querySelector("#date-session-list");
-        if (list) {
-            list.innerHTML = `
+        const panel = root.querySelector("#schedule-date-action-panel");
+        if (panel) {
+            panel.innerHTML = `
                 <div class="schedule-loading">
                     <span class="schedule-spinner"></span>
-                    <p>Loading sessions...</p>
+                    <p>Loading this month's sessions...</p>
                 </div>
             `;
         }
@@ -934,46 +963,66 @@ export function initSchedule(root) {
                 throw new Error("Your session has expired. Please sign in again.");
             }
 
-            if (!trainers.length) {
-                const data = await loadWeeklyTimetable();
-                if (requestId !== dateInfoRequestId) return;
-                trainers = data.trainers;
-            }
-
+            const { startDate, endDate } = getSelectedMonthRange();
             const response = await apiRequest({
-                action: "getDateSessions",
+                action: "getStaffCalendarAvailability",
                 token,
-                date: requestedDate
+                startDate,
+                endDate
             });
 
             if (!response.success) {
-                throw new Error(response.error?.message || "Unable to load sessions.");
+                throw new Error(
+                    response.error?.message ||
+                    "Unable to load this month's sessions."
+                );
             }
 
             if (requestId !== dateInfoRequestId ||
                 requestedDate !== selectedDate ||
-                currentScreen !== "specific-date") return;
+                currentScreen !== "specific-date") return false;
 
-            const data = response.data || {};
-            dateSessions = Array.isArray(data.sessions)
-                ? data.sessions
-                : (Array.isArray(response.data) ? response.data : []);
-            isDateClosed = Boolean(data.isClosed);
+            const days = Array.isArray(response.data?.days)
+                ? response.data.days
+                : [];
+
+            const monthData = new Map();
+            days.forEach(day => {
+                const isClosed = Boolean(day.isClosed);
+                knownDateClosedStates.set(day.date, isClosed);
+                monthData.set(day.date, {
+                    isClosed,
+                    sessions: Array.isArray(day.sessions) ? day.sessions : []
+                });
+            });
+
+            monthSessionCache.set(monthKey, monthData);
+            syncSelectedDateFromCache();
+
             isDateInfoLoading = false;
             isLoadingDateSessions = false;
             renderDateControls();
 
-            if (selectedDateAction === "MODIFY_SESSIONS") {
+            if (selectedDateAction === "VIEW_SESSIONS") {
+                renderDateSessionList();
+            } else if (selectedDateAction === "MODIFY_SESSIONS") {
+                showDateAction("MODIFY_SESSIONS");
                 renderDateSessionList();
             }
+
+            return true;
         } catch (error) {
-            if (requestId !== dateInfoRequestId) return;
-            console.error("Date sessions load failed:", error);
+            if (requestId !== dateInfoRequestId) return false;
+
+            console.error("Monthly date sessions load failed:", error);
             isDateInfoLoading = false;
             isLoadingDateSessions = false;
-            const controls = root.querySelector("#schedule-date-controls");
-            if (controls) {
-                controls.innerHTML = `
+
+            renderDateControls();
+
+            const panelElement = root.querySelector("#schedule-date-action-panel");
+            if (panelElement) {
+                panelElement.innerHTML = `
                     <div class="schedule-message schedule-error">
                         <p>${escapeHtml(error.message)}</p>
                         <button class="button button-light" data-action="retry-date-info">
@@ -982,10 +1031,43 @@ export function initSchedule(root) {
                     </div>
                 `;
             }
-            const currentList = root.querySelector("#date-session-list");
-            if (currentList) {
-                currentList.innerHTML = `<p class="schedule-error-text">Unable to load sessions.</p>`;
-            }
+            return false;
+        }
+    }
+
+    async function toggleViewSessions() {
+        if (isSessionsExpanded && selectedDateAction === "VIEW_SESSIONS") {
+            isSessionsExpanded = false;
+            selectedDateAction = null;
+            root.querySelector("#schedule-date-action-panel")?.replaceChildren();
+            renderDateControls();
+            return;
+        }
+
+        isSessionsExpanded = true;
+        selectedDateAction = "VIEW_SESSIONS";
+        await loadDateSessions();
+    }
+
+    async function openModifySessions() {
+        selectedDateAction = "MODIFY_SESSIONS";
+        selectedDateSession = null;
+        isSessionsExpanded = false;
+        await loadDateSessions();
+    }
+
+    async function openAddSessionForm() {
+        if (isDateClosed) {
+            alert("This day is closed. Reopen it before adding sessions.");
+            return;
+        }
+
+        try {
+            await ensureTrainersLoaded();
+            if (currentScreen !== "specific-date") return;
+            showDateAction("ADD_SESSION");
+        } catch (error) {
+            alert(error.message || "Unable to load trainer information.");
         }
     }
 
@@ -993,26 +1075,37 @@ export function initSchedule(root) {
         const controls = root.querySelector("#schedule-date-controls");
         if (!controls) return;
 
-        if (isDateInfoLoading) {
-            controls.innerHTML = `
-                <div class="schedule-loading">
-                    <span class="schedule-spinner"></span>
-                    <p>Loading date information...</p>
-                </div>
-            `;
-            return;
-        }
+        const viewLabel = isSessionsExpanded &&
+            selectedDateAction === "VIEW_SESSIONS"
+            ? "Hide sessions"
+            : "View sessions";
+        const menuArrow = "›";
+        const viewArrow = isSessionsExpanded &&
+            selectedDateAction === "VIEW_SESSIONS" ? "⌄" : menuArrow;
+
+        const viewButton = `
+            <button class="schedule-action-row"
+                    data-action="date-view"
+                    aria-expanded="${isSessionsExpanded && selectedDateAction === "VIEW_SESSIONS"}">
+                <span><strong>${viewLabel}</strong><small>See the sessions scheduled for this date.</small></span>
+                <span>${viewArrow}</span>
+            </button>
+        `;
 
         if (isDateClosed) {
             controls.innerHTML = `
-                <div class="schedule-date-closed-notice">
-                    <strong>This day is closed.</strong>
-                    <p>Sessions have not been deleted. Reopen the day to make eligible sessions available again.</p>
+                <div class="schedule-date-actions">
+                    <div class="schedule-date-closed-notice">
+                        <strong>This day is closed.</strong>
+                        <p>Sessions have not been deleted. Reopen the day to make eligible sessions available again.</p>
+                    </div>
+                    ${viewButton}
+                    <div id="schedule-date-action-panel"></div>
+                    <button class="schedule-action-row" data-action="date-reopen">
+                        <span><strong>Reopen day</strong><small>Restore the date without changing individual session settings.</small></span>
+                        <span>${menuArrow}</span>
+                    </button>
                 </div>
-                <button class="schedule-action-row" data-action="date-reopen">
-                    <span><strong>Reopen day</strong><small>Restore the date without changing individual session settings.</small></span>
-                    <span>→</span>
-                </button>
             `;
             return;
         }
@@ -1020,14 +1113,16 @@ export function initSchedule(root) {
         controls.innerHTML = `
             <div class="schedule-date-actions">
                 <h3>What would you like to do?</h3>
+                ${viewButton}
+                <div id="schedule-date-action-panel"></div>
                 <button class="schedule-action-row" data-action="date-add">
-                    <span><strong>Add an extra session</strong><small>Add another session for this date only.</small></span><span>→</span>
+                    <span><strong>Add an extra session</strong><small>Add another session for this date only.</small></span><span>${menuArrow}</span>
                 </button>
                 <button class="schedule-action-row" data-action="date-modify">
-                    <span><strong>Modify sessions</strong><small>Change or remove sessions for this date.</small></span><span>→</span>
+                    <span><strong>Modify sessions</strong><small>Change or remove sessions for this date.</small></span><span>${menuArrow}</span>
                 </button>
                 <button class="schedule-action-row schedule-action-danger" data-action="date-close">
-                    <span><strong>Close entire day</strong><small>Make all sessions unavailable on this date.</small></span><span>→</span>
+                    <span><strong>Close entire day</strong><small>Make all sessions unavailable on this date.</small></span><span>${menuArrow}</span>
                 </button>
             </div>
         `;
@@ -1060,13 +1155,23 @@ export function initSchedule(root) {
                 date: selectedDate,
                 ...(isClosing ? { reason } : {})
             });
+
             if (!response.success) {
                 throw new Error(response.error?.message || `Unable to ${verb} day.`);
             }
 
+            // Update the visible state immediately; refresh the month lazily.
+            isDateClosed = isClosing;
+            knownDateClosedStates.set(selectedDate, isClosing);
             selectedDateAction = null;
             selectedDateSession = null;
-            await loadDateSessions();
+            isSessionsExpanded = false;
+            // The cached month is invalidated below. The next explicit View or
+            // Modify action will retrieve fresh per-session eligibility data.
+            invalidateSelectedMonthCache();
+            root.querySelector("#schedule-date-action-panel")?.replaceChildren();
+            renderDateControls();
+
             alert(isClosing ? "Day closed successfully." : "Day reopened successfully.");
         } catch (error) {
             console.error(`Unable to ${verb} day:`, error);
@@ -1078,76 +1183,88 @@ export function initSchedule(root) {
 
     function renderDateSessionList() {
         const panel = root.querySelector("#schedule-date-action-panel");
-
         if (!panel) return;
 
-        const list = panel.querySelector("#date-session-list");
-
-        if (!list) return;
-
-        if (isDateClosed) {
-            list.innerHTML = `<div class="schedule-date-closed-notice">This day is closed. Reopen it before modifying sessions.</div>`;
-            return;
-        }
+        const isReadOnly = selectedDateAction === "VIEW_SESSIONS";
 
         if (!dateSessions.length) {
-            list.innerHTML = `
-            <div class="schedule-empty">
-                No sessions are scheduled for this date.
-            </div>
-        `;
+            panel.innerHTML = isReadOnly
+                ? `<div class="schedule-empty">No sessions are scheduled for this date.</div>`
+                : `
+                    <div class="schedule-date-action-panel" id="date-session-list">
+                        <div class="schedule-empty">No sessions are scheduled for this date.</div>
+                    </div>
+                `;
             return;
         }
 
-        list.innerHTML = dateSessions.map(session => {
-            const trainer = trainers.find(
-                item => item.id === session.trainer_id
-            );
+        const sessionMarkup = dateSessions.map(session => {
+            const trainerName = session.trainer_name ||
+                trainers.find(item => String(item.id) === String(session.trainer_id))?.name ||
+                "Unknown trainer";
 
-            const trainerName = trainer?.name || "Unknown trainer";
+            if (isReadOnly) {
+                return `
+                    <div class="schedule-session-editor">
+                        <div class="schedule-session-editor-top">
+                            <strong>${escapeHtml(session.title)}</strong>
+                            <span>${escapeHtml(session.status)}</span>
+                        </div>
+                        <div class="schedule-session-details">
+                            <p>${formatTime(session.start_time)} – ${formatTime(session.end_time)}</p>
+                            <p>Trainer: ${escapeHtml(trainerName)}</p>
+                        </div>
+                    </div>
+                `;
+            }
 
             const statusText = session.canModify
                 ? "Available for modification"
                 : session.reason || "Cannot be modified";
 
             return `
-            <div class="schedule-session-editor">
-                <div class="schedule-session-editor-top">
-                    <strong>${escapeHtml(session.title)}</strong>
-
-                    <span>
-                        ${escapeHtml(session.status)}
-                    </span>
-                </div>
-
-                <div class="schedule-session-details">
-                    <p>
-                        ${formatTime(session.start_time)}
-                        – ${formatTime(session.end_time)}
-                    </p>
-
-                    <p>
-                        Trainer: ${escapeHtml(trainerName)}
-                    </p>
-
-                    <p>
-                        ${escapeHtml(statusText)}
-                    </p>
-                </div>
-
-                ${session.canModify ? `
-                    <div class="schedule-form-actions">
-                        <button type="button"
-                                class="button button-light"
-                                data-action="edit-date-session"
-                                data-session-id="${escapeHtml(session.session_id)}">
-                            Modify Session
-                        </button>
+                <div class="schedule-session-editor">
+                    <div class="schedule-session-editor-top">
+                        <strong>${escapeHtml(session.title)}</strong>
+                        <span>${escapeHtml(session.status)}</span>
                     </div>
-                ` : ""}
-            </div>
-        `;
+                    <div class="schedule-session-details">
+                        <p>${formatTime(session.start_time)} – ${formatTime(session.end_time)}</p>
+                        <p>Trainer: ${escapeHtml(trainerName)}</p>
+                        <p>${escapeHtml(statusText)}</p>
+                    </div>
+                    ${session.canModify && !isDateClosed ? `
+                        <div class="schedule-form-actions">
+                            <button type="button"
+                                    class="button button-light"
+                                    data-action="edit-date-session"
+                                    data-session-id="${escapeHtml(session.session_id)}">
+                                Modify Session
+                            </button>
+                        </div>
+                    ` : ""}
+                </div>
+            `;
         }).join("");
+
+        panel.innerHTML = isReadOnly
+            ? sessionMarkup
+            : `
+                <div class="schedule-date-action-panel" id="date-session-list">
+                    <h3>Modify sessions</h3>
+                    ${sessionMarkup}
+                </div>
+            `;
+    }
+
+    async function openDateSessionEditorWithTrainers(sessionId) {
+        try {
+            await ensureTrainersLoaded();
+            if (currentScreen !== "specific-date") return;
+            openDateSessionEditor(sessionId);
+        } catch (error) {
+            alert(error.message || "Unable to load trainer information.");
+        }
     }
 
     function openDateSessionEditor(sessionId) {
