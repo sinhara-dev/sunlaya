@@ -516,3 +516,88 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Accordion layout and animation */
+
+.schedule-date-actions {
+    gap: 0;
+}
+
+.schedule-action-row {
+    box-sizing: border-box;
+    min-height: 76px;
+    flex-shrink: 0;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.schedule-action-row:hover {
+    background: #F1F3ED;
+}
+
+.schedule-action-row > span:last-child {
+    flex: 0 0 20px;
+    width: 20px;
+    text-align: center;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.schedule-accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+        grid-template-rows 0.28s ease,
+        opacity 0.2s ease;
+}
+
+.schedule-accordion-panel.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.schedule-accordion-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.schedule-accordion-panel.is-open .schedule-accordion-inner {
+    overflow: visible;
+}
+
+#schedule-date-action-panel {
+    margin-top: 12px;
+    padding: 20px;
+    background: #FAF9F5;
+    border: 1px solid #E7E5DB;
+    border-radius: 10px;
+    animation: schedule-panel-content-in 0.22s ease both;
+}
+
+@keyframes schedule-panel-content-in {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .schedule-accordion-panel,
+    .schedule-action-row,
+    .schedule-action-row > span:last-child {
+        transition: none;
+    }
+
+    #schedule-date-action-panel {
+        animation: none;
+    }
+}
+
