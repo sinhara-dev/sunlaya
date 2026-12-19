@@ -8,6 +8,7 @@ import {
 } from "../../shared/js/auth.js";
 
 import { initSchedule } from "./modules/schedule.js";
+import { initBookings } from "./modules/bookings.js";
 
 
 const loadingScreen = document.getElementById("dashboard-loading");
@@ -55,6 +56,10 @@ async function initializeDashboard() {
 
         initSchedule(
             document.getElementById("schedule-root")
+        );
+
+        initBookings(
+            document.getElementById("bookings-root")
         );
 
     } catch (error) {
