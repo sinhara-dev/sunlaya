@@ -963,68 +963,69 @@ export function initSchedule(root) {
         const data = await getActiveTrainers();
         trainers = data || [];
 
-        // // Keep the weekly timetable cache in sync if it has not been loaded.
-        // if (weeklyTimetable === null) {
-        //     weeklyTimetable = data.timetable;
-        // }
     }
 
     async function loadDateSessions(force = false) {
         if (!selectedDate || currentScreen !== "specific-date") return false;
         if (isDateInfoLoading) return false;
-    
+
         const requestedDate = selectedDate;
         const monthKey = getSelectedMonthKey();
         const requestId = ++dateInfoRequestId;
-    
+
+        // Use cached data when available.
         if (!force && monthSessionCache.has(monthKey)) {
             syncSelectedDateFromCache();
-        
+
             isDateInfoLoading = false;
             isLoadingDateSessions = false;
-        
-            renderDateControls();
-        
+
             if (
                 selectedDateAction === "VIEW_SESSIONS" ||
                 selectedDateAction === "MODIFY_SESSIONS"
             ) {
                 renderDateSessionList();
             }
-        
+
             return true;
         }
-    
-        // Start loading.
+
         isDateInfoLoading = true;
         isLoadingDateSessions = true;
-    
-        // Show menu-level loading indicators.
-        renderDateControls();
-    
+
+        // Only show menu-level loading when no action is currently open.
+        if (!selectedDateAction) {
+            renderDateControls();
+        } else {
+            const panel = getActiveDateActionPanel();
+            if (panel) {
+                renderDateSessionsLoading(panel);
+            }
+        }
+
         try {
             const token = getSessionToken();
-        
+
             if (!token) {
                 throw new Error("Your session has expired. Please sign in again.");
             }
-        
+
             const { startDate, endDate } = getSelectedMonthRange();
-        
+
             const response = await apiRequest({
                 action: "getStaffCalendarAvailability",
                 token,
                 startDate,
                 endDate
             });
-        
+
             if (!response.success) {
                 throw new Error(
                     response.error?.message ||
                     "Unable to load this month's sessions."
                 );
             }
-        
+
             if (
                 requestId !== dateInfoRequestId ||
                 requestedDate !== selectedDate ||
@@ -1032,69 +1033,69 @@ export function initSchedule(root) {
             ) {
                 return false;
             }
-        
+
             const days = Array.isArray(response.data?.days)
                 ? response.data.days
                 : [];
-        
+
             const monthData = new Map();
-        
+
             days.forEach(day => {
                 const isClosed = Boolean(day.isClosed);
-            
+
                 knownDateClosedStates.set(day.date, isClosed);
-            
+
                 monthData.set(day.date, {
                     isClosed,
                     sessions: Array.isArray(day.sessions) ? day.sessions : []
                 });
             });
-        
+
             monthSessionCache.set(monthKey, monthData);
-        
+
             syncSelectedDateFromCache();
-        
-            // Finish loading.
+
             isDateInfoLoading = false;
             isLoadingDateSessions = false;
-        
-            // Display the correct controls for the selected date.
-            renderDateControls();
-        
+
+            // Update the existing panel without rebuilding the accordion.
             if (
                 selectedDateAction === "VIEW_SESSIONS" ||
                 selectedDateAction === "MODIFY_SESSIONS"
             ) {
                 renderDateSessionList();
+            } else if (!selectedDateAction) {
+                renderDateControls();
             }
-        
+
             return true;
-        
+
         } catch (error) {
             if (requestId !== dateInfoRequestId) return false;
-        
+
             console.error("Monthly date sessions load failed:", error);
-        
+
             isDateInfoLoading = false;
             isLoadingDateSessions = false;
-        
-            // Restore controls and show the error.
-            renderDateControls();
-        
-            const panelElement = getActiveDateActionPanel();
-        
-            if (panelElement) {
-                panelElement.innerHTML = `
-                    <div class="schedule-message schedule-error">
-                        <p>${escapeHtml(error.message)}</p>
-                        <button class="button button-light"
-                                data-action="retry-date-info">
-                            Try again
-                        </button>
-                    </div>
-                `;
+
+            if (!selectedDateAction) {
+                renderDateControls();
+            } else {
+                const panel = getActiveDateActionPanel();
+
+                if (panel) {
+                    panel.innerHTML = `
+                        <div class="schedule-message schedule-error">
+                            <p>${escapeHtml(error.message)}</p>
+                            <button class="button button-light"
+                                    data-action="retry-date-info">
+                                Try again
+                            </button>
+                        </div>
+                    `;
+                }
             }
-        
+
             return false;
         }
     }
@@ -1143,12 +1144,25 @@ export function initSchedule(root) {
 
             panel.classList.toggle("is-open", isOpen);
             panel.setAttribute("aria-hidden", String(!isOpen));
+
             button.setAttribute("aria-expanded", String(isOpen));
 
+            // Update the arrow.
             const arrow = button.querySelector("span:last-child");
 
             if (arrow) {
                 arrow.textContent = isOpen ? "⌄" : "›";
+            }
+
+            // Update the View Sessions label.
+            if (action === "VIEW_SESSIONS") {
+                const label = button.querySelector("strong");
+
+                if (label) {
+                    label.textContent = isOpen
+                        ? "Hide sessions"
+                        : "View sessions";
+                }
             }
         });
     }
