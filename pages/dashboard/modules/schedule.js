@@ -130,13 +130,6 @@ export function initSchedule(root) {
     function renderOverview() {
         root.innerHTML = `
             <div class="schedule-module">
-                <div class="schedule-heading">
-                    <div>
-                        <h2>Schedule</h2>
-                        <p>Manage your regular timetable and date-specific changes.</p>
-                    </div>
-                </div>
-
                 <div class="schedule-option-grid">
                     <button class="schedule-option-card" data-action="open-weekly">
                         <span class="schedule-option-icon">↻</span>

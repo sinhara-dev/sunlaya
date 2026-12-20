@@ -7,6 +7,7 @@ import {
     logout
 } from "../../shared/js/auth.js";
 
+import { initHome } from "./modules/home.js";
 import { initSchedule } from "./modules/schedule.js";
 import { initBookings } from "./modules/bookings.js";
 
@@ -15,6 +16,7 @@ const loadingScreen = document.getElementById("dashboard-loading");
 const dashboardApp = document.getElementById("dashboard-app");
 
 const pageTitle = document.getElementById("page-title");
+const pageSubtitle = document.getElementById("page-subtitle");
 
 const sidebarUserName = document.getElementById("sidebar-user-name");
 const sidebarUserRole = document.getElementById("sidebar-user-role");
@@ -22,8 +24,6 @@ const headerUserName = document.getElementById("header-user-name");
 
 const userAvatar = document.getElementById("user-avatar");
 const headerAvatar = document.getElementById("header-avatar");
-
-const welcomeHeading = document.getElementById("welcome-heading");
 
 const moreOptions = document.getElementById("more-options");
 
@@ -53,6 +53,10 @@ async function initializeDashboard() {
 
         loadingScreen.hidden = true;
         dashboardApp.hidden = false;
+
+        initHome(
+            document.getElementById("home-root")
+        );
 
         initSchedule(
             document.getElementById("schedule-root")
@@ -116,7 +120,6 @@ function initializeUserInterface() {
     userAvatar.textContent = initial;
     headerAvatar.textContent = initial;
 
-    welcomeHeading.textContent = `Welcome back, ${name.split(" ")[0]}`;
 
     renderMoreOptions();
 }
@@ -172,14 +175,29 @@ function showView(viewName) {
         );
     });
 
-    const titles = {
-        home: "Dashboard",
-        schedule: "Schedule",
-        bookings: "Bookings",
-        more: "More"
+    const pageDetails = {
+        home: {
+            title: "Dashboard",
+            subtitle: "Here's what's happening at Sunlaya today."
+        },
+        schedule: {
+            title: "Schedule",
+            subtitle: "Manage weekly timetables and date-specific sessions."
+        },
+        bookings: {
+            title: "Bookings",
+            subtitle: "Manage customer sessions and appointments."
+        },
+        more: {
+            title: "More",
+            subtitle: "Additional account and application options."
+        }
     };
 
-    pageTitle.textContent = titles[viewName] || "Dashboard";
+    const currentPage = pageDetails[viewName] || pageDetails.home;
+
+    pageTitle.textContent = currentPage.title;
+    pageSubtitle.textContent = currentPage.subtitle;
 
     window.scrollTo({
         top: 0,

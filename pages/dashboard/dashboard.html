@@ -28,6 +28,7 @@
         rel="stylesheet">
     <link rel="stylesheet" href="../../shared/css/home.css" />
     <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="modules/home.css">
     <link rel="stylesheet" href="modules/schedule.css">
     <link rel="stylesheet" href="modules/bookings.css">
 </head>
@@ -102,7 +103,10 @@
 
                 <div>
                     <span class="header-eyebrow">SUNLAYA MANAGEMENT</span>
-                    <h1 id="page-title">Dashboard</h1>
+                    <div class="page-heading">
+                        <h1 id="page-title">Dashboard</h1>
+                        <p id="page-subtitle">Here's what's happening at Sunlaya today.</p>
+                    </div>
                 </div>
 
                 <div class="header-user">
@@ -117,55 +121,51 @@
 
                 <!-- Home view -->
                 <div class="dashboard-view active" data-section="home">
+                    <div id="home-root">
 
-                    <div class="welcome-section">
-                        <span class="section-eyebrow">OVERVIEW</span>
-                        <h2 id="welcome-heading">Welcome back</h2>
-                        <p>Here's what's happening at Sunlaya today.</p>
+                        <!-- Today's sessions -->
+                        <section class="home-panel">
+                            <div class="home-section-heading">
+                                <div>
+                                    <h2>Today's sessions</h2>
+                                    <p id="home-today-date"></p>
+                                </div>
+                            </div>
+
+                            <div id="home-today-content">
+                                <div class="home-loading">Loading today's sessions...</div>
+                            </div>
+                        </section>
+
+                        <!-- Tomorrow's sessions -->
+                        <section class="home-panel">
+                            <div class="home-section-heading">
+                                <div>
+                                    <h2>Tomorrow's sessions</h2>
+                                    <p id="home-tomorrow-date"></p>
+                                </div>
+                            </div>
+
+                            <div id="home-tomorrow-content">
+                                <div class="home-loading">Loading tomorrow's sessions...</div>
+                            </div>
+                        </section>
+
+                        <!-- Upcoming bookings -->
+                        <section class="home-panel">
+                            <div class="home-section-heading">
+                                <div>
+                                    <h2>Upcoming bookings</h2>
+                                    <p>The next 10 customer appointments</p>
+                                </div>
+                            </div>
+
+                            <div id="home-upcoming-content">
+                                <div class="home-loading">Loading upcoming bookings...</div>
+                            </div>
+                        </section>
+
                     </div>
-
-                    <div class="dashboard-stats">
-
-                        <article class="stat-card">
-                            <span>Today's Sessions</span>
-                            <strong>—</strong>
-                            <small>Scheduled for today</small>
-                        </article>
-
-                        <article class="stat-card">
-                            <span>Pending Bookings</span>
-                            <strong>—</strong>
-                            <small>Awaiting confirmation</small>
-                        </article>
-
-                    </div>
-
-                    <div class="dashboard-panel">
-                        <div class="panel-heading">
-                            <h3>Today's Schedule</h3>
-                            <button class="text-button" data-navigate="schedule">
-                                View Schedule →
-                            </button>
-                        </div>
-
-                        <div class="empty-state">
-                            <p>Your schedule will appear here.</p>
-                        </div>
-                    </div>
-
-                    <div class="dashboard-panel">
-                        <div class="panel-heading">
-                            <h3>Recent Bookings</h3>
-                            <button class="text-button" data-navigate="bookings">
-                                View All →
-                            </button>
-                        </div>
-
-                        <div class="empty-state">
-                            <p>Recent bookings will appear here.</p>
-                        </div>
-                    </div>
-
                 </div>
 
                 <!-- Schedule view -->
@@ -178,12 +178,6 @@
                     <div id="bookings-root">
 
                         <div class="bookings-page-header">
-                            <div>
-                                <span class="section-eyebrow">CUSTOMER MANAGEMENT</span>
-                                <h2>Bookings</h2>
-                                <p>Manage customer sessions and appointments.</p>
-                            </div>
-
                             <button type="button" class="bookings-primary-button" id="new-booking-button">
                                 <span>＋</span>
                                 New booking
@@ -259,11 +253,6 @@
 
                 <!-- More view -->
                 <div class="dashboard-view" data-section="more">
-                    <div class="welcome-section">
-                        <span class="section-eyebrow">MANAGEMENT</span>
-                        <h2>More</h2>
-                        <p>Additional account and application options.</p>
-                    </div>
 
                     <div class="dashboard-panel more-options" id="more-options">
                         <!-- Role-specific options will be inserted by JS -->

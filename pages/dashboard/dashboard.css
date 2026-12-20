@@ -3,6 +3,23 @@
    DASHBOARD BASE
 ========================================= */
 
+.page-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.page-heading h1 {
+    margin: 0;
+}
+
+.page-heading p {
+    margin: 0;
+    color: #68766B;
+    font-size: 12px;
+}
+
+
 .dashboard-body {
     background: #F4F1E8;
     color: #373C38;
