@@ -4,7 +4,7 @@ import {
 } from "../../../shared/js/auth.js";
 
 import { initBookingCreate } from "./booking-create.js";
-
+import { initBookingReschedule } from "./booking-reschedule.js";
 
 const state = {
     bookings: [],
@@ -16,6 +16,8 @@ const state = {
 let root = null;
 
 const elements = {};
+
+let bookingReschedule = null;
 
 const ACTIVE_STATUSES = ["PENDING", "CONFIRMED"];
 
@@ -434,8 +436,17 @@ async function handleBookingAction(event) {
     }
 
     if (action === "reschedule") {
-        // We'll implement this separately.
-        return;
+        const booking = state.bookings.find(item =>
+            String(item.booking_id || item.bookingId) ===
+            String(bookingId)
+        );
+
+        if (!booking) {
+            window.alert("Booking information could not be found.");
+            return;
+        }
+
+        bookingReschedule.open(booking);
     }
 }
 
@@ -542,6 +553,13 @@ export function initBookings(container) {
         }
     });
 
+    bookingReschedule = initBookingReschedule({
+        root,
+        onRescheduled: async () => {
+            await loadBookings();
+        }
+    });
+
     loadBookings();
 
     return {
@@ -561,6 +579,10 @@ export function initBookings(container) {
 
         destroy() {
             bookingCreate.destroy();
+            bookingReschedule?.destroy();
+            bookingReschedule = null;
+
+            root.removeEventListener("bookingaction", handleBookingAction);
         }
     };
 }

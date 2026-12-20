@@ -1,0 +1,246 @@
+
+.booking-reschedule-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(35, 34, 29, 0.48);
+    backdrop-filter: blur(4px);
+}
+
+.booking-reschedule-overlay[hidden] {
+    display: none;
+}
+
+.booking-reschedule-modal {
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fffefa;
+    border: 1px solid #e9e4d9;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+.booking-reschedule-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.booking-reschedule-header h2 {
+    margin: 5px 0;
+    color: #37372f;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 28px;
+}
+
+.booking-reschedule-header p {
+    margin: 0;
+    color: #777164;
+    font-size: 13px;
+}
+
+.booking-reschedule-close {
+    border: 0;
+    background: transparent;
+    color: #777164;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.booking-reschedule-customer {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    margin-bottom: 22px;
+    background: #f4f1e8;
+    border: 1px solid #e9e4d9;
+    border-radius: 8px;
+}
+
+.booking-reschedule-customer strong {
+    color: #37372f;
+    font-size: 14px;
+}
+
+.booking-reschedule-customer span,
+.booking-reschedule-customer small {
+    color: #777164;
+    font-size: 12px;
+}
+
+.booking-reschedule-customer small {
+    margin-top: 5px;
+    line-height: 1.5;
+}
+
+.booking-reschedule-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.booking-reschedule-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.booking-reschedule-field label {
+    color: #37372f;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.booking-reschedule-field input,
+.booking-reschedule-field select {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    color: #37372f;
+    background: #fffefa;
+    border: 1px solid #e9e4d9;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 13px;
+}
+
+.booking-reschedule-field input:focus,
+.booking-reschedule-field select:focus {
+    outline: none;
+    border-color: #91866b;
+}
+
+.booking-reschedule-session-field {
+    grid-column: 1 / -1;
+}
+
+.booking-reschedule-session-field > label {
+    margin-bottom: 2px;
+}
+
+.booking-reschedule-session-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 1px solid #e9e4d9;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.booking-reschedule-session-option:hover {
+    border-color: #aaa18b;
+    background: #fbfaf6;
+}
+
+.booking-reschedule-session-option:has(input:checked) {
+    border-color: #77745e;
+    background: #f4f1e8;
+}
+
+.booking-reschedule-session-option input {
+    width: auto;
+    min-height: auto;
+    accent-color: #68694e;
+}
+
+.booking-reschedule-session-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.booking-reschedule-session-details strong {
+    color: #37372f;
+    font-size: 13px;
+}
+
+.booking-reschedule-session-details small {
+    color: #777164;
+    font-size: 12px;
+}
+
+.booking-reschedule-hint {
+    margin: 4px 0;
+    color: #777164;
+    font-size: 12px;
+}
+
+.booking-reschedule-error {
+    margin: 16px 0 0;
+    padding: 10px 12px;
+    color: #9b3939;
+    background: #fbefed;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.booking-reschedule-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #e9e4d9;
+}
+
+.booking-reschedule-footer button {
+    min-height: 40px;
+    padding: 0 17px;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.booking-reschedule-secondary {
+    color: #555247;
+    background: transparent;
+    border: 1px solid #e9e4d9;
+}
+
+.booking-reschedule-submit {
+    color: #fffefa;
+    background: #555b43;
+    border: 1px solid #555b43;
+}
+
+.booking-reschedule-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+    .booking-reschedule-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .booking-reschedule-modal {
+        max-width: none;
+        max-height: 92vh;
+        padding: 22px 18px;
+        border-radius: 14px 14px 0 0;
+    }
+
+    .booking-reschedule-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-reschedule-session-field {
+        grid-column: auto;
+    }
+}
