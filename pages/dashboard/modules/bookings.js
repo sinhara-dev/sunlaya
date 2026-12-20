@@ -8,25 +8,23 @@ import { initBookingReschedule } from "./booking-reschedule.js";
 
 const state = {
     bookings: [],
-    activeView: "active",
+    activeView: "upcoming",
     search: "",
-    showAllUpcoming: false
+    selectedDate: getLocalDateString(),
+    availabilityByMonth: new Map(),
+    availabilityRequests: new Map()
 };
+
+const MAX_BOOKING_DAYS = 60;
 
 let root = null;
 
 const elements = {};
 
+let bookingCreate = null;
 let bookingReschedule = null;
 
 const ACTIVE_STATUSES = ["PENDING", "CONFIRMED"];
-
-const HISTORY_STATUSES = [
-    "COMPLETED",
-    "NO_SHOW",
-    "CANCELLED",
-    "REJECTED"
-];
 
 function getLocalDateString(date = new Date()) {
     const year = date.getFullYear();
@@ -34,6 +32,132 @@ function getLocalDateString(date = new Date()) {
     const day = String(date.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
+}
+
+function addDays(dateString, days) {
+    const [year, month, day] = dateString.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+
+    date.setDate(date.getDate() + days);
+
+    return getLocalDateString(date);
+}
+
+function getMonthKey(dateString) {
+    return dateString.slice(0, 7);
+}
+
+function getMonthRange(dateString) {
+    const [year, month] = dateString.split("-").map(Number);
+
+    const firstDay = new Date(year, month - 1, 1);
+    const lastDay = new Date(year, month, 0);
+
+    return {
+        startDate: getLocalDateString(firstDay),
+        endDate: getLocalDateString(lastDay)
+    };
+}
+
+function getBookingSessionId(booking) {
+    return String(
+        booking.session_id ||
+        booking.sessionId ||
+        ""
+    );
+}
+
+function getSessionValue(session, camelCase, snakeCase) {
+    return session[camelCase] ?? session[snakeCase] ?? "";
+}
+
+async function getStaffCalendarAvailability(startDate, endDate) {
+    const token = getSessionToken();
+
+    if (!token) {
+        throw new Error(
+            "Your session has expired. Please sign in again."
+        );
+    }
+
+    const response = await apiRequest({
+        action: "getStaffCalendarAvailability",
+        token,
+        startDate,
+        endDate
+    });
+
+    if (!response || !response.success) {
+        throw new Error(
+            response?.error?.message ||
+            response?.error ||
+            "Unable to load session availability."
+        );
+    }
+
+    return Array.isArray(response.data?.days)
+        ? response.data.days
+        : [];
+}
+
+async function loadAvailabilityForMonth(dateString, forceRefresh = false) {
+    const monthKey = getMonthKey(dateString);
+
+    if (!forceRefresh && state.availabilityByMonth.has(monthKey)) {
+        return state.availabilityByMonth.get(monthKey);
+    }
+
+    if (!forceRefresh && state.availabilityRequests.has(monthKey)) {
+        return state.availabilityRequests.get(monthKey);
+    }
+
+    const { startDate, endDate } = getMonthRange(dateString);
+
+    let request;
+
+    request = getStaffCalendarAvailability(
+        startDate,
+        endDate
+    ).then(days => {
+        // Only the latest request for this month may update the cache.
+        if (state.availabilityRequests.get(monthKey) === request) {
+            state.availabilityByMonth.set(monthKey, days);
+        }
+
+        return days;
+    }).finally(() => {
+        // Don't accidentally remove a newer request.
+        if (state.availabilityRequests.get(monthKey) === request) {
+            state.availabilityRequests.delete(monthKey);
+        }
+    });
+
+    state.availabilityRequests.set(monthKey, request);
+
+    return request;
+}
+
+function getAvailabilityForDate(dateString) {
+    const monthData = state.availabilityByMonth.get(
+        getMonthKey(dateString)
+    );
+
+    if (!monthData) return null;
+
+    return monthData.find(day => day.date === dateString) || {
+        date: dateString,
+        isClosed: false,
+        sessions: []
+    };
+}
+
+function invalidateAvailability(dateString) {
+    if (dateString) {
+        state.availabilityByMonth.delete(getMonthKey(dateString));
+        return;
+    }
+
+    state.availabilityByMonth.clear();
 }
 
 function escapeHtml(value) {
@@ -140,36 +264,6 @@ function sortBookings(bookings, descending = false) {
     });
 }
 
-function getBookingGroups() {
-    const today = getLocalDateString();
-
-    const filtered = getFilteredBookings(state.bookings);
-
-    const history = filtered.filter(booking => {
-        const status = String(booking.status || "").toUpperCase();
-
-        return HISTORY_STATUSES.includes(status) ||
-            getBookingDate(booking) < today;
-    });
-
-    const active = filtered.filter(booking => {
-        const status = String(booking.status || "").toUpperCase();
-
-        return !HISTORY_STATUSES.includes(status) &&
-            getBookingDate(booking) >= today;
-    });
-
-    return {
-        today: sortBookings(
-            active.filter(booking => getBookingDate(booking) === today)
-        ),
-        upcoming: sortBookings(
-            active.filter(booking => getBookingDate(booking) > today)
-        ),
-        history: sortBookings(history, true)
-    };
-}
-
 async function getStaffBookings() {
     const token = getSessionToken();
 
@@ -194,17 +288,6 @@ async function getStaffBookings() {
     return Array.isArray(response.data)
         ? response.data
         : [];
-}
-
-function renderSummary(groups) {
-    const pending = state.bookings.filter(
-        booking => String(booking.status).toUpperCase() === "PENDING"
-    ).length;
-
-    elements.summaryToday.textContent = groups.today.length;
-    elements.summaryUpcoming.textContent =
-        groups.today.length + groups.upcoming.length;
-    elements.summaryPending.textContent = pending;
 }
 
 function renderEmptyState(title, description, icon = "◷") {
@@ -244,11 +327,54 @@ function renderBookingCard(booking) {
 
                 <div class="booking-customer-info">
                     <strong>${escapeHtml(getBookingCustomerName(booking))}</strong>
-
+                                
+                    ${booking.place || booking.customer_place || booking.customerPlace
+                        ? `<span class="booking-customer-place">
+                                ${escapeHtml(
+                                    booking.place ||
+                                    booking.customer_place ||
+                                    booking.customerPlace
+                                )}
+                           </span>`
+                        : ""}
+                            
                     ${mobile
-            ? `<a href="tel:${escapeHtml(mobile)}">${escapeHtml(mobile)}</a>`
-            : `<span class="booking-no-mobile">No mobile number</span>`}
+                        ? `<a
+                                class="booking-phone-link"
+                                href="tel:${escapeHtml(mobile)}"
+                                aria-label="Call ${escapeHtml(getBookingCustomerName(booking))}"
+                                title="Call customer"
+                           >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2
+                                        19.79 19.79 0 0 1-8.63-3.07
+                                        19.5 19.5 0 0 1-6-6
+                                        19.79 19.79 0 0 1-3.07-8.67
+                                        A2 2 0 0 1 4.11 2h3
+                                        a2 2 0 0 1 2 1.72
+                                        c.12.96.36 1.9.7 2.8
+                                        a2 2 0 0 1-.45 2.11L8.09 9.91
+                                        a16 16 0 0 0 6 6l1.27-1.27
+                                        a2 2 0 0 1 2.11-.45
+                                        c.9.34 1.84.58 2.8.7
+                                        A2 2 0 0 1 22 16.92z"/>
+                                </svg>
+                                <span>${escapeHtml(mobile)}</span>
+                           </a>`
+                        : `<span class="booking-no-mobile">No mobile number</span>`}
                 </div>
+
             </div>
 
             <div class="booking-session-info">
@@ -315,57 +441,305 @@ function renderBookingList(container, bookings, emptyTitle, emptyDescription) {
         .join("");
 }
 
-function renderBookings() {
-    const groups = getBookingGroups();
+function getBookingsForSelectedDate() {
+    const date = state.selectedDate;
 
-    renderSummary(groups);
+    const bookings = state.bookings.filter(booking => {
+        const status = String(booking.status || "").toUpperCase();
 
-    elements.todayCount.textContent =
-        `${groups.today.length} ${groups.today.length === 1 ? "booking" : "bookings"}`;
+        return getBookingDate(booking) === date &&
+            ACTIVE_STATUSES.includes(status);
+    });
 
-    elements.upcomingCount.textContent =
-        `${groups.upcoming.length} ${groups.upcoming.length === 1 ? "booking" : "bookings"}`;
-
-    renderBookingList(
-        elements.todayList,
-        groups.today,
-        state.search ? "No matching bookings" : "No bookings today",
-        state.search
-            ? "Try a different customer name or mobile number."
-            : "Today's customer appointments will appear here."
-    );
-
-    const visibleUpcoming = state.showAllUpcoming
-        ? groups.upcoming
-        : groups.upcoming.slice(0, 4);
-
-    renderBookingList(
-        elements.upcomingList,
-        visibleUpcoming,
-        state.search ? "No matching bookings" : "No upcoming bookings",
-        state.search
-            ? "Try a different customer name or mobile number."
-            : "Future appointments will appear here."
-    );
-
-    elements.viewAllUpcoming.hidden =
-        groups.upcoming.length <= 4 || state.showAllUpcoming;
-
-    renderBookingList(
-        elements.historyList,
-        groups.history,
-        state.search ? "No matching bookings" : "No booking history",
-        state.search
-            ? "Try a different customer name or mobile number."
-            : "Completed and cancelled bookings will appear here."
+    return sortBookings(
+        getFilteredBookings(bookings)
     );
 }
 
+function renderSelectedDateBookings() {
+    const bookings = getBookingsForSelectedDate();
+
+    elements.selectedBookingsList.innerHTML = "";
+
+    if (!bookings.length) {
+        elements.selectedBookingsList.innerHTML = renderEmptyState(
+            "No bookings for this date",
+            state.search
+                ? "Try a different customer name or mobile number."
+                : "Bookings for this date will appear here."
+        );
+
+        return;
+    }
+
+    elements.selectedBookingsList.innerHTML = bookings
+        .map(renderBookingCard)
+        .join("");
+}
+
+function renderAvailabilitySessions() {
+    const day = getAvailabilityForDate(state.selectedDate);
+
+    if (!day) {
+        elements.availableSessionsList.innerHTML = renderEmptyState(
+            "Availability not loaded",
+            "Please wait while session availability is loaded."
+        );
+
+        return;
+    }
+
+    const sessions = Array.isArray(day.sessions)
+        ? day.sessions
+        : [];
+
+    if (!sessions.length) {
+        elements.availableSessionsList.innerHTML = renderEmptyState(
+            day.isClosed
+                ? "This day is closed"
+                : "No sessions scheduled",
+            day.isClosed
+                ? "Sessions are unavailable for this date."
+                : "There are no sessions scheduled for this date."
+        );
+
+        return;
+    }
+
+    elements.availableSessionsList.innerHTML = sessions
+        .map(session => {
+            const sessionId = getSessionValue(
+                session,
+                "sessionId",
+                "session_id"
+            );
+
+            const trainerId = getSessionValue(
+                session,
+                "trainerId",
+                "trainer_id"
+            );
+
+            const trainerName = getSessionValue(
+                session,
+                "trainerName",
+                "trainer_name"
+            ) || "Trainer";
+
+            const title = session.title || "Session";
+
+            const startTime = getSessionValue(
+                session,
+                "startTime",
+                "start_time"
+            );
+
+            const endTime = getSessionValue(
+                session,
+                "endTime",
+                "end_time"
+            );
+
+            const isAvailable = session.canModify === true;
+
+            const hasBooking =
+                session.hasActiveBooking === true ||
+                String(session.status || "").toUpperCase() === "BOOKED";
+
+            const reason = session.reason || (
+                hasBooking ? "Already booked" : "Unavailable"
+            );
+
+            return `
+                <button
+                    type="button"
+                    class="availability-session-card ${isAvailable ? "is-available" : "is-unavailable"}"
+                    data-availability-session="${escapeHtml(sessionId)}"
+                    data-session-date="${escapeHtml(state.selectedDate)}"
+                    data-trainer-id="${escapeHtml(trainerId)}"
+                    ${isAvailable ? "" : "disabled"}
+                >
+                    <span class="availability-session-main">
+                        <strong>${escapeHtml(title)}</strong>
+                        <span>${escapeHtml(trainerName)}</span>
+                    </span>
+
+                    <span class="availability-session-time">
+                        <strong>${escapeHtml(formatTime(startTime))}</strong>
+                        <span>
+                            ${escapeHtml(formatTime(endTime))}
+                        </span>
+                    </span>
+
+                    <span class="availability-session-status">
+                        ${isAvailable
+                    ? "Available"
+                    : escapeHtml(reason)}
+                    </span>
+                </button>
+            `;
+        })
+        .join("");
+}
+
+function renderSelectedDate() {
+    elements.selectedDateLabel.textContent = formatDate(
+        state.selectedDate
+    );
+
+    renderSelectedDateBookings();
+    renderAvailabilitySessions();
+}
+
+function renderBookings() {
+    renderSelectedDateBookings();
+}
+
+function renderDateStrip() {
+    const today = getLocalDateString();
+
+    const dates = Array.from(
+        { length: MAX_BOOKING_DAYS },
+        (_, index) => addDays(today, index)
+    );
+
+    elements.dateStrip.innerHTML = dates.map(date => {
+        const dateObject = new Date(`${date}T00:00:00`);
+
+        const weekday = dateObject.toLocaleDateString("en-IN", {
+            weekday: "short"
+        });
+
+        const dayNumber = dateObject.getDate();
+
+        const month = dateObject.toLocaleDateString("en-IN", {
+            month: "short"
+        });
+
+        const day = getAvailabilityForDate(date);
+
+        const availableCount = day
+            ? day.sessions.filter(session => session.canModify === true).length
+            : null;
+
+        const isSelected = date === state.selectedDate;
+
+        return `
+            <button
+                type="button"
+                class="booking-date-item ${isSelected ? "active" : ""}"
+                data-booking-date="${date}"
+                aria-pressed="${isSelected}"
+            >
+                <span class="booking-date-weekday">${weekday}</span>
+                <strong class="booking-date-number">${dayNumber}</strong>
+                <span class="booking-date-month">${month}</span>
+
+                <span class="booking-date-indicator">
+                    ${availableCount === null
+                ? ""
+                : availableCount > 0
+                    ? `${availableCount} available`
+                    : "No slots"}
+                </span>
+            </button>
+        `;
+    }).join("");
+
+    // Keep the selected date centred in the horizontally scrollable strip.
+    requestAnimationFrame(() => {
+        const selected = elements.dateStrip.querySelector(
+            `[data-booking-date="${state.selectedDate}"]`
+        );
+
+        if (!selected) return;
+
+        elements.dateStrip.scrollTo({
+            left: selected.offsetLeft -
+                (elements.dateStrip.clientWidth / 2) +
+                (selected.offsetWidth / 2),
+            behavior: "smooth"
+        });
+    });
+}
+
+async function selectDate(dateString) {
+    const today = getLocalDateString();
+    const lastDate = addDays(today, MAX_BOOKING_DAYS - 1);
+
+    if (dateString < today || dateString > lastDate) {
+        return;
+    }
+
+    state.selectedDate = dateString;
+
+    renderDateStrip();
+    renderSelectedDate();
+
+    const monthKey = getMonthKey(dateString);
+
+    if (state.availabilityByMonth.has(monthKey)) {
+        elements.availabilityLoading.hidden = true;
+        return;
+    }
+
+    elements.availabilityLoading.hidden = false;
+
+    try {
+        await loadAvailabilityForMonth(dateString);
+
+        // Ignore results if the user has selected another date.
+        if (state.selectedDate !== dateString) return;
+
+        renderDateStrip();
+        renderAvailabilitySessions();
+
+    } catch (error) {
+        if (state.selectedDate !== dateString) return;
+
+        console.error("Unable to load availability:", error);
+
+        elements.availableSessionsList.innerHTML = renderEmptyState(
+            "Unable to load availability",
+            error.message || "Please try selecting this date again."
+        );
+
+    } finally {
+        if (state.selectedDate === dateString) {
+            elements.availabilityLoading.hidden = true;
+        }
+    }
+}
+
+async function refreshSelectedDateAvailability() {
+    invalidateAvailability(state.selectedDate);
+
+    elements.availabilityLoading.hidden = false;
+
+    try {
+        await loadAvailabilityForMonth(
+            state.selectedDate,
+            true
+        );
+
+        renderDateStrip();
+        renderAvailabilitySessions();
+    } catch (error) {
+        console.error("Unable to refresh availability:", error);
+    } finally {
+        elements.availabilityLoading.hidden = true;
+    }
+}
+
 function setActiveView(view) {
+    if (!["upcoming", "available"].includes(view)) {
+        return;
+    }
+
     state.activeView = view;
 
-    elements.activeView.hidden = view !== "active";
-    elements.historyView.hidden = view !== "history";
+    elements.upcomingView.hidden = view !== "upcoming";
+    elements.availableView.hidden = view !== "available";
 
     elements.tabs.forEach(tab => {
         const isActive = tab.dataset.bookingView === view;
@@ -412,7 +786,23 @@ async function handleCancelBooking(bookingId) {
             );
         }
 
+        const booking = state.bookings.find(item =>
+            String(item.booking_id || item.bookingId) === String(bookingId)
+        );
+
+        const affectedDate = booking ? getBookingDate(booking) : null;
+
         await loadBookings();
+
+        if (
+            affectedDate &&
+            getMonthKey(affectedDate) === getMonthKey(state.selectedDate)
+        ) {
+            await refreshSelectedDateAvailability();
+        } else {
+            invalidateAvailability(affectedDate);
+            renderDateStrip();
+        }
 
         window.alert("Booking cancelled successfully.");
 
@@ -451,24 +841,29 @@ async function handleBookingAction(event) {
 }
 
 function initializeElements() {
-    elements.summaryToday = root.querySelector("#summary-today");
-    elements.summaryUpcoming = root.querySelector("#summary-upcoming");
-    elements.summaryPending = root.querySelector("#summary-pending");
+    elements.dateStrip = root.querySelector("#booking-date-strip");
+    elements.selectedDateLabel = root.querySelector("#selected-date-label");
 
-    elements.todayDateLabel = root.querySelector("#today-date-label");
-    elements.todayCount = root.querySelector("#today-booking-count");
-    elements.upcomingCount = root.querySelector("#upcoming-booking-count");
+    elements.upcomingView = root.querySelector("#upcoming-bookings-view");
+    elements.availableView = root.querySelector("#available-sessions-view");
 
-    elements.todayList = root.querySelector("#today-bookings-list");
-    elements.upcomingList = root.querySelector("#upcoming-bookings-list");
-    elements.historyList = root.querySelector("#booking-history-list");
+    elements.selectedBookingsList = root.querySelector(
+        "#selected-bookings-list"
+    );
 
-    elements.activeView = root.querySelector("#active-bookings-view");
-    elements.historyView = root.querySelector("#booking-history-view");
+    elements.availableSessionsList = root.querySelector(
+        "#available-sessions-list"
+    );
 
-    elements.tabs = [...root.querySelectorAll("[data-booking-view]")];
+    elements.availabilityLoading = root.querySelector(
+        "#availability-loading"
+    );
+
+    elements.tabs = [
+        ...root.querySelectorAll("[data-booking-view]")
+    ];
+
     elements.search = root.querySelector("#booking-search");
-    elements.viewAllUpcoming = root.querySelector("#view-all-upcoming");
     elements.newBookingButton = root.querySelector("#new-booking-button");
 }
 
@@ -481,32 +876,60 @@ function initializeEvents() {
 
     elements.search.addEventListener("input", event => {
         state.search = event.target.value.trim();
-        renderBookings();
-    });
-
-    elements.viewAllUpcoming.addEventListener("click", () => {
-        state.showAllUpcoming = true;
-        renderBookings();
+        renderSelectedDateBookings();
     });
 
     elements.newBookingButton.addEventListener("click", () => {
-        root.dispatchEvent(new CustomEvent("bookingcreate", {
-            bubbles: true
-        }));
+        bookingCreate.open();
     });
 
-    root.addEventListener("click", event => {
-        const button = event.target.closest("[data-booking-action]");
+    elements.dateStrip.addEventListener("click", event => {
+        const button = event.target.closest("[data-booking-date]");
 
         if (!button) return;
 
-        root.dispatchEvent(new CustomEvent("bookingaction", {
-            bubbles: true,
-            detail: {
-                action: button.dataset.bookingAction,
-                bookingId: button.dataset.bookingId
-            }
-        }));
+        selectDate(button.dataset.bookingDate);
+    });
+
+    root.addEventListener("click", event => {
+        const bookingButton = event.target.closest(
+            "[data-booking-action]"
+        );
+
+        if (bookingButton) {
+            root.dispatchEvent(new CustomEvent("bookingaction", {
+                bubbles: true,
+                detail: {
+                    action: bookingButton.dataset.bookingAction,
+                    bookingId: bookingButton.dataset.bookingId
+                }
+            }));
+
+            return;
+        }
+
+        const sessionButton = event.target.closest(
+            "[data-availability-session]"
+        );
+
+        if (!sessionButton || sessionButton.disabled) return;
+
+        const sessionDate = sessionButton.dataset.sessionDate;
+        const sessionId = sessionButton.dataset.availabilitySession;
+
+        const day = getAvailabilityForDate(sessionDate);
+
+        const session = day?.sessions.find(item =>
+            String(getSessionValue(item, "sessionId", "session_id")) ===
+            String(sessionId)
+        );
+
+        if (!session) {
+            window.alert("Session information could not be found. Please refresh availability.");
+            return;
+        }
+
+        bookingCreate.open(session);
     });
 
     root.addEventListener("bookingaction", handleBookingAction);
@@ -514,7 +937,6 @@ function initializeEvents() {
 
 function setBookings(bookings) {
     state.bookings = Array.isArray(bookings) ? bookings : [];
-    state.showAllUpcoming = false;
     renderBookings();
 }
 
@@ -537,19 +959,13 @@ export function initBookings(container) {
 
     initializeElements();
 
-    elements.todayDateLabel.textContent =
-        new Date().toLocaleDateString("en-IN", {
-            weekday: "long",
-            day: "numeric",
-            month: "long"
-        });
-
     initializeEvents();
 
-    const bookingCreate = initBookingCreate({
+    bookingCreate = initBookingCreate({
         root,
         onCreated: async () => {
             await loadBookings();
+            await refreshSelectedDateAvailability();
         }
     });
 
@@ -557,20 +973,31 @@ export function initBookings(container) {
         root,
         onRescheduled: async () => {
             await loadBookings();
+
+            // Rescheduling may affect two different months.
+            invalidateAvailability();
+
+            await refreshSelectedDateAvailability();
         }
     });
 
+    renderDateStrip();
+    setActiveView("upcoming");
+
     loadBookings();
+    selectDate(state.selectedDate);
 
     return {
         setBookings(bookings) {
             state.bookings = Array.isArray(bookings) ? bookings : [];
-            state.showAllUpcoming = false;
-            renderBookings();
+            renderSelectedDateBookings();
         },
 
         refresh() {
-            return loadBookings();
+            return Promise.all([
+                loadBookings(),
+                refreshSelectedDateAvailability()
+            ]);
         },
 
         setView(view) {
@@ -578,11 +1005,16 @@ export function initBookings(container) {
         },
 
         destroy() {
-            bookingCreate.destroy();
+            bookingCreate?.destroy();
             bookingReschedule?.destroy();
+
+            bookingCreate = null;
             bookingReschedule = null;
 
-            root.removeEventListener("bookingaction", handleBookingAction);
+            root.removeEventListener(
+                "bookingaction",
+                handleBookingAction
+            );
         }
     };
 }

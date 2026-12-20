@@ -201,20 +201,99 @@ export function initBookingCreate({ root, onCreated }) {
         );
     }
 
-    function open() {
+
+    async function open(preselectedSession = null) {
         modal.hidden = false;
         clearError();
 
         dateInput.min = localDateString();
-        dateInput.value = localDateString();
 
         form.querySelector("#bc-name").focus();
 
-        loadTrainers().then(() => {
-            if (modal.hidden) return;
+        // Fast path: session selected from the availability list.
+        if (preselectedSession) {
+            const trainerId =
+                preselectedSession.trainerId ??
+                preselectedSession.trainer_id ??
+                "";
 
-            loadSessions();
-        });
+            const trainerName =
+                preselectedSession.trainerName ??
+                preselectedSession.trainer_name ??
+                "Trainer";
+
+            const sessionId =
+                preselectedSession.sessionId ??
+                preselectedSession.session_id ??
+                "";
+
+            const date = preselectedSession.date || localDateString();
+
+            if (!trainerId || !sessionId) {
+                showError("Invalid session information. Please select another session.");
+                return;
+            }
+
+            dateInput.value = date;
+
+            // Populate only the already-selected trainer.
+            trainers = [{
+                trainer_id: trainerId,
+                name: trainerName
+            }];
+
+            trainerSelect.innerHTML = "";
+
+            const option = document.createElement("option");
+            option.value = trainerId;
+            option.textContent = trainerName;
+            option.selected = true;
+
+            trainerSelect.appendChild(option);
+            trainerSelect.disabled = false;
+
+            // Reuse the selected session without an API request.
+            sessions = [{
+                sessionId,
+                date,
+                trainerId,
+                title: preselectedSession.title || "Session",
+                startTime:
+                    preselectedSession.startTime ??
+                    preselectedSession.start_time ??
+                    "",
+                endTime:
+                    preselectedSession.endTime ??
+                    preselectedSession.end_time ??
+                    "",
+                isAvailable: true
+            }];
+
+            renderSessions();
+
+            const radio = sessionsContainer.querySelector(
+                'input[name="sessionId"]'
+            );
+
+            if (radio) {
+                radio.checked = true;
+            }
+
+            updateSubmitState();
+            return;
+        }
+
+        // Normal path: New booking button.
+        dateInput.value = localDateString();
+
+        sessions = [];
+        submitButton.disabled = true;
+
+        await loadTrainers();
+
+        if (modal.hidden) return;
+
+        await loadSessions();
     }
 
     async function request(action, payload = {}) {
@@ -428,13 +507,21 @@ export function initBookingCreate({ root, onCreated }) {
         if (event.target === modal) close();
     });
 
-    root.addEventListener("bookingcreate", open);
+    function handleBookingCreateEvent() {
+        open();
+    }
+
+    root.addEventListener("bookingcreate", handleBookingCreateEvent);
 
     return {
         open,
         close,
         destroy() {
-            root.removeEventListener("bookingcreate", open);
+            root.removeEventListener(
+                "bookingcreate",
+                handleBookingCreateEvent
+            );
+
             modal.remove();
         }
     };

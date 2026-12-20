@@ -1,3 +1,4 @@
+
 @import url("./booking-create.css");
 @import url("./booking-reschedule.css");
 
@@ -62,43 +63,130 @@
 
 
 /* =========================================
-   SUMMARY
+   DATE SELECTOR
 ========================================= */
 
-.bookings-summary {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 30px;
-}
-
-.booking-summary-card {
-    padding: 17px 19px;
+.booking-date-section {
+    margin-bottom: 28px;
+    padding: 18px 19px 16px;
     border: 1px solid #e9e4d9;
     border-radius: 9px;
     background: #fbfaf6;
+}
+
+.booking-date-heading {
     display: flex;
-    flex-direction: column;
-    gap: 5px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
 }
 
-.booking-summary-label {
-    color: #777164;
-    font-size: 12px;
-    font-weight: 500;
-}
-
-.booking-summary-card strong {
+.booking-date-heading h3 {
+    margin: 0 0 4px;
     color: #37372f;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.booking-date-heading span {
+    color: #938d80;
+    font-size: 11px;
+}
+
+.booking-date-heading > span {
+    color: #68644f;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+}
+
+.booking-date-strip {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 2px 10px;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: #d5cebf transparent;
+    -webkit-overflow-scrolling: touch;
+}
+
+.booking-date-strip::-webkit-scrollbar {
+    height: 5px;
+}
+
+.booking-date-strip::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.booking-date-strip::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #d5cebf;
+}
+
+.booking-date-item {
+    display: flex;
+    flex: 0 0 calc((100% - 48px) / 7);
+    min-width: 0;
+    min-height: 91px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 9px 3px;
+    border: 1px solid #e9e4d9;
+    border-radius: 8px;
+    background: #fffefa;
+    color: #777164;
+    font-family: "DM Sans", sans-serif;
+    cursor: pointer;
+    scroll-snap-align: center;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.booking-date-item:hover {
+    border-color: #aaa18e;
+    background: #f5f2e9;
+}
+
+.booking-date-item.active {
+    border-color: #37372f;
+    background: #37372f;
+    color: #fff;
+}
+
+.booking-date-weekday {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.booking-date-number {
     font-family: "Cormorant Garamond", serif;
-    font-size: 30px;
+    font-size: 25px;
     font-weight: 600;
     line-height: 1.1;
 }
 
-.booking-summary-card small {
-    color: #999285;
-    font-size: 11px;
+.booking-date-month {
+    font-size: 10px;
+}
+
+.booking-date-indicator {
+    min-height: 13px;
+    margin-top: 3px;
+    font-size: 8px;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0.8;
 }
 
 
@@ -111,7 +199,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 18px;
-    margin-bottom: 28px;
+    margin-bottom: 22px;
     padding-bottom: 15px;
     border-bottom: 1px solid #e9e4d9;
 }
@@ -179,57 +267,7 @@
 
 
 /* =========================================
-   BOOKING GROUPS
-========================================= */
-
-.booking-group {
-    margin-bottom: 34px;
-}
-
-.booking-group-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 15px;
-}
-
-.booking-group-heading h3 {
-    margin: 0 0 4px;
-    color: #37372f;
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.booking-group-heading span {
-    color: #938d80;
-    font-size: 11px;
-}
-
-.booking-group-heading .booking-date-label {
-    color: #777164;
-    font-size: 12px;
-}
-
-.booking-text-button {
-    padding: 5px 0;
-    border: 0;
-    background: transparent;
-    color: #68644f;
-    font-family: "DM Sans", sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.booking-text-button:hover {
-    color: #302d27;
-    text-decoration: underline;
-}
-
-
-/* =========================================
-   BOOKING CARD GRID
+   BOOKING CARDS
 ========================================= */
 
 .booking-card-grid {
@@ -328,8 +366,32 @@
 .booking-customer-info {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    align-items: flex-start;
+    gap: 4px;
     min-width: 0;
+}
+
+.booking-customer-place {
+    color: var(--text-muted, #777);
+    font-size: 0.82rem;
+}
+
+.booking-phone-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary, #666);
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.booking-phone-link:hover {
+    color: var(--color-primary, #806b4f);
+}
+
+.booking-phone-link svg {
+    flex-shrink: 0;
 }
 
 .booking-customer-info strong {
@@ -430,6 +492,146 @@
 
 
 /* =========================================
+   AVAILABLE SESSIONS
+========================================= */
+
+.availability-session-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.availability-session-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid #e9e4d9;
+    border-radius: 9px;
+    background: #fffefa;
+    color: #37372f;
+    font-family: "DM Sans", sans-serif;
+    text-align: left;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.availability-session-card.is-available {
+    cursor: pointer;
+}
+
+.availability-session-card.is-available:hover {
+    border-color: #aaa18e;
+    background: #fbfaf6;
+    box-shadow: 0 4px 15px rgba(45, 40, 30, 0.045);
+}
+
+.availability-session-card.is-unavailable {
+    border-color: #eeeae3;
+    background: #f6f4ef;
+    color: #999285;
+    cursor: not-allowed;
+    opacity: 0.72;
+}
+
+.availability-session-main {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.availability-session-main strong {
+    overflow: hidden;
+    color: #454237;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.availability-session-main > span {
+    color: #898273;
+    font-size: 11px;
+}
+
+.availability-session-time {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.availability-session-time strong {
+    color: #514d41;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.availability-session-time span {
+    color: #928b7d;
+    font-size: 11px;
+}
+
+.availability-session-status {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: #e8efe7;
+    color: #4c684c;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.availability-session-card.is-unavailable .availability-session-status {
+    background: #ebe8e1;
+    color: #898273;
+}
+
+
+/* =========================================
+   AVAILABILITY LOADING
+========================================= */
+
+.availability-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 55px;
+    margin-bottom: 14px;
+    color: #898273;
+    font-size: 12px;
+}
+
+.availability-loading[hidden],
+.booking-list-view[hidden] {
+    display: none !important;
+}
+
+.availability-loading-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #e5dfd3;
+    border-top-color: #68644f;
+    border-radius: 50%;
+    animation: booking-spin 0.7s linear infinite;
+}
+
+@keyframes booking-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================
    EMPTY STATES
 ========================================= */
 
@@ -479,7 +681,8 @@
 ========================================= */
 
 @media (max-width: 850px) {
-    .booking-card-grid {
+    .booking-card-grid,
+    .availability-session-grid {
         grid-template-columns: 1fr;
     }
 }
@@ -495,25 +698,27 @@
         width: 100%;
     }
 
-    .bookings-summary {
-        gap: 8px;
-        margin-bottom: 23px;
+    .booking-date-section {
+        padding: 14px 11px 12px;
+        margin-bottom: 22px;
     }
 
-    .booking-summary-card {
-        padding: 13px 11px;
+    .booking-date-item {
+        min-height: 82px;
+        padding: 7px 2px;
     }
 
-    .booking-summary-card strong {
-        font-size: 26px;
+    .booking-date-number {
+        font-size: 22px;
     }
 
-    .booking-summary-label {
-        font-size: 11px;
+    .booking-date-weekday,
+    .booking-date-month {
+        font-size: 9px;
     }
 
-    .booking-summary-card small {
-        font-size: 10px;
+    .booking-date-indicator {
+        font-size: 7px;
     }
 
     .bookings-toolbar {
@@ -533,17 +738,14 @@
     .booking-view-tab {
         flex: 1;
         padding: 0 8px;
-    }
-
-    .booking-group-heading {
-        align-items: flex-start;
-    }
-
-    .booking-group-heading .booking-date-label {
-        text-align: right;
+        font-size: 11px;
     }
 
     .booking-card {
         padding: 15px;
+    }
+
+    .availability-session-card {
+        padding: 14px;
     }
 }

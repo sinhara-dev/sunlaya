@@ -190,30 +190,21 @@
                             </button>
                         </div>
 
-                        <!-- Summary -->
-                        <div class="bookings-summary">
+                        <!-- Date selector -->
+                        <div class="booking-date-section">
+                            <div class="booking-date-heading">
+                                <div>
+                                    <h3>Select a date</h3>
+                                    <span>Today and the next 59 days</span>
+                                </div>
+                                <span id="selected-date-label"></span>
+                            </div>
 
-                            <article class="booking-summary-card">
-                                <span class="booking-summary-label">Today</span>
-                                <strong id="summary-today">—</strong>
-                                <small>Today's sessions</small>
-                            </article>
-
-                            <article class="booking-summary-card">
-                                <span class="booking-summary-label">Upcoming</span>
-                                <strong id="summary-upcoming">—</strong>
-                                <small>Future bookings</small>
-                            </article>
-
-                            <article class="booking-summary-card">
-                                <span class="booking-summary-label">Pending</span>
-                                <strong id="summary-pending">—</strong>
-                                <small>Awaiting confirmation</small>
-                            </article>
-
+                            <div id="booking-date-strip" class="booking-date-strip" aria-label="Select booking date">
+                            </div>
                         </div>
 
-                        <!-- Toolbar -->
+                        <!-- Search and tabs -->
                         <div class="bookings-toolbar">
 
                             <div class="bookings-search">
@@ -223,84 +214,44 @@
                             </div>
 
                             <div class="bookings-view-switch" role="tablist" aria-label="Booking views">
-                                <button type="button" class="booking-view-tab active" data-booking-view="active"
+                                <button type="button" class="booking-view-tab active" data-booking-view="upcoming"
                                     role="tab" aria-selected="true">
-                                    Active bookings
+                                    Upcoming bookings
                                 </button>
 
-                                <button type="button" class="booking-view-tab" data-booking-view="history" role="tab"
+                                <button type="button" class="booking-view-tab" data-booking-view="available" role="tab"
                                     aria-selected="false">
-                                    History
+                                    Available sessions
                                 </button>
                             </div>
 
                         </div>
 
-                        <!-- Active bookings -->
-                        <div id="active-bookings-view" class="booking-list-view">
-
-                            <section class="booking-group">
-                                <div class="booking-group-heading">
-                                    <div>
-                                        <h3>Today's bookings</h3>
-                                        <span id="today-booking-count">0 bookings</span>
-                                    </div>
-
-                                    <span class="booking-date-label" id="today-date-label"></span>
+                        <!-- Upcoming bookings -->
+                        <div id="upcoming-bookings-view" class="booking-list-view" role="tabpanel">
+                            <div id="selected-bookings-list" class="booking-card-grid">
+                                <div class="booking-list-empty">
+                                    <span class="booking-empty-icon">◷</span>
+                                    <strong>Loading bookings</strong>
+                                    <p>Please wait while bookings are loaded.</p>
                                 </div>
-
-                                <div id="today-bookings-list" class="booking-card-grid">
-                                    <div class="booking-list-empty">
-                                        <span class="booking-empty-icon">◷</span>
-                                        <strong>No bookings today</strong>
-                                        <p>Today's customer appointments will appear here.</p>
-                                    </div>
-                                </div>
-                            </section>
-
-                            <section class="booking-group">
-                                <div class="booking-group-heading">
-                                    <div>
-                                        <h3>Upcoming bookings</h3>
-                                        <span id="upcoming-booking-count">0 bookings</span>
-                                    </div>
-
-                                    <button type="button" class="booking-text-button" id="view-all-upcoming">
-                                        View all →
-                                    </button>
-                                </div>
-
-                                <div id="upcoming-bookings-list" class="booking-card-grid">
-                                    <div class="booking-list-empty">
-                                        <span class="booking-empty-icon">▤</span>
-                                        <strong>No upcoming bookings</strong>
-                                        <p>Future appointments will appear here.</p>
-                                    </div>
-                                </div>
-                            </section>
-
+                            </div>
                         </div>
 
-                        <!-- History -->
-                        <div id="booking-history-view" class="booking-list-view" hidden>
+                        <!-- Available sessions -->
+                        <div id="available-sessions-view" class="booking-list-view" role="tabpanel" hidden>
+                            <div id="availability-loading" class="availability-loading" hidden>
+                                <span class="availability-loading-spinner"></span>
+                                Loading session availability...
+                            </div>
 
-                            <section class="booking-group">
-                                <div class="booking-group-heading">
-                                    <div>
-                                        <h3>Booking history</h3>
-                                        <span>Past and cancelled appointments</span>
-                                    </div>
+                            <div id="available-sessions-list" class="availability-session-grid">
+                                <div class="booking-list-empty">
+                                    <span class="booking-empty-icon">◷</span>
+                                    <strong>Loading availability</strong>
+                                    <p>Please wait while available sessions are loaded.</p>
                                 </div>
-
-                                <div id="booking-history-list" class="booking-card-grid">
-                                    <div class="booking-list-empty">
-                                        <span class="booking-empty-icon">◷</span>
-                                        <strong>No booking history</strong>
-                                        <p>Completed and cancelled bookings will appear here.</p>
-                                    </div>
-                                </div>
-                            </section>
-
+                            </div>
                         </div>
 
                     </div>
