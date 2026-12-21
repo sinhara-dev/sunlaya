@@ -1,0 +1,97 @@
+/* More module */
+
+.more-module {
+    width: 100%;
+}
+
+.more-option-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+.more-option-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 150px;
+    padding: 24px;
+    text-align: left;
+    background: #FFFFFF;
+    border: 1px solid #E7E5DB;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.more-option-card:hover {
+    border-color: #718675;
+    transform: translateY(-2px);
+}
+
+/* Same icon styling as Schedule */
+
+.more-option-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    background: #E3E9DE;
+    border-radius: 12px;
+    color: #29483B;
+    font-size: 1.7rem;
+}
+
+.more-option-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.more-option-content strong {
+    color: #373C38;
+    font-size: 1rem;
+}
+
+.more-option-content span {
+    color: #68766B;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.more-option-arrow {
+    color: #718675;
+    font-size: 1.3rem;
+}
+
+/* Internal views */
+
+.more-detail-view {
+    width: 100%;
+}
+
+.more-back-button {
+    padding: 6px 0;
+    border: none;
+    background: none;
+    color: #6B756D;
+    font: inherit;
+    cursor: pointer;
+}
+
+.more-back-button:hover {
+    color: #29483B;
+}
+
+.more-detail-view h2 {
+    margin: 20px 0;
+}
+
+@media (max-width: 600px) {
+    .more-option-card {
+        gap: 12px;
+        padding: 14px;
+    }
+}

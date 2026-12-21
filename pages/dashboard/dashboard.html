@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="modules/home.css">
     <link rel="stylesheet" href="modules/schedule.css">
     <link rel="stylesheet" href="modules/bookings.css">
+    <link rel="stylesheet" href="modules/more.css">
 </head>
 
 <body class="dashboard-body">
@@ -53,17 +54,47 @@
             <nav class="dashboard-navigation" aria-label="Main navigation">
 
                 <button class="nav-item active" data-view="home">
-                    <span class="nav-icon">⌂</span>
-                    <span>Home</span>
+                    <span class="nav-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-layout-dashboard preview-icon">
+                            <rect width="7" height="9" x="3" y="3" rx="1" />
+                            <rect width="7" height="5" x="14" y="3" rx="1" />
+                            <rect width="7" height="9" x="14" y="12" rx="1" />
+                            <rect width="7" height="5" x="3" y="16" rx="1" />
+                        </svg>
+                    </span>
+                    <span>Dashboard</span>
                 </button>
 
                 <button class="nav-item" data-view="schedule">
-                    <span class="nav-icon">▦</span>
+                    <span class="nav-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-calendar-sync preview-icon">
+                            <path d="M11 10v4h4" />
+                            <path d="m11 14 1.535-1.605a5 5 0 0 1 8 1.5" />
+                            <path d="M16 2v3" />
+                            <path d="m21 18-1.535 1.605a5 5 0 0 1-8-1.5" />
+                            <path d="M21 22v-4h-4" />
+                            <path d="M21 8.517V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.517" />
+                            <path d="M3 9h4" />
+                            <path d="M8 2v3" />
+                        </svg>
+                    </span>
                     <span>Schedule</span>
                 </button>
 
                 <button class="nav-item" data-view="bookings">
-                    <span class="nav-icon">▤</span>
+                    <span class="nav-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-rows-3 preview-icon">
+                            <rect width="18" height="18" x="3" y="3" rx="2" />
+                            <path d="M21 9H3" />
+                            <path d="M21 15H3" />
+                        </svg>
+                    </span>
                     <span>Bookings</span>
                 </button>
 
@@ -254,9 +285,24 @@
                 <!-- More view -->
                 <div class="dashboard-view" data-section="more">
 
-                    <div class="dashboard-panel more-options" id="more-options">
-                        <!-- Role-specific options will be inserted by JS -->
+                    <div class="more-module">
+
+                        <!-- Initial options menu -->
+                        <div class="more-option-grid" id="more-option-grid"></div>
+
+                        <!-- Internal menu view -->
+                        <div class="more-detail-view" id="more-detail-view" style="display: none;">
+                            <button type="button" class="more-back-button" id="more-back-button">
+                                ← Back
+                            </button>
+
+                            <h2 id="more-detail-title"></h2>
+
+                            <div id="more-detail-content"></div>
+                        </div>
+
                     </div>
+
                 </div>
 
             </section>
@@ -268,17 +314,50 @@
         <nav class="mobile-navigation" aria-label="Mobile navigation">
 
             <button class="nav-item active" data-view="home">
-                <span class="nav-icon">⌂</span>
-                <span>Home</span>
+                <span class="nav-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-layout-dashboard preview-icon">
+                        <rect width="7" height="9" x="3" y="3" rx="1" />
+                        <rect width="7" height="5" x="14" y="3" rx="1" />
+                        <rect width="7" height="9" x="14" y="12" rx="1" />
+                        <rect width="7" height="5" x="3" y="16" rx="1" />
+                    </svg>
+
+                </span>
+                <span>Dashboard</span>
             </button>
 
             <button class="nav-item" data-view="schedule">
-                <span class="nav-icon">▦</span>
+                <span class="nav-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-calendar-sync preview-icon">
+                        <path d="M11 10v4h4" />
+                        <path d="m11 14 1.535-1.605a5 5 0 0 1 8 1.5" />
+                        <path d="M16 2v3" />
+                        <path d="m21 18-1.535 1.605a5 5 0 0 1-8-1.5" />
+                        <path d="M21 22v-4h-4" />
+                        <path d="M21 8.517V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.517" />
+                        <path d="M3 9h4" />
+                        <path d="M8 2v3" />
+                    </svg>
+
+                </span>
                 <span>Schedule</span>
             </button>
 
             <button class="nav-item" data-view="bookings">
-                <span class="nav-icon">▤</span>
+                <span class="nav-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-rows-3 preview-icon">
+                        <rect width="18" height="18" x="3" y="3" rx="2" />
+                        <path d="M21 9H3" />
+                        <path d="M21 15H3" />
+                    </svg>
+
+                </span>
                 <span>Bookings</span>
             </button>
 

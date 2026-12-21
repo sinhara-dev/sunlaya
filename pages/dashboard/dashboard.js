@@ -10,6 +10,7 @@ import {
 import { initHome } from "./modules/home.js";
 import { initSchedule } from "./modules/schedule.js";
 import { initBookings } from "./modules/bookings.js";
+import { initMore } from "./modules/more.js";
 
 
 const loadingScreen = document.getElementById("dashboard-loading");
@@ -66,6 +67,11 @@ async function initializeDashboard() {
             document.getElementById("bookings-root")
         );
 
+        initMore(
+            document.querySelector('[data-section="more"]'),
+            currentUser
+        );
+
     } catch (error) {
         console.error("Dashboard authentication failed:", error);
 
@@ -120,8 +126,6 @@ function initializeUserInterface() {
     userAvatar.textContent = initial;
     headerAvatar.textContent = initial;
 
-
-    renderMoreOptions();
 }
 
 
@@ -202,65 +206,6 @@ function showView(viewName) {
     window.scrollTo({
         top: 0,
         behavior: "smooth"
-    });
-
-}
-
-
-// =========================================
-// MORE OPTIONS
-// =========================================
-
-function renderMoreOptions() {
-
-    const isAdmin = currentUser.role === "ADMIN";
-
-    const options = [];
-
-    if (isAdmin) {
-        options.push({
-            label: "Staff Management",
-            view: "staff"
-        });
-
-        options.push({
-            label: "Application Settings",
-            view: "settings"
-        });
-    }
-
-    options.push({
-        label: "My Profile",
-        view: "profile"
-    });
-
-    options.push({
-        label: "Visit Website",
-        url: "../../index.html?view=public",
-        external: true
-    });
-
-    moreOptions.innerHTML = options.map(option => `
-        <a
-            href="${option.url || "#"}"
-            class="more-option"
-            ${option.external ? 'data-external="true"' : `data-option="${option.view}"`}
-        >
-            <span>${option.label}</span>
-            <span>→</span>
-        </a>
-    `).join("");
-
-    moreOptions.querySelectorAll("[data-option]").forEach(item => {
-
-        item.addEventListener("click", event => {
-            event.preventDefault();
-
-            const option = item.dataset.option;
-
-            alert(`${option} will be implemented next.`);
-        });
-
     });
 
 }

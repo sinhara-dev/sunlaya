@@ -141,7 +141,16 @@ export function initSchedule(root) {
                     </button>
 
                     <button class="schedule-option-card" data-action="open-specific-date">
-                        <span class="schedule-option-icon">▦</span>
+                        <span class="schedule-option-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-1 preview-icon">
+                                <path d="M11 13h1v4" />
+                                <path d="M16 2v3" />
+                                <path d="M3 9h18" />
+                                <path d="M8 2v3" />
+                                <rect x="3" y="3" width="18" height="18" rx="2" />
+                            </svg>                        
+                        </span>
                         <span class="schedule-option-content">
                             <strong>Specific Date</strong>
                             <span>Add, modify, or close sessions for a particular date.</span>
