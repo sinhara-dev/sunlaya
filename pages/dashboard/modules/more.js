@@ -1,3 +1,4 @@
+import { initUsers } from "./users.js";
 
 export function initMore(container, currentUser) {
 
@@ -8,8 +9,11 @@ export function initMore(container, currentUser) {
     const optionGrid = container.querySelector("#more-option-grid");
     const detailView = container.querySelector("#more-detail-view");
     const detailTitle = container.querySelector("#more-detail-title");
+    const detailSubtitle = container.querySelector("#more-detail-subtitle");
     const detailContent = container.querySelector("#more-detail-content");
     const backButton = container.querySelector("#more-back-button");
+
+    const viewContainers = new Map();
 
     const options = [];
 
@@ -53,9 +57,9 @@ export function initMore(container, currentUser) {
                 type="button"
                 class="more-option-card"
                 ${option.external
-                    ? `data-url="${option.url}"`
-                    : `data-action="${option.view}"`
-                }
+                ? `data-url="${option.url}"`
+                : `data-action="${option.view}"`
+            }
             >
                 <span class="more-option-icon">
                     ${option.icon}
@@ -92,7 +96,6 @@ export function initMore(container, currentUser) {
     });
 
     function openView(view) {
-
         const selectedOption = options.find(
             option => option.view === view
         );
@@ -102,10 +105,29 @@ export function initMore(container, currentUser) {
         }
 
         detailTitle.textContent = selectedOption.label;
-        detailContent.innerHTML = "";
+        detailSubtitle.textContent = selectedOption.description;
 
         optionGrid.style.display = "none";
         detailView.style.display = "block";
+
+        let viewContainer = viewContainers.get(view);
+
+        if (!viewContainer) {
+            viewContainer = document.createElement("div");
+            viewContainer.className = "more-view-content";
+
+            detailContent.appendChild(viewContainer);
+            viewContainers.set(view, viewContainer);
+
+            if (view === "users") {
+                initUsers(viewContainer);
+            }
+        }
+
+        // Display only the selected view.
+        viewContainers.forEach((element, key) => {
+            element.style.display = key === view ? "block" : "none";
+        });
     }
 
     function showOptions() {

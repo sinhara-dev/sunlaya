@@ -74,7 +74,34 @@
 
                 <div class="login-divider"></div>
 
-                <div id="google-signin-button"></div>
+                <div id="google-signin-container">
+                    <div id="google-signin-button"></div>
+                </div>
+
+                <div id="access-request-container" hidden>
+                    <div class="access-warning">
+                        <h2>Access Required</h2>
+                        <p>
+                            This Google account does not currently have permission
+                            to access the Sunlaya management system.
+                        </p>
+                    </div>
+
+                    <button type="button" id="request-access-button" class="request-access-button">
+                        Request Access
+                    </button>
+                </div>
+
+                <div id="access-request-success" hidden>
+                    <div class="access-success">
+                        <h2>Request Forwarded</h2>
+                        <p>
+                            Your access request has been forwarded to the administrator.
+                            You will be able to access the staff dashboard once your
+                            request is approved.
+                        </p>
+                    </div>
+                </div>
 
                 <p id="login-message" class="login-message" aria-live="polite"></p>
 

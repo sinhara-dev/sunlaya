@@ -11,8 +11,11 @@ const AUTH_KEYS = {
 export const AUTH_ERROR_CODES = {
     INVALID_SESSION: "INVALID_SESSION",
     USER_NOT_FOUND: "USER_NOT_FOUND",
+    USER_NOT_REGISTERED: "USER_NOT_REGISTERED",
     USER_INACTIVE: "USER_INACTIVE",
-    INVALID_ROLE: "INVALID_ROLE"
+    USER_PENDING: "USER_PENDING",
+    INVALID_ROLE: "INVALID_ROLE",
+    USER_REJECTED: "USER_REJECTED"
 };
 
 // Custom API error
@@ -26,7 +29,13 @@ export class ApiError extends Error {
 
 // Check whether an error means the stored session is no longer valid.
 export function isSessionInvalidError(error) {
-    return Object.values(AUTH_ERROR_CODES).includes(error?.code);
+    return [
+        AUTH_ERROR_CODES.INVALID_SESSION,
+        AUTH_ERROR_CODES.USER_NOT_FOUND,
+        AUTH_ERROR_CODES.USER_INACTIVE,
+        AUTH_ERROR_CODES.USER_PENDING,
+        AUTH_ERROR_CODES.INVALID_ROLE
+    ].includes(error?.code);
 }
 
 // Save the session returned by the backend.
@@ -141,6 +150,23 @@ export async function loginWithGoogle(idToken) {
     saveSession(data);
 
     return data;
+}
+
+// Submit a request for staff access using Google authentication.
+export async function requestStaffAccess(idToken) {
+    if (!idToken) {
+        throw new ApiError(
+            "Google authentication is required.",
+            "INVALID_GOOGLE_TOKEN"
+        );
+    }
+
+    const response = await apiRequest({
+        action: "requestStaffAccess",
+        idToken: idToken
+    });
+
+    return unwrapResponse(response);
 }
 
 // Logout and revoke the server-side session.
