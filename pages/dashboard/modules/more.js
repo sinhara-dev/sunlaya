@@ -1,5 +1,6 @@
 import { initUsers } from "./users.js";
 import { initTrainers } from "./trainers.js";
+import { initProfile } from "./profile.js";
 
 export function initMore(container, currentUser) {
 
@@ -126,6 +127,10 @@ export function initMore(container, currentUser) {
 
             if (view === "trainers") {
                 initTrainers(viewContainer);
+            }
+
+            if (view === "profile") {
+                initProfile(viewContainer, currentUser);
             }
         }
 
