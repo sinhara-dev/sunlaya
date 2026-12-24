@@ -97,16 +97,13 @@ export function initSchedule(root) {
     let trainers = [];
     let selectedWeekday = null;
     let selectedDate = "";
-    let selectedDateAction = null;
     let dateSessions = [];
     let selectedDateSession = null;
-    let isLoadingDateSessions = false;
     let isDateClosed = false;
     let isDateInfoLoading = false;
     let dateInfoRequestId = 0;
     let monthSessionCache = new Map();
     let knownDateClosedStates = new Map();
-    let isSessionsExpanded = false;
     let dateFormMode = null; // "add" | "edit" | null
     let selectedDeleteSessionId = null;
     let isLoadingTrainers = false;
@@ -398,462 +395,89 @@ export function initSchedule(root) {
 
     async function renderSpecificDate() {
         const today = new Date();
-
-        const todayString = [
-            today.getFullYear(),
-            String(today.getMonth() + 1).padStart(2, "0"),
-            String(today.getDate()).padStart(2, "0")
-        ].join("-");
-
+        const todayString = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
         selectedDate ||= todayString;
-
         dateInfoRequestId++;
-
-        selectedDateAction = null;
         selectedDateSession = null;
         selectedDeleteSessionId = null;
         dateFormMode = null;
         dateFormError = "";
-
-        isDateInfoLoading = false;
-        isLoadingDateSessions = false;
-
+        dateInfoError = "";
+        isLoadingTrainers = false;
         syncSelectedDateFromCache();
+        const hasCachedMonth = monthSessionCache.has(getSelectedMonthKey());
+        isDateInfoLoading = !hasCachedMonth;
 
         root.innerHTML = `
-        <div class="schedule-module">
-            <button class="schedule-back-button"
-                    data-action="back-overview">
-                ← Back to Schedule
-            </button>
-
-            <div class="schedule-heading">
-                <div>
-                    <h2>Specific Date</h2>
-                    <p>Manage sessions for an individual date without changing the weekly timetable.</p>
+            <div class="schedule-module">
+                <button class="schedule-back-button" data-action="back-overview">← Back to Schedule</button>
+                <div class="schedule-heading"><div><h2>Specific Date</h2><p>Manage sessions for an individual date without changing the weekly timetable.</p></div></div>
+                <div class="schedule-date-workspace">
+                    <div class="schedule-date-toolbar">
+                        <label class="schedule-field schedule-date-picker-field"><span>Select date</span><input type="date" id="schedule-date" value="${selectedDate}" min="${todayString}"></label>
+                    </div>
+                    <div id="schedule-date-workspace-content"></div>
                 </div>
-            </div>
-
-            <div class="schedule-date-workspace">
-                <div class="schedule-date-toolbar">
-                    <label class="schedule-field schedule-date-picker-field">
-                        <span>Select date</span>
-                        <input type="date"
-                               id="schedule-date"
-                               value="${selectedDate}"
-                               min="${todayString}">
-                    </label>
-                </div>
-
-                <div id="schedule-date-workspace-content"></div>
-            </div>
-        </div>
-    `;
-
+            </div>`;
         renderDateWorkspace();
-
-        if (!monthSessionCache.has(getSelectedMonthKey())) {
-            await loadDateSessions();
-        }
+        if (!hasCachedMonth) await loadDateSessions();
     }
 
     function handleClick(event) {
         const button = event.target.closest("[data-action]");
         if (!button) return;
-
-        const action = button.dataset.action;
-
-        switch (action) {
-            case "open-weekly":
-                navigate("weekly");
-                break;
-
-            case "open-specific-date":
-                navigate("specific-date");
-                break;
-
-            case "back-overview":
-                navigate("overview");
-                break;
-
-            case "back-weekly":
-                navigate("weekly");
-                break;
-
-            case "edit-weekday":
-                selectedWeekday = button.dataset.weekday;
-                navigate("weekday-editor");
-                break;
-
-            case "retry-weekly":
-                weeklyTimetable = null;
-                renderWeeklyTimetable();
-                break;
-
-            case "add-weekday-session":
-                addWeekdaySession();
-                break;
-
-            case "remove-session":
-                removeWeekdaySession(Number(button.dataset.index));
-                break;
-
-            case "date-add":
-                setDateAction("ADD_SESSION");
-                break;
-
-            case "date-view":
-                setDateAction("VIEW_SESSIONS");
-                break;
-
-            case "date-modify":
-                setDateAction("MODIFY_SESSIONS");
-                break;
-
-            case "edit-date-session":
-                openDateSessionEditorWithTrainers(button.dataset.sessionId);
-                break;
-
-            case "back-date-sessions":
-                selectedDateSession = null;
-                renderDateSessionList();
-                break;
-
-            case "date-close":
-                setDateAction("CLOSE_DAY");
-                break;
-
-            case "date-reopen":
-                setDateAction("REOPEN_DAY");
-                break;
-
-            case "confirm-close-day":
-                submitDayAction("closeScheduledDay", button);
-                break;
-
-            case "confirm-reopen-day":
-                submitDayAction("reopenScheduledDay", button);
-                break;
-
-            case "retry-add-trainers":
-                loadAddSessionForm();
-                break;
-
-            case "retry-date-info":
-                loadDateSessions(true);
-                break;
-
-            case "back-specific-date":
-                setDateAction(null);
-                break;
-
-            case "edit-date-session": {
-                const sessionId = String(button.dataset.sessionId);
-
-                const session = dateSessions.find(
-                    item => String(item.id) === sessionId
+        switch (button.dataset.action) {
+            case "open-weekly": navigate("weekly"); break;
+            case "open-specific-date": navigate("specific-date"); break;
+            case "back-overview": navigate("overview"); break;
+            case "back-weekly": navigate("weekly"); break;
+            case "edit-weekday": selectedWeekday = button.dataset.weekday; navigate("weekday-editor"); break;
+            case "retry-weekly": weeklyTimetable = null; renderWeeklyTimetable(); break;
+            case "add-weekday-session": addWeekdaySession(); break;
+            case "remove-session": removeWeekdaySession(Number(button.dataset.index)); break;
+            case "retry-date-info": loadDateSessions(true); break;
+            case "retry-date-trainers":
+                openDateSessionForm(
+                    dateFormMode || "add",
+                    dateFormMode === "edit"
+                        ? selectedDateSession?.id ?? selectedDateSession?.session_id
+                        : null
                 );
-
-                if (!session || !session.canModify || isDateClosed) return;
-
-                selectedDateSession = session;
-                selectedDeleteSessionId = null;
-                dateFormError = "";
-                dateFormMode = "edit";
-
-                renderSpecificDateWorkspace();
-
-                ensureTrainersLoaded().then(() => {
-                    renderSpecificDateWorkspace();
-                });
-
                 break;
-            }
-
+            case "add-date-session": openDateSessionForm("add"); break;
+            case "edit-date-session": openDateSessionForm("edit", button.dataset.sessionId); break;
             case "delete-date-session": {
-                const sessionId = String(button.dataset.sessionId);
-
-                const session = dateSessions.find(
-                    item => String(item.id) === sessionId
-                );
-
+                const id = String(button.dataset.sessionId);
+                const session = dateSessions.find(item => String(item.id ?? item.session_id) === id);
                 if (!session || !session.canModify || isDateClosed) return;
-
-                selectedDateSession = null;
-                selectedDeleteSessionId = sessionId;
-                dateFormError = "";
-
-                renderSpecificDateWorkspace();
-
-                break;
+                selectedDateSession = null; selectedDeleteSessionId = id; dateFormError = ""; renderDateWorkspace(); break;
             }
-
-            case "cancel-delete-date-session": {
-                selectedDeleteSessionId = null;
-                dateFormError = "";
-
-                renderSpecificDateWorkspace();
-
-                break;
-            }
-
-            case "add-date-session": {
-                if (isDateClosed) return;
-
-                selectedDateSession = null;
-                selectedDeleteSessionId = null;
-                dateFormError = "";
-                dateFormMode = "add";
-
-                renderSpecificDateWorkspace();
-
-                ensureTrainersLoaded().then(() => {
-                    renderSpecificDateWorkspace();
-                });
-
-                break;
-            }
-
-            case "cancel-date-form": {
-                selectedDateSession = null;
-                dateFormMode = null;
-                dateFormError = "";
-
-                renderSpecificDateWorkspace();
-
-                break;
-            }
+            case "cancel-delete-date-session": selectedDeleteSessionId = null; dateFormError = ""; renderDateWorkspace(); break;
+            case "cancel-date-form": selectedDateSession = null; dateFormMode = null; dateFormError = ""; renderDateWorkspace(); break;
+            case "date-close": submitDayAction("closeScheduledDay"); break;
+            case "date-reopen": submitDayAction("reopenScheduledDay"); break;
         }
     }
 
     async function handleChange(event) {
         if (event.target.id !== "schedule-date") return;
-
         selectedDate = event.target.value;
-
-        selectedDateSession = null;
-        selectedDeleteSessionId = null;
-        dateFormMode = null;
-        dateFormError = "";
-
-        // Invalidate any request for the previous month.
-        dateInfoRequestId++;
-
-        isDateInfoLoading = false;
-        isLoadingDateSessions = false;
-        dateInfoError = "";
-
+        selectedDateSession = null; selectedDeleteSessionId = null; dateFormMode = null;
+        dateFormError = ""; dateInfoError = ""; dateInfoRequestId++; isLoadingTrainers = false;
         syncSelectedDateFromCache();
-
+        isDateInfoLoading = !monthSessionCache.has(getSelectedMonthKey());
         renderDateWorkspace();
-
         await loadDateSessions();
-    }
-
-    async function handleAddExtraSessionSubmit(event) {
-        event.preventDefault();
-
-        const form = event.target;
-        const submitButton = form.querySelector(
-            'button[type="submit"]'
-        );
-
-        const session = {
-            title: form.querySelector('[name="title"]').value.trim(),
-            start_time: form.querySelector('[name="startTime"]').value,
-            end_time: form.querySelector('[name="endTime"]').value,
-            trainer_id: form.querySelector('[name="trainerId"]').value,
-            booking_mode: form.querySelector('[name="bookingMode"]').value
-        };
-
-        if (
-            !selectedDate ||
-            !session.title ||
-            !session.start_time ||
-            !session.end_time ||
-            !session.trainer_id
-        ) {
-            alert("Please complete all session fields.");
-            return;
-        }
-
-        if (session.start_time >= session.end_time) {
-            alert("The ending time must be later than the starting time.");
-            return;
-        }
-
-        const token = getSessionToken();
-
-        if (!token) {
-            alert("Your session has expired. Please sign in again.");
-            return;
-        }
-
-        submitButton.disabled = true;
-        submitButton.textContent = "Saving...";
-
-        try {
-            const response = await apiRequest({
-                action: "addExtraSession",
-                token,
-                date: selectedDate,
-                session
-            });
-
-            if (!response.success) {
-                throw new Error(
-                    response.error?.message ||
-                    "Unable to add the extra session."
-                );
-            }
-
-            invalidateSelectedMonthCache();
-
-            form.innerHTML = `
-            <div class="schedule-message schedule-success">
-                <h3>Session added successfully</h3>
-                <p>
-                    ${escapeHtml(session.title)}
-                    has been scheduled for
-                    ${formatDate(selectedDate)}.
-                </p>
-                <p>
-                    ${formatTime(session.start_time)}
-                    –
-                    ${formatTime(session.end_time)}                
-                </p>
-                <button type="button"
-                        class="button button-primary"
-                        data-action="back-specific-date">
-                    Done
-                </button>
-            </div>
-        `;
-
-        } catch (error) {
-            console.error("Extra session creation failed:", error);
-
-            alert(
-                error.message ||
-                "Unable to add the extra session. Please try again."
-            );
-
-            submitButton.disabled = false;
-            submitButton.textContent = "Add Session";
-        }
-    }
-
-    async function saveDateSession(form) {
-        if (!selectedDateSession) {
-            alert("No session is selected. Please select a session again.");
-            return;
-        }
-
-        const submitButton = form.querySelector('button[type="submit"]');
-
-        const session = {
-            title: form.querySelector('[name="title"]').value.trim(),
-            start_time: form.querySelector('[name="startTime"]').value,
-            end_time: form.querySelector('[name="endTime"]').value,
-            trainer_id: form.querySelector('[name="trainerId"]').value,
-            booking_mode: form.querySelector('[name="bookingMode"]').value
-        };
-
-        if (
-            !session.title ||
-            !session.start_time ||
-            !session.end_time ||
-            !session.trainer_id
-        ) {
-            alert("Please complete all session fields.");
-            return;
-        }
-
-        if (session.start_time >= session.end_time) {
-            alert("The ending time must be later than the starting time.");
-            return;
-        }
-
-        const token = getSessionToken();
-
-        if (!token) {
-            alert("Your session has expired. Please sign in again.");
-            return;
-        }
-
-        // Prevent duplicate submissions.
-        if (submitButton.disabled) return;
-
-        const originalButtonText = submitButton.textContent;
-
-        submitButton.disabled = true;
-        submitButton.textContent = "Saving...";
-
-        try {
-            const response = await apiRequest({
-                action: "modifyScheduledSession",
-                token,
-                date: selectedDate,
-                sessionId: selectedDateSession.session_id,
-                session
-            });
-
-            if (!response.success) {
-                throw new Error(
-                    response.error?.message || "Unable to modify the session."
-                );
-            }
-
-            selectedDateSession = null;
-            invalidateSelectedMonthCache();
-
-            alert("Session updated successfully.");
-            await loadDateSessions(true);
-
-
-        } catch (error) {
-            console.error("Session modification failed:", error);
-
-            alert(
-                error.message ||
-                "Unable to modify the session. Please try again."
-            );
-
-            // Restore the button so the user can retry.
-            submitButton.disabled = false;
-            submitButton.textContent = originalButtonText;
-        }
     }
 
     async function handleSubmit(event) {
         const form = event.target;
-
-        if (form.id === "date-add-form") {
-            await handleAddExtraSessionSubmit(event);
-            return;
+        if (form.id === "date-add-form" || form.id === "date-session-edit-form") {
+            event.preventDefault(); await handleDateSessionFormSubmit(form); return;
         }
-
-        if (form.id === "date-session-edit-form") {
-            event.preventDefault();
-            await saveDateSession(event.target);
-            return;
+        if (form.id === "date-session-delete-form") {
+            event.preventDefault(); await handleDateSessionDeleteSubmit(form); return;
         }
-
-        if (
-            event.target.id === "date-add-form" ||
-            event.target.id === "date-session-edit-form"
-        ) {
-            event.preventDefault();
-            handleDateSessionFormSubmit(event.target);
-            return;
-        }
-
-        if (event.target.id === "date-session-delete-form") {
-            event.preventDefault();
-            handleDateSessionDeleteSubmit(event.target);
-            return;
-        }
-
         if (form.id !== "weekday-form") return;
 
         event.preventDefault();
@@ -1000,34 +624,47 @@ export function initSchedule(root) {
         const costValue = String(formData.get("cost") ?? "").trim();
 
         const cost = Number(costValue);
+        const isEdit = dateFormMode === "edit";
+
+        // Preserve the values currently in the form. Rendering the workspace
+        // after a validation/API error must not reset the user's input.
+        selectedDateSession = {
+            ...(selectedDateSession || {}),
+            title,
+            start_time: startTime,
+            end_time: endTime,
+            trainer_id: trainerId,
+            booking_mode: bookingMode,
+            cost: costValue === "" ? "" : cost
+        };
 
         if (!title) {
             dateFormError = "Please enter a session title.";
-            renderSpecificDateWorkspace();
+            renderDateWorkspace();
             return;
         }
 
         if (!trainerId) {
             dateFormError = "Please select a trainer.";
-            renderSpecificDateWorkspace();
+            renderDateWorkspace();
             return;
         }
 
         if (!startTime || !endTime || startTime >= endTime) {
             dateFormError = "Please enter a valid session time.";
-            renderSpecificDateWorkspace();
+            renderDateWorkspace();
             return;
         }
 
         if (!bookingMode) {
             dateFormError = "Please select a booking mode.";
-            renderSpecificDateWorkspace();
+            renderDateWorkspace();
             return;
         }
 
         if (costValue === "" || !Number.isFinite(cost) || cost < 0) {
             dateFormError = "Please enter a valid session cost.";
-            renderSpecificDateWorkspace();
+            renderDateWorkspace();
             return;
         }
 
@@ -1040,24 +677,40 @@ export function initSchedule(root) {
             cost
         };
 
-        const isEdit = Boolean(selectedDateSession);
+        const token = getSessionToken();
 
+        if (!token) {
+            dateFormError = "Your session has expired. Please sign in again.";
+            renderDateWorkspace();
+            return;
+        }
+
+        // Update the existing button in place. Do not rerender the workspace
+        // here, because that would destroy the form and its current values.
         isSavingDateAction = true;
         dateFormError = "";
-        renderSpecificDateWorkspace();
+
+        const submitButton = form.querySelector('button[type="submit"]');
+
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = isEdit
+                ? "Saving Changes..."
+                : "Adding Session...";
+        }
 
         try {
             const payload = isEdit
                 ? {
                     action: "modifyScheduledSession",
-                    token: getSessionToken(),
+                    token,
                     date: selectedDate,
-                    sessionId: selectedDateSession.id,
+                    sessionId: selectedDateSession.id ?? selectedDateSession.session_id,
                     updates: session
                 }
                 : {
                     action: "addExtraSession",
-                    token: getSessionToken(),
+                    token,
                     date: selectedDate,
                     session
                 };
@@ -1066,7 +719,9 @@ export function initSchedule(root) {
 
             if (!response || response.success !== true) {
                 throw new Error(
-                    response?.message || "Unable to save the session."
+                    response?.error?.message ||
+                    response?.message ||
+                    "Unable to save the session."
                 );
             }
 
@@ -1083,10 +738,9 @@ export function initSchedule(root) {
             dateFormError =
                 error.message || "Unable to save the session.";
 
-            renderSpecificDateWorkspace();
-
         } finally {
             isSavingDateAction = false;
+            renderDateWorkspace();
         }
     }
 
@@ -1111,7 +765,7 @@ export function initSchedule(root) {
 
             if (!response || response.success !== true) {
                 throw new Error(
-                    response?.message || "Unable to remove the session."
+                    response?.error?.message || response?.message || "Unable to remove the session."
                 );
             }
 
@@ -1128,7 +782,7 @@ export function initSchedule(root) {
 
         } finally {
             isSavingDateAction = false;
-            renderSpecificDateWorkspace();
+            renderDateWorkspace();
         }
     }
 
@@ -1231,7 +885,10 @@ export function initSchedule(root) {
 
     function syncSelectedDateFromCache() {
         const day = getSelectedDayFromCache();
-        dateSessions = day?.sessions || [];
+
+        dateSessions = (day?.sessions || []).filter(
+            session => String(session.status || "").toUpperCase() === "AVAILABLE"
+        );
 
         if (day) {
             isDateClosed = Boolean(day.isClosed);
@@ -1267,7 +924,6 @@ export function initSchedule(root) {
             syncSelectedDateFromCache();
 
             isDateInfoLoading = false;
-            isLoadingDateSessions = false;
             dateInfoError = "";
 
             renderDateWorkspace();
@@ -1275,7 +931,6 @@ export function initSchedule(root) {
         }
 
         isDateInfoLoading = true;
-        isLoadingDateSessions = true;
         dateInfoError = "";
 
         renderDateWorkspace();
@@ -1328,7 +983,9 @@ export function initSchedule(root) {
                 monthData.set(day.date, {
                     isClosed,
                     sessions: Array.isArray(day.sessions)
-                        ? day.sessions
+                        ? day.sessions.filter(
+                            session => String(session.status || "").toUpperCase() === "AVAILABLE"
+                        )
                         : []
                 });
             });
@@ -1338,7 +995,6 @@ export function initSchedule(root) {
             syncSelectedDateFromCache();
 
             isDateInfoLoading = false;
-            isLoadingDateSessions = false;
             dateInfoError = "";
 
             renderDateWorkspace();
@@ -1356,7 +1012,6 @@ export function initSchedule(root) {
             console.error("Monthly date sessions load failed:", error);
 
             isDateInfoLoading = false;
-            isLoadingDateSessions = false;
             dateInfoError = error.message ||
                 "Unable to load this month's sessions.";
 
@@ -1364,229 +1019,6 @@ export function initSchedule(root) {
 
             return false;
         }
-    }
-
-    function getDateActionButton(action) {
-        const actions = {
-            VIEW_SESSIONS: "date-view",
-            ADD_SESSION: "date-add",
-            MODIFY_SESSIONS: "date-modify",
-            CLOSE_DAY: "date-close",
-            REOPEN_DAY: "date-reopen"
-        };
-
-        return actions[action] || "";
-    }
-
-    function getActiveDateActionPanel() {
-        if (!selectedDateAction) return null;
-
-        return root.querySelector(
-            `[data-panel-for="${selectedDateAction}"]`
-        );
-    }
-
-    function updateAccordionVisibility() {
-        const actions = [
-            "VIEW_SESSIONS",
-            "ADD_SESSION",
-            "MODIFY_SESSIONS",
-            "CLOSE_DAY",
-            "REOPEN_DAY"
-        ];
-
-        actions.forEach(action => {
-            const buttonAction = getDateActionButton(action);
-
-            const button = root.querySelector(
-                `[data-action="${buttonAction}"]`
-            );
-
-            const panel = button?.nextElementSibling;
-
-            if (!button || !panel) return;
-
-            const isOpen = selectedDateAction === action;
-
-            panel.classList.toggle("is-open", isOpen);
-            panel.setAttribute("aria-hidden", String(!isOpen));
-
-            button.setAttribute("aria-expanded", String(isOpen));
-
-            // Update the arrow.
-            const arrow = button.querySelector("span:last-child");
-
-            if (arrow) {
-                arrow.textContent = isOpen ? "⌄" : "›";
-            }
-
-            // Update the View Sessions label.
-            if (action === "VIEW_SESSIONS") {
-                const label = button.querySelector("strong");
-
-                if (label) {
-                    label.textContent = isOpen
-                        ? "Hide sessions"
-                        : "View sessions";
-                }
-            }
-        });
-    }
-
-    async function setDateAction(action) {
-        if (
-            action &&
-            isDateClosed &&
-            !["VIEW_SESSIONS", "REOPEN_DAY"].includes(action)
-        ) {
-            alert("This day is closed. Reopen it before making changes.");
-            return;
-        }
-
-        if (action === "REOPEN_DAY" && !isDateClosed) return;
-
-        // Tapping the currently open action collapses it.
-        if (selectedDateAction === action) {
-            action = null;
-        }
-
-        selectedDateAction = action;
-        selectedDateSession = null;
-        isSessionsExpanded = action === "VIEW_SESSIONS";
-
-        updateAccordionVisibility();
-
-        if (!action) return;
-
-        const panel = getActiveDateActionPanel();
-        if (!panel) {
-            console.error(`Content panel not found for action: ${action}`);
-            return;
-        }
-
-        if (!selectedDate) {
-            panel.innerHTML = `
-            <p class="schedule-error-text">
-                Please select a date first.
-            </p>
-        `;
-            return;
-        }
-
-        switch (action) {
-            case "VIEW_SESSIONS":
-            case "MODIFY_SESSIONS":
-                if (isDateInfoLoading) {
-                    renderDateSessionsLoading(panel);
-                    return;
-                }
-
-                await loadDateSessions();
-                break;
-
-            case "ADD_SESSION":
-                await loadAddSessionForm();
-                break;
-
-            case "CLOSE_DAY":
-                renderDayConfirmation("CLOSE_DAY");
-                break;
-
-            case "REOPEN_DAY":
-                renderDayConfirmation("REOPEN_DAY");
-                break;
-        }
-    }
-
-    function renderDateSessionsLoading(panel) {
-        panel.innerHTML = `
-        <div class="schedule-loading">
-            <span class="schedule-spinner"></span>
-            <p>Loading this month's sessions...</p>
-        </div>
-    `;
-    }
-
-    async function loadAddSessionForm() {
-        const panel = getActiveDateActionPanel();
-        if (!panel) return;
-
-        panel.innerHTML = `
-        <div class="schedule-loading">
-            <span class="schedule-spinner"></span>
-            <p>Loading trainer information...</p>
-        </div>
-    `;
-
-        const requestedDate = selectedDate;
-
-        try {
-            await ensureTrainersLoaded();
-
-            // Ignore stale responses if the user switched menus or dates.
-            if (
-                currentScreen !== "specific-date" ||
-                selectedDateAction !== "ADD_SESSION" ||
-                selectedDate !== requestedDate
-            ) return;
-
-            if (!trainers.length) {
-                throw new Error("No active trainers are available.");
-            }
-
-            renderAddSessionForm();
-        } catch (error) {
-            if (
-                currentScreen !== "specific-date" ||
-                selectedDateAction !== "ADD_SESSION" ||
-                selectedDate !== requestedDate
-            ) return;
-
-            const currentPanel = getActiveDateActionPanel();
-            if (!currentPanel) return;
-
-            currentPanel.innerHTML = `
-            <div class="schedule-message schedule-error">
-                <p>${escapeHtml(error.message || "Unable to load trainers.")}</p>
-                <button type="button"
-                        class="button button-light"
-                        data-action="retry-add-trainers">
-                    Try again
-                </button>
-            </div>
-        `;
-        }
-    }
-
-    function renderAddSessionForm() {
-        const panel = getActiveDateActionPanel();
-        if (!panel) return;
-
-        panel.innerHTML = `
-        <h3>Add extra session</h3>
-
-        <form id="date-add-form">
-            ${renderSessionEditor({
-            title: "Individual Session",
-            startTime: "09:30",
-            endTime: "11:00",
-            trainerId: trainers[0]?.trainer_id || "",
-            bookingMode: "INSTANT"
-        }, 0, false)}
-
-            <div class="schedule-form-actions">
-                <button type="button"
-                        class="button button-outline"
-                        data-action="back-specific-date">
-                    Cancel
-                </button>
-
-                <button type="submit" class="button button-primary">
-                    Add Session
-                </button>
-            </div>
-        </form>
-    `;
     }
 
     function renderDateWorkspace() {
@@ -1617,7 +1049,7 @@ export function initSchedule(root) {
         }
 
         const activeSessions = dateSessions.filter(
-            session => session.status !== "CANCELLED"
+            session => String(session.status || "").toUpperCase() === "AVAILABLE"
         );
 
         const sessionCount = activeSessions.length;
@@ -1694,8 +1126,8 @@ export function initSchedule(root) {
             <div id="schedule-date-form-container"></div>
 
             <div class="schedule-date-session-list">
-                ${dateSessions.length
-                ? dateSessions.map(renderDateSessionCard).join("")
+                ${activeSessions.length
+                ? activeSessions.map(renderDateSessionCard).join("")
                 : `
                         <div class="schedule-date-empty">
                             <h4>No sessions scheduled</h4>
@@ -1706,166 +1138,208 @@ export function initSchedule(root) {
             </div>
         </div>
     `;
+        renderDateSessionForm();
     }
 
-    function renderDateControls() {
-        const controls = root.querySelector("#schedule-date-controls");
-        if (!controls) return;
+    async function openDateSessionForm(mode, sessionId = null) {
+        if (isDateClosed || isSavingDateAction) return;
+        const session = mode === "edit" ? dateSessions.find(item => String(item.id ?? item.session_id) === String(sessionId)) : null;
+        if (mode === "edit" && (!session || !session.canModify)) return;
+        selectedDateSession = session; selectedDeleteSessionId = null; dateFormMode = mode;
+        dateFormError = ""; isLoadingTrainers = true; renderDateWorkspace();
+        const requestedDate = selectedDate;
+        try { await ensureTrainersLoaded(); }
+        catch (error) { dateFormError = error.message || "Unable to load active trainers."; }
+        finally {
+            if (currentScreen === "specific-date" && selectedDate === requestedDate) {
+                isLoadingTrainers = false; renderDateWorkspace();
+            }
+        }
+    }
 
-        const renderMenuLoading = () => `
-            <div class="schedule-menu-loading">
-                <span class="schedule-spinner"></span>
-                <span>Loading...</span>
-            </div>
-        `;
+    function renderDateSessionForm() {
+        if (!dateFormMode) return;
 
-        if (isDateInfoLoading) {
-            controls.innerHTML = `
-                <div class="schedule-date-actions">
-                    <h3>Loading schedule...</h3>
-                    ${renderMenuLoading()}
-                    ${renderMenuLoading()}
-                    ${renderMenuLoading()}
-                    ${renderMenuLoading()}
+        let container;
+
+        if (dateFormMode === "edit" && selectedDateSession) {
+            const sessionId = String(
+                selectedDateSession.id ?? selectedDateSession.session_id
+            );
+
+            const card = [
+                ...root.querySelectorAll(".schedule-date-session-card")
+            ].find(item => item.dataset.sessionId === sessionId);
+
+            container = card?.querySelector(".schedule-date-inline-edit");
+        } else {
+            container = root.querySelector("#schedule-date-form-container");
+        }
+
+        if (!container) return;
+
+        if (isLoadingTrainers) {
+            container.innerHTML = `
+                <div class="schedule-date-form-skeleton">
+                    <div class="schedule-skeleton-line is-wide"></div>
+                    <div class="schedule-date-skeleton-grid">
+                        ${[1, 2, 3, 4].map(() => `
+                            <div class="schedule-date-skeleton-card">
+                                <div class="schedule-skeleton-line"></div>
+                                <div class="schedule-skeleton-line is-short"></div>
+                            </div>
+                        `).join("")}
+                    </div>
                 </div>
             `;
             return;
         }
 
-        const activeAction = [
-            "VIEW_SESSIONS",
-            "ADD_SESSION",
-            "MODIFY_SESSIONS",
-            "CLOSE_DAY",
-            "REOPEN_DAY"
-        ].includes(selectedDateAction)
-            ? selectedDateAction
-            : null;
-
-        const menuArrow = action =>
-            activeAction === action ? "⌄" : "›";
-
-        const viewLabel = activeAction === "VIEW_SESSIONS"
-            ? "Hide sessions"
-            : "View sessions";
-
-        const viewButton = `
-        <button class="schedule-action-row"
-                data-action="date-view"
-                aria-expanded="${activeAction === "VIEW_SESSIONS"}">
-            <span>
-                <strong>${viewLabel}</strong>
-                <small>See the sessions scheduled for this date.</small>
-            </span>
-            <span>${menuArrow("VIEW_SESSIONS")}</span>
-        </button>
-    `;
-
-        const addButton = `
-        <button class="schedule-action-row"
-                data-action="date-add"
-                aria-expanded="${activeAction === "ADD_SESSION"}">
-            <span>
-                <strong>Add an extra session</strong>
-                <small>Add another session for this date only.</small>
-            </span>
-            <span>${menuArrow("ADD_SESSION")}</span>
-        </button>
-    `;
-
-        const modifyButton = `
-        <button class="schedule-action-row"
-                data-action="date-modify"
-                aria-expanded="${activeAction === "MODIFY_SESSIONS"}">
-            <span>
-                <strong>Modify sessions</strong>
-                <small>Change or remove sessions for this date.</small>
-            </span>
-            <span>${menuArrow("MODIFY_SESSIONS")}</span>
-        </button>
-    `;
-
-        const closeButton = `
-        <button class="schedule-action-row schedule-action-danger"
-                data-action="date-close"
-                aria-expanded="${activeAction === "CLOSE_DAY"}">
-            <span>
-                <strong>Close entire day</strong>
-                <small>Make all sessions unavailable on this date.</small>
-            </span>
-            <span>${menuArrow("CLOSE_DAY")}</span>
-        </button>
-    `;
-
-        // Every accordion gets its own permanent content container.
-        const renderAccordionPanel = action => `
-        <div class="schedule-accordion-panel ${activeAction === action ? "is-open" : ""
-            }"
-             aria-hidden="${activeAction !== action}">
-            <div class="schedule-accordion-inner">
-                <div class="schedule-date-action-content"
-                     data-panel-for="${action}"></div>
-            </div>
-        </div>
-    `;
-
-        if (isDateClosed) {
-            controls.innerHTML = `
-            <div class="schedule-date-actions">
-                <div class="schedule-date-closed-notice">
-                    <strong>This day is closed.</strong>
-                    <p>
-                        Sessions have not been deleted. Reopen the day
-                        to make eligible sessions available again.
-                    </p>
+        if (!trainers.length) {
+            container.innerHTML = `
+                <div class="schedule-message schedule-error">
+                    <p>${escapeHtml(
+                dateFormError || "No active trainers are available."
+            )}</p>
+                    <button type="button"
+                            class="button button-light"
+                            data-action="retry-date-trainers">
+                        Try again
+                    </button>
                 </div>
-
-                ${viewButton}
-                ${renderAccordionPanel("VIEW_SESSIONS")}
-
-                <button class="schedule-action-row"
-                        data-action="date-reopen"
-                        aria-expanded="${activeAction === "REOPEN_DAY"}">
-                    <span>
-                        <strong>Reopen day</strong>
-                        <small>
-                            Restore the date without changing individual
-                            session settings.
-                        </small>
-                    </span>
-                    <span>${menuArrow("REOPEN_DAY")}</span>
-                </button>
-
-                ${renderAccordionPanel("REOPEN_DAY")}
-            </div>
-        `;
-
+            `;
             return;
         }
 
-        controls.innerHTML = `
-        <div class="schedule-date-actions">
-            <h3>What would you like to do?</h3>
+        const session = selectedDateSession || {
+            title: "Individual Session",
+            start_time: "09:30",
+            end_time: "11:00",
+            trainer_id: trainers[0]?.trainer_id || "",
+            booking_mode: "INSTANT",
+            cost: 0
+        };
 
-            ${viewButton}
-            ${renderAccordionPanel("VIEW_SESSIONS")}
+        const trainerOptions = trainers.map(trainer => `
+            <option value="${escapeHtml(trainer.trainer_id)}"
+                ${String(session.trainer_id) === String(trainer.trainer_id)
+                ? "selected"
+                : ""}
+            >
+                ${escapeHtml(trainer.name)}
+            </option>
+        `).join("");
 
-            ${addButton}
-            ${renderAccordionPanel("ADD_SESSION")}
+        const isEdit = dateFormMode === "edit";
 
-            ${modifyButton}
-            ${renderAccordionPanel("MODIFY_SESSIONS")}
+        container.innerHTML = `
+            <div class="schedule-date-form-panel">
+                <div class="schedule-date-form-header">
+                    <h3>${isEdit ? "Modify session" : "Add session"}</h3>
+                </div>
 
-            ${closeButton}
-            ${renderAccordionPanel("CLOSE_DAY")}
-        </div>
-    `;
+                <form id="${isEdit ? "date-session-edit-form" : "date-add-form"}">
+                    <div class="schedule-date-form-grid">
+                        <label class="schedule-date-form-field">
+                            <span>Session title</span>
+                            <input name="title"
+                                   maxlength="100"
+                                   required
+                                   value="${escapeHtml(session.title || "")}">
+                        </label>
 
-        updateAccordionVisibility();
+                        <label class="schedule-date-form-field">
+                            <span>Trainer</span>
+                            <select name="trainerId" required>
+                                <option value="">Select trainer</option>
+                                ${trainerOptions}
+                            </select>
+                        </label>
+
+                        <label class="schedule-date-form-field">
+                            <span>Starting time</span>
+                            <input type="time"
+                                   name="startTime"
+                                   required
+                                   value="${escapeHtml(session.start_time || "")}">
+                        </label>
+
+                        <label class="schedule-date-form-field">
+                            <span>Ending time</span>
+                            <input type="time"
+                                   name="endTime"
+                                   required
+                                   value="${escapeHtml(session.end_time || "")}">
+                        </label>
+
+                        <label class="schedule-date-form-field">
+                            <span>Session cost (₹)</span>
+                            <input type="number"
+                                   name="cost"
+                                   min="0"
+                                   step="1"
+                                   required
+                                   value="${session.cost ?? 0}">
+                        </label>
+
+                        <label class="schedule-date-form-field">
+                            <span>Booking type</span>
+                            <select name="bookingMode">
+                                <option value="INSTANT"
+                                    ${session.booking_mode === "INSTANT" ? "selected" : ""}>
+                                    Instant booking
+                                </option>
+                                <option value="APPROVAL_REQUIRED"
+                                    ${session.booking_mode === "APPROVAL_REQUIRED" ? "selected" : ""}>
+                                    Requires approval
+                                </option>
+                            </select>
+                        </label>
+                    </div>
+
+                    ${dateFormError ? `
+                        <p class="schedule-date-form-error">
+                            ${escapeHtml(dateFormError)}
+                        </p>
+                    ` : ""}
+
+                    <div class="schedule-form-actions">
+                        <button type="button"
+                                class="button button-outline"
+                                data-action="cancel-date-form"
+                                ${isSavingDateAction ? "disabled" : ""}>
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="button button-primary"
+                                ${isSavingDateAction ? "disabled" : ""}>
+                            ${isSavingDateAction
+                ? (isEdit ? "Saving Changes..." : "Adding Session...")
+                : (isEdit ? "Save Changes" : "Add Session")}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        `;
     }
 
     function renderDateSessionCard(session) {
-        const sessionId = session.id ?? session.session_id;
+        const sessionId = String(session.id ?? session.session_id);
+
+        const isEditing =
+            dateFormMode === "edit" &&
+            selectedDateSession &&
+            String(selectedDateSession.id ?? selectedDateSession.session_id) === sessionId;
+
+        if (isEditing) {
+            return `
+                <article class="schedule-date-session-card is-editing"
+                         data-session-id="${escapeHtml(sessionId)}">
+                    <div class="schedule-date-inline-edit"></div>
+                </article>
+            `;
+        }
 
         const trainerName =
             session.trainer_name ||
@@ -1874,13 +1348,10 @@ export function initSchedule(root) {
             )?.name ||
             "Unknown trainer";
 
-        const isCancelled = session.status === "CANCELLED";
-        const canModify = Boolean(session.canModify) &&
-            !isDateClosed &&
-            !isCancelled;
+        const canModify = Boolean(session.canModify) && !isDateClosed;
 
         const isDeleting =
-            String(selectedDeleteSessionId) === String(sessionId);
+            String(selectedDeleteSessionId) === sessionId;
 
         const cost = Number(session.cost || 0);
 
@@ -1889,103 +1360,101 @@ export function initSchedule(root) {
                 ? "Requires approval"
                 : "Instant booking";
 
-        const statusLabel = session.status
-            ? session.status.replaceAll("_", " ")
-            : "Available";
-
         return `
-        <article class="schedule-date-session-card">
-            <div class="schedule-date-session-main">
-                <div class="schedule-date-session-heading">
-                    <div>
-                        <h4>${escapeHtml(session.title || "Untitled session")}</h4>
-                        <span class="schedule-date-session-time">
-                            ${formatTime(session.start_time)}
-                            – ${formatTime(session.end_time)}
+            <article class="schedule-date-session-card"
+                     data-session-id="${escapeHtml(sessionId)}">
+
+                <div class="schedule-date-session-main">
+                    <div class="schedule-date-session-heading">
+                        <div>
+                            <h4>${escapeHtml(session.title || "Untitled session")}</h4>
+                            <span class="schedule-date-session-time">
+                                ${formatTime(session.start_time)}
+                                – ${formatTime(session.end_time)}
+                            </span>
+                        </div>
+
+                        <span class="schedule-session-status is-active">
+                            Available
                         </span>
                     </div>
 
-                    <span class="schedule-session-status ${isCancelled ? "is-cancelled" : "is-active"
-            }">
-                        ${escapeHtml(statusLabel)}
-                    </span>
+                    <div class="schedule-date-session-meta">
+                        <span>
+                            <strong>Trainer</strong>
+                            ${escapeHtml(trainerName)}
+                        </span>
+
+                        <span>
+                            <strong>Booking</strong>
+                            ${escapeHtml(bookingModeLabel)}
+                        </span>
+
+                        <span>
+                            <strong>Cost</strong>
+                            ₹${cost.toLocaleString("en-IN")}
+                        </span>
+                    </div>
                 </div>
 
-                <div class="schedule-date-session-meta">
-                    <span>
-                        <strong>Trainer</strong>
-                        ${escapeHtml(trainerName)}
-                    </span>
+                <div class="schedule-date-session-actions">
+                    <button type="button"
+                            class="button button-outline"
+                            data-action="edit-date-session"
+                            data-session-id="${escapeHtml(sessionId)}"
+                            ${!canModify || isSavingDateAction ? "disabled" : ""}>
+                        Modify
+                    </button>
 
-                    <span>
-                        <strong>Booking</strong>
-                        ${escapeHtml(bookingModeLabel)}
-                    </span>
-
-                    <span>
-                        <strong>Cost</strong>
-                        ₹${cost.toLocaleString("en-IN")}
-                    </span>
+                    <button type="button"
+                            class="button button-danger-outline"
+                            data-action="delete-date-session"
+                            data-session-id="${escapeHtml(sessionId)}"
+                            ${!canModify || isSavingDateAction ? "disabled" : ""}>
+                        Remove
+                    </button>
                 </div>
 
-                ${session.reason && !canModify ? `
-                    <p class="schedule-date-session-note">
-                        ${escapeHtml(session.reason)}
-                    </p>
+                ${isDeleting ? `
+                    <div class="schedule-date-delete-confirmation">
+                        <p>Remove this session from the selected date?</p>
+
+                        ${dateFormError ? `
+                            <p class="schedule-date-form-error">
+                                ${escapeHtml(dateFormError)}
+                            </p>
+                        ` : ""}
+
+                        <form id="date-session-delete-form"
+                              data-session-id="${escapeHtml(sessionId)}">
+
+                            <label class="schedule-date-form-field">
+                                <span>Reason (optional)</span>
+                                <textarea name="reason"
+                                          rows="2"
+                                          maxlength="300"
+                                          placeholder="You can leave this blank."></textarea>
+                            </label>
+
+                            <div class="schedule-form-actions">
+                                <button type="button"
+                                        class="button button-outline"
+                                        data-action="cancel-delete-date-session"
+                                        ${isSavingDateAction ? "disabled" : ""}>
+                                    Cancel
+                                </button>
+
+                                <button type="submit"
+                                        class="button button-danger"
+                                        ${isSavingDateAction ? "disabled" : ""}>
+                                    ${isSavingDateAction ? "Removing..." : "Confirm Remove"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 ` : ""}
-            </div>
-
-            <div class="schedule-date-session-actions">
-                <button type="button"
-                        class="button button-outline"
-                        data-action="edit-date-session"
-                        data-session-id="${escapeHtml(sessionId)}"
-                        ${!canModify ? "disabled" : ""}>
-                    Modify
-                </button>
-
-                <button type="button"
-                        class="button button-danger-outline"
-                        data-action="delete-date-session"
-                        data-session-id="${escapeHtml(sessionId)}"
-                        ${!canModify ? "disabled" : ""}>
-                    Remove
-                </button>
-            </div>
-
-            ${isDeleting ? `
-                <div class="schedule-date-delete-confirmation">
-                    <p>Remove this session from the selected date?</p>
-
-                    <form id="date-session-delete-form"
-                          data-session-id="${escapeHtml(sessionId)}">
-
-                        <label class="schedule-date-form-field">
-                            <span>Reason (optional)</span>
-                            <textarea name="reason"
-                                      rows="2"
-                                      maxlength="300"
-                                      placeholder="You can leave this blank."></textarea>
-                        </label>
-
-                        <div class="schedule-form-actions">
-                            <button type="button"
-                                    class="button button-outline"
-                                    data-action="cancel-delete-date-session">
-                                Cancel
-                            </button>
-
-                            <button type="submit"
-                                    class="button button-danger"
-                                    ${isSavingDateAction ? "disabled" : ""}>
-                                Confirm Remove
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            ` : ""}
-        </article>
-    `;
+            </article>
+        `;
     }
 
     function renderDateWorkspaceSkeleton(container) {
@@ -2017,433 +1486,24 @@ export function initSchedule(root) {
     `;
     }
 
-    async function submitDayAction(action, button) {
-        if (!selectedDate || isDateInfoLoading) return;
-
+    async function submitDayAction(action) {
+        if (!selectedDate || isDateInfoLoading || isSavingDateAction) return;
         const isClosing = action === "closeScheduledDay";
         const verb = isClosing ? "close" : "reopen";
-
-        if (!window.confirm(`Are you sure you want to ${verb} ${formatDate(selectedDate)}?`)) {
-            return;
-        }
-
+        if (!window.confirm(`Are you sure you want to ${verb} ${formatDate(selectedDate)}?`)) return;
         const token = getSessionToken();
-
-        if (!token) {
-            alert("Your session has expired. Please sign in again.");
-            return;
-        }
-
-        const reason = isClosing
-            ? (window.prompt("Reason for closing this day (optional):") || "")
-            : "";
-
-        const originalText = button.textContent;
-
-        button.disabled = true;
-        button.textContent = isClosing ? "Closing..." : "Reopening...";
-
+        if (!token) { alert("Your session has expired. Please sign in again."); return; }
+        const reason = isClosing ? (window.prompt("Reason for closing this day (optional):") || "").trim() : "";
+        isSavingDateAction = true; renderDateWorkspace();
         try {
-            const response = await apiRequest({
-                action,
-                token,
-                date: selectedDate,
-                ...(isClosing ? { reason } : {})
-            });
-
-            if (!response.success) {
-                throw new Error(
-                    response.error?.message || `Unable to ${verb} day.`
-                );
-            }
-
-            // Update the date state.
-            isDateClosed = isClosing;
-            knownDateClosedStates.set(selectedDate, isClosing);
-
-            // Close the currently open accordion.
-            selectedDateAction = null;
-            selectedDateSession = null;
-            isSessionsExpanded = false;
-
-            // Invalidate cached schedule data.
+            const response = await apiRequest({ action, token, date: selectedDate, ...(isClosing ? { reason } : {}) });
+            if (!response.success) throw new Error(response.error?.message || `Unable to ${verb} day.`);
             invalidateSelectedMonthCache();
-
-            // Clear the previous action's content.
-            const panel = root.querySelector("#schedule-date-action-panel");
-            if (panel) {
-                panel.replaceChildren();
-            }
-
-            // Animate the accordion closed.
-            updateAccordionVisibility();
-
-            // Rebuild the controls to reflect the new day state.
-            renderDateControls();
-
-            alert(
-                isClosing
-                    ? "Day closed successfully."
-                    : "Day reopened successfully."
-            );
-
+            await loadDateSessions(true);
         } catch (error) {
             console.error(`Unable to ${verb} day:`, error);
-            alert(error.message);
-
-            button.disabled = false;
-            button.textContent = originalText;
-        }
-    }
-
-    function renderDateSessionList() {
-        if (isDateInfoLoading) {
-            return renderDateSessionsLoading();
-        }
-
-        if (!dateSessions.length) {
-            return `
-                <div class="schedule-date-empty">
-                    <div class="schedule-date-empty-icon">◷</div>
-                    <h3>No sessions scheduled</h3>
-                    <p>There are no sessions configured for this date.</p>
-                </div>
-            `;
-        }
-
-        return `
-            <div class="schedule-date-session-grid">
-                ${dateSessions.map(session => {
-            const trainerName =
-                session.trainer_name ||
-                trainers.find(item =>
-                    String(item.trainer_id) === String(session.trainer_id)
-                )?.name ||
-                "Unknown trainer";
-
-            const status = String(session.status || "AVAILABLE").toUpperCase();
-            const canModify = Boolean(session.canModify) && !isDateClosed;
-
-            const cost = Number(session.cost || 0).toLocaleString("en-IN");
-
-            return `
-                        <article class="schedule-date-session-card">
-
-                            <div class="schedule-date-session-header">
-                                <div>
-                                    <h3>${escapeHtml(session.title)}</h3>
-                                    <span class="schedule-date-session-status ${status.toLowerCase()}">
-                                        ${escapeHtml(status)}
-                                    </span>
-                                </div>
-
-                                <strong class="schedule-date-session-cost">
-                                    ₹${cost}
-                                </strong>
-                            </div>
-
-                            <div class="schedule-date-session-details">
-                                <div>
-                                    <span>Time</span>
-                                    <strong>
-                                        ${escapeHtml(formatTime(session.start_time))}
-                                        –
-                                        ${escapeHtml(formatTime(session.end_time))}
-                                    </strong>
-                                </div>
-
-                                <div>
-                                    <span>Trainer</span>
-                                    <strong>${escapeHtml(trainerName)}</strong>
-                                </div>
-
-                                <div>
-                                    <span>Booking mode</span>
-                                    <strong>
-                                        ${escapeHtml(session.booking_mode || "INSTANT")}
-                                    </strong>
-                                </div>
-                            </div>
-
-                            ${session.reason && !canModify ? `
-                                <p class="schedule-date-session-note">
-                                    ${escapeHtml(session.reason)}
-                                </p>
-                            ` : ""}
-
-                            <div class="schedule-date-session-actions">
-                                <button
-                                    type="button"
-                                    class="secondary-button"
-                                    data-action="edit-date-session"
-                                    data-session-id="${escapeHtml(session.id)}"
-                                    ${!canModify ? "disabled" : ""}
-                                >
-                                    Modify
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="danger-button"
-                                    data-action="delete-date-session"
-                                    data-session-id="${escapeHtml(session.id)}"
-                                    ${!canModify ? "disabled" : ""}
-                                >
-                                    Remove
-                                </button>
-                            </div>
-
-                        </article>
-                    `;
-        }).join("")}
-            </div>
-        `;
-    }
-
-    async function openDateSessionEditorWithTrainers(sessionId) {
-        try {
-            await ensureTrainersLoaded();
-            if (currentScreen !== "specific-date") return;
-            openDateSessionEditor(sessionId);
-        } catch (error) {
-            alert(error.message || "Unable to load trainer information.");
-        }
-    }
-
-    function openDateSessionEditor(sessionId) {
-        if (isDateClosed) {
-            alert("Reopen this day before modifying sessions.");
-            return;
-        }
-
-        const session = dateSessions.find(
-            item => String(item.session_id) === String(sessionId)
-        );
-
-        if (!session || !session.canModify) {
-            alert("This session cannot be modified.");
-            return;
-        }
-
-        selectedDateSession = session;
-        renderDateSessionEditor();
-    }
-
-    function renderDateSessionEditor() {
-        const panel = getActiveDateActionPanel();
-
-        if (!panel || !selectedDateSession) return;
-
-        const session = selectedDateSession;
-
-        const trainerOptions = trainers.map(trainer => `
-            <option value="${escapeHtml(trainer.trainer_id)}"
-                ${String(session.trainer_id) === String(trainer.trainer_id) ? "selected" : ""}>
-                ${escapeHtml(trainer.name)}
-            </option>
-        `).join("");
-
-        panel.innerHTML = `
-            <div id="date-session-list">
-                <button type="button"
-                        class="schedule-back-button"
-                        data-action="back-date-sessions">
-                    ← Back to sessions
-                </button>
-        
-                <h3>Modify session</h3>
-
-                <form class="schedule-editor-form"
-                      id="date-session-edit-form">
-
-                    <div class="schedule-notice">
-                        <strong>${formatDate(selectedDate)}</strong>
-                        <p>
-                            Changes apply only to this date.
-                            The weekly timetable will remain unchanged.
-                        </p>
-                    </div>
-
-                    <div class="schedule-field-grid">
-
-                        <label class="schedule-field">
-                            <span>Session title</span>
-                            <input type="text"
-                                   name="title"
-                                   value="${escapeHtml(session.title)}"
-                                   maxlength="100"
-                                   required>
-                        </label>
-
-                        <label class="schedule-field">
-                            <span>Trainer</span>
-                            <select name="trainerId" required>
-                                <option value="">Select trainer</option>
-                                ${trainerOptions}
-                            </select>
-                        </label>
-
-                        <label class="schedule-field">
-                            <span>Starting time</span>
-                            <input type="time"
-                                   name="startTime"
-                                   value="${escapeHtml(session.start_time)}"
-                                   required>
-                        </label>
-
-                        <label class="schedule-field">
-                            <span>Ending time</span>
-                            <input type="time"
-                                   name="endTime"
-                                   value="${escapeHtml(session.end_time)}"
-                                   required>
-                        </label>
-
-                        <label class="schedule-field">
-                            <span>Booking type</span>
-                            <select name="bookingMode">
-                                <option value="INSTANT"
-                                    ${session.booking_mode === "INSTANT"
-                ? "selected"
-                : ""}>
-                                    Instant booking
-                                </option>
-
-                                <option value="APPROVAL_REQUIRED"
-                                    ${session.booking_mode === "APPROVAL_REQUIRED"
-                ? "selected"
-                : ""}>
-                                    Requires approval
-                                </option>
-                            </select>
-                        </label>
-
-                    </div>
-
-                    <div class="schedule-form-actions">
-                        <button type="button"
-                                class="button button-outline"
-                                data-action="back-date-sessions">
-                            Cancel
-                        </button>
-
-                        <button type="submit"
-                                class="button button-primary">
-                            Save Changes
-                        </button>
-                    </div>
-
-                </form>
-            </div>
-        `;
-    }
-
-    function renderDayConfirmation(action) {
-        const panel = getActiveDateActionPanel();
-        if (!panel) return;
-
-        const isClosing = action === "CLOSE_DAY";
-
-        panel.innerHTML = `
-        <h3>
-            ${isClosing ? "Close" : "Reopen"}
-            ${formatDate(selectedDate)}?
-        </h3>
-
-        <p>
-            ${isClosing
-                ? "The day can only be closed when none of its sessions has a pending or confirmed booking. Existing session records will be preserved."
-                : "Eligible sessions will become available again. Individual session changes and removals will be preserved."
-            }
-        </p>
-
-        <div class="schedule-form-actions">
-            <button type="button"
-                    class="button button-outline"
-                    data-action="back-specific-date">
-                Cancel
-            </button>
-
-            <button type="button"
-                    class="button ${isClosing ? "button-danger" : "button-primary"}"
-                    data-action="${isClosing ? "confirm-close-day" : "confirm-reopen-day"}">
-                Confirm ${isClosing ? "close" : "reopen"} day
-            </button>
-        </div>
-    `;
-    }
-
-    function showDateAction(action) {
-        if (isDateClosed && action !== "REOPEN_DAY") {
-            alert("This day is closed. Reopen it before making changes.");
-            return;
-        }
-        if (!isDateClosed && action === "REOPEN_DAY") return;
-
-        if (selectedDateAction === action) {
-            selectedDateAction = null;
-            isSessionsExpanded = false;
-        } else {
-            selectedDateAction = action;
-            isSessionsExpanded = action === "VIEW_SESSIONS";
-        }
-
-        // renderDateControls();
-
-        const panel = getActiveDateActionPanel();
-        if (!selectedDate) {
-            panel.innerHTML = `<p class="schedule-error-text">Please select a date first.</p>`;
-            return;
-        }
-
-        const content = {
-            ADD_SESSION: `
-                <h3>Add extra session</h3>
-                    
-                <form id="date-add-form">
-                    ${renderSessionEditor({
-                title: "Individual Session",
-                startTime: "09:30",
-                endTime: "11:00",
-                trainerId: trainers[0]?.trainer_id || "",
-                bookingMode: "INSTANT"
-            }, 0, false)}
-                    
-                    <div class="schedule-form-actions">
-                        <button type="button"
-                                class="button button-outline"
-                                data-action="back-specific-date">
-                            Cancel
-                        </button>
-                    
-                        <button type="submit"
-                                class="button button-primary">
-                            Add Session
-                        </button>
-                    </div>
-                </form>
-            `,
-
-            MODIFY_SESSIONS: `
-                <h3>Modify sessions</h3>
-                <div id="date-session-list">
-                    <div class="schedule-loading">
-                        <span class="schedule-spinner"></span>
-                        <p>Loading sessions...</p>
-                    </div>
-                </div>
-            `,
-
-            CLOSE_DAY: renderDayConfirmation("CLOSE_DAY"),
-
-            REOPEN_DAY: renderDayConfirmation("REOPEN_DAY")
-        };
-
-        panel.innerHTML = `
-            <div class="schedule-date-action-panel">
-                ${content[action]}
-            </div>
-        `;
+            alert(error.message || `Unable to ${verb} day.`);
+        } finally { isSavingDateAction = false; renderDateWorkspace(); }
     }
 
     function formatTime(time) {
