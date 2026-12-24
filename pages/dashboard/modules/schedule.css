@@ -308,6 +308,31 @@
     font-size: 0.9rem;
 }
 
+.schedule-session-new {
+    animation: schedule-session-highlight 1.4s ease;
+}
+
+@keyframes schedule-session-highlight {
+    0% {
+        background: #E3E9DE;
+        border-color: #718675;
+        transform: translateY(-4px);
+    }
+
+    100% {
+        background: #FAF9F5;
+        border-color: #E7E5DB;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .schedule-session-new {
+        animation: none;
+        border-color: #718675;
+    }
+}
+
 /* Specific date */
 
 .schedule-date-card,

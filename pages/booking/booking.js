@@ -752,8 +752,13 @@ function renderSessions(sessions) {
     `;
 
     sessions.forEach(session => {
-        // Adjust this condition to match the actual API response.
+
         const isBooked = session.isBooked === true;
+
+        const hasConflict = !isBooked &&
+            hasTrainerBookingConflict(session, sessions);
+
+        const isUnavailable = isBooked || hasConflict;
 
         const isSelected =
             String(state.selectedSession?.sessionId || "") ===
@@ -761,18 +766,24 @@ function renderSessions(sessions) {
 
         const classes = [
             "booking-session-card",
-            isBooked ? "booked" : "available",
+            isUnavailable ? "booked" : "available",
             isSelected ? "selected" : ""
         ].filter(Boolean).join(" ");
+
+        const unavailableLabel = isBooked
+            ? "Already booked"
+            : "Trainer has another booked session during this time";
 
         html += `
             <button
                 type="button"
                 class="${classes}"
                 data-session-id="${escapeHtml(session.sessionId)}"
-                ${isBooked ? "disabled" : ""}
+                ${isUnavailable ? "disabled" : ""}
                 aria-pressed="${isSelected}"
-                ${isBooked ? 'aria-label="Already booked"' : ""}
+                ${isUnavailable
+                    ? `aria-label="${unavailableLabel}"`
+                    : ""}
             >
                 <span class="booking-session-time">
                     ${formatTime(session.startTime)}
@@ -1018,6 +1029,58 @@ async function refreshSelectedMonth() {
     renderCalendar();
 }
 
+function timeToMinutes(time) {
+    const match = String(time).trim().match(/^(\d{1,2}):(\d{2})$/);
+
+    if (!match) {
+        throw new Error(`Invalid session time: ${time}`);
+    }
+
+    return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function hasTrainerBookingConflict(session, sessions) {
+
+    const requestedStart = timeToMinutes(session.startTime);
+    const requestedEnd = timeToMinutes(session.endTime);
+
+    return sessions.some(existing => {
+
+        // Ignore the same session.
+        if (
+            String(existing.sessionId) ===
+            String(session.sessionId)
+        ) {
+            return false;
+        }
+
+        // Only sessions with active bookings create conflicts.
+        if (existing.hasActiveBooking !== true) {
+            return false;
+        }
+
+        // Trainer must be the same.
+        if (
+            String(existing.trainerId) !==
+            String(session.trainerId)
+        ) {
+            return false;
+        }
+
+        // Date must be the same.
+        if (existing.date !== session.date) {
+            return false;
+        }
+
+        const existingStart = timeToMinutes(existing.startTime);
+        const existingEnd = timeToMinutes(existing.endTime);
+
+        return (
+            requestedStart < existingEnd &&
+            requestedEnd > existingStart
+        );
+    });
+}
 
 function getLocalDateString(date) {
     const year = date.getFullYear();
