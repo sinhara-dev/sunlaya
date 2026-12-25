@@ -3,7 +3,7 @@
 
 <head>
     <link rel="icon" href="../../assets/icons/favicon.ico" />
-    <!-- <link rel="manifest" href="manifest.json" /> -->
+    <link rel="manifest" href="../../manifest.json" />
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -33,26 +33,30 @@
 <body>
     <!-- Header -->
     <header class="site-header">
-        <a href="#" class="logo">SUNLAYA</a>
+        <a href="#" class="logo" data-i18n="logo">SUNLAYA</a>
 
         <!-- <button type="button" id="language-toggle" class="language-toggle" aria-label="Change language">
             മലയാളം
         </button> -->
 
-        <!-- CSS-only mobile menu -->
-        <input type="checkbox" id="menu-toggle" class="menu-toggle">
+        <button type="button" class="menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false"
+            aria-controls="site-navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
 
-        <label for="menu-toggle" class="menu-button" aria-label="Toggle navigation">
-            <span></span>
-            <span></span>
-            <span></span>
-        </label>
-
-        <nav class="navigation">
+        <nav class="navigation" id="site-navigation">
             <a href="#home">Home</a>
             <a href="#about">About</a>
             <a href="#programs">Programs</a>
             <a href="#contact">Contact</a>
+            <a href="./pages/login/login.html">Staff Login</a>
+
+            <button type="button" id="install-app-button" class="install-app-button">
+                <span aria-hidden="true">↓</span>
+                Install App
+            </button>
         </nav>
     </header>
 
@@ -122,6 +126,7 @@
     <!-- <script type="module" src="../../shared/js/language.js"></script> -->
     <script src="https://accounts.google.com/gsi/client" defer></script>
     <script type="module" src="login.js"></script>
+    <script type="module" src="../../shared/js/site-menu.js"></script>
 </body>
 
 </html>

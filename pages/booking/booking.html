@@ -43,22 +43,25 @@
             മലയാളം
         </button>
 
-        <!-- CSS-only mobile menu -->
-        <input type="checkbox" id="menu-toggle" class="menu-toggle">
+        <button type="button" class="menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false"
+            aria-controls="site-navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
 
-        <label for="menu-toggle" class="menu-button" aria-label="Toggle navigation">
-            <span></span>
-            <span></span>
-            <span></span>
-        </label>
-
-        <nav class="navigation">
+        <nav class="navigation"  id="site-navigation">
             <a href="../../index.html">Home</a>
             <a href="../../index.html#about">About</a>
             <a href="../../index.html#programs">Programs</a>
             <a href="../../index.html#contact">Contact</a>
             <a href="#my-bookings" id="my-bookings-link">My Bookings</a>
             <a href="../login/login.html">Staff Login</a>
+
+            <button type="button" id="install-app-button" class="install-app-button">
+                <span aria-hidden="true">↓</span>
+                Install App
+            </button>
         </nav>
     </header>
 
@@ -246,6 +249,7 @@
 
     <script type="module" src="../../shared/js/language.js"></script>
     <script type="module" src="booking.js"></script>
+    <script type="module" src="../../shared/js/site-menu.js"></script>
 
 </body>
 
