@@ -92,7 +92,7 @@ async function loadWeeklyTimetable() {
 export function initSchedule(root, options = {}) {
     if (!root) return null;
 
-    const { onNavigate } = options;
+    const { onNavigate, onBack } = options;
 
     let currentScreen = "overview";
     let weeklyTimetable = null;
@@ -449,11 +449,8 @@ export function initSchedule(root, options = {}) {
                 break;
 
             case "back-overview":
-                window.history.back();
-                break;
-
             case "back-weekly":
-                window.history.back();
+                onBack?.();
                 break;
 
             case "edit-weekday":
@@ -509,7 +506,7 @@ export function initSchedule(root, options = {}) {
                     renderDateWorkspace();
                     break;
                 }
-                
+
             case "cancel-delete-date-session":
                 selectedDeleteSessionId = null;
                 dateFormError = "";

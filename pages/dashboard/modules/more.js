@@ -8,7 +8,7 @@ export function initMore(container, currentUser, navigationOptions = {}) {
         return;
     }
 
-    const { onNavigate } = navigationOptions;
+    const { onNavigate, onBack } = navigationOptions;
 
     const optionGrid = container.querySelector("#more-option-grid");
     const detailView = container.querySelector("#more-detail-view");
@@ -155,7 +155,7 @@ export function initMore(container, currentUser, navigationOptions = {}) {
     }
 
     backButton.addEventListener("click", () => {
-        window.history.back();
+        onBack?.();
     });
 
     return {

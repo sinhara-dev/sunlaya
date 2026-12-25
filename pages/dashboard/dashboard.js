@@ -39,7 +39,13 @@ const moreOptions = document.getElementById("more-options");
 let currentUser = null;
 let homeController = null;
 let scheduleController = null;
+let bookingsController = null;
 let moreController = null;
+
+const internalNavigationStacks = {
+    schedule: ["overview"],
+    more: ["options"]
+};
 
 let currentDashboardRoute = {
     view: "home",
@@ -89,34 +95,30 @@ async function initializeDashboard() {
             document.getElementById("schedule-root"),
             {
                 onNavigate: (screen) => {
-                    if (currentDashboardRoute.view !== "schedule") return;
-
-                    pushDashboardRoute({
-                        view: "schedule",
-                        scheduleScreen: screen
-                    });
+                    pushInternalScreen("schedule", screen);
+                },
+                onBack: () => {
+                    popInternalScreen("schedule");
                 }
             }
         );
 
-        initBookings(
+        bookingsController = initBookings(
             document.getElementById("bookings-root")
         );
 
-moreController = initMore(
-    document.querySelector('[data-section="more"]'),
-    currentUser,
-    {
-        onNavigate: (screen) => {
-            if (currentDashboardRoute.view !== "more") return;
-
-            pushDashboardRoute({
-                view: "more",
-                moreScreen: screen
-            });
-        }
-    }
-);
+        moreController = initMore(
+            document.querySelector('[data-section="more"]'),
+            currentUser,
+            {
+                onNavigate: (screen) => {
+                    pushInternalScreen("more", screen);
+                },
+                onBack: () => {
+                    popInternalScreen("more");
+                }
+            }
+        );
 
         initializeDashboardHistory();
 
@@ -185,13 +187,13 @@ function initializeNavigation() {
 
     navigationButtons.forEach(button => {
         button.addEventListener("click", () => {
-            showView(button.dataset.view);
+            switchTab(button.dataset.view);
         });
     });
 
     document.querySelectorAll("[data-navigate]").forEach(button => {
         button.addEventListener("click", () => {
-            showView(button.dataset.navigate);
+            switchTab(button.dataset.navigate);
         });
     });
 
@@ -224,66 +226,175 @@ function initializeDashboardHistory() {
 }
 
 
-function pushDashboardRoute(route) {
-
-    const nextRoute = {
-        view: route.view,
-        scheduleScreen: route.scheduleScreen || "overview",
-        moreScreen: route.moreScreen || "options"
+function getRootRoute(viewName) {
+    return {
+        view: viewName,
+        scheduleScreen: "overview",
+        moreScreen: "options"
     };
+}
 
-    const currentState = history.state;
 
-    // Avoid duplicate entries, including when Home is already
-    // displayed on the root guard.
-    if (
-        currentState?.[DASHBOARD_HISTORY_KEY] &&
-        currentState.view === nextRoute.view &&
-        currentState.scheduleScreen === nextRoute.scheduleScreen &&
-        currentState.moreScreen === nextRoute.moreScreen
-    ) {
-        currentDashboardRoute = nextRoute;
+function switchTab(viewName) {
+    if (!document.querySelector(`[data-section="${viewName}"]`)) {
         return;
     }
 
+    // Clicking the already active tab does not reset its screen.
+    if (currentDashboardRoute.view === viewName) {
+        return;
+    }
+
+    const previousView = currentDashboardRoute.view;
+
+    // Reset the internal navigation stack of the tab being left.
+    if (previousView === "schedule") {
+        internalNavigationStacks.schedule = ["overview"];
+    } else if (previousView === "more") {
+        internalNavigationStacks.more = ["options"];
+    }
+
+    // Every newly opened tab starts at its root.
+    if (viewName === "schedule") {
+        internalNavigationStacks.schedule = ["overview"];
+    } else if (viewName === "more") {
+        internalNavigationStacks.more = ["options"];
+    }
+
+    const nextRoute = getRootRoute(viewName);
+
     currentDashboardRoute = nextRoute;
 
+    // Only bottom-tab changes create browser-history entries.
     history.pushState(
         createDashboardHistoryState(nextRoute),
         "",
         dashboardHistoryUrl
     );
+
+    showView(viewName, {
+        scheduleScreen: "overview",
+        moreScreen: "options"
+    });
+}
+
+
+function pushInternalScreen(viewName, screen) {
+    if (currentDashboardRoute.view !== viewName) {
+        return;
+    }
+
+    const stack = internalNavigationStacks[viewName];
+
+    if (!stack || !screen) {
+        return;
+    }
+
+    const currentScreen = stack[stack.length - 1];
+
+    if (currentScreen === screen) {
+        return;
+    }
+
+    // If the destination is the previous screen, this is a
+    // backward navigation, not a new forward navigation.
+    if (
+        stack.length > 1 &&
+        stack[stack.length - 2] === screen
+    ) {
+        stack.pop();
+    } else {
+        stack.push(screen);
+    }
+
+    if (viewName === "schedule") {
+        currentDashboardRoute.scheduleScreen = screen;
+    } else {
+        currentDashboardRoute.moreScreen = screen;
+    }
+}
+
+
+function restoreInternalScreen(viewName, screen) {
+    if (viewName === "schedule") {
+        currentDashboardRoute.scheduleScreen = screen;
+        scheduleController?.restore(screen);
+    } else if (viewName === "more") {
+        currentDashboardRoute.moreScreen = screen;
+        moreController?.restore(screen);
+    }
+}
+
+
+function popInternalScreen(viewName) {
+    if (currentDashboardRoute.view !== viewName) {
+        return;
+    }
+
+    const stack = internalNavigationStacks[viewName];
+
+    if (!stack || stack.length <= 1) {
+        return;
+    }
+
+    stack.pop();
+
+    restoreInternalScreen(
+        viewName,
+        stack[stack.length - 1]
+    );
 }
 
 
 function handleDashboardPopState(event) {
+    const activeView = currentDashboardRoute.view;
+    const activeStack = internalNavigationStacks[activeView];
 
-    const state = event.state;
+    // Internal screens take priority over browser tab history.
+    if (activeStack && activeStack.length > 1) {
+        activeStack.pop();
 
-    // Restore an internal dashboard route.
-    if (state?.[DASHBOARD_HISTORY_KEY]) {
+        const previousScreen = activeStack[activeStack.length - 1];
 
-        const route = {
-            view: state.view || "home",
-            scheduleScreen: state.scheduleScreen || "overview",
-            moreScreen: state.moreScreen || "options"
-        };
+        restoreInternalScreen(activeView, previousScreen);
 
-        currentDashboardRoute = route;
-
-        showView(route.view, {
-            addHistory: false,
-            scheduleScreen: route.scheduleScreen,
-            moreScreen: route.moreScreen
-        });
+        // Restore the current tab's history position.
+        // This also discards the Forward entry, which we don't need.
+        history.pushState(
+            createDashboardHistoryState(
+                getRootRoute(activeView)
+            ),
+            "",
+            dashboardHistoryUrl
+        );
 
         return;
     }
 
-    // We have reached the dashboard history boundary.
-    // Do not push another history entry or redirect anywhere.
-    // Let the browser/OS handle Back naturally.
+    // At the tab root, accept the browser's previous tab entry.
+    const previousState = event.state;
+
+    if (previousState?.[DASHBOARD_HISTORY_KEY]) {
+        const previousView = previousState.view || "home";
+
+        if (previousView === "schedule") {
+            internalNavigationStacks.schedule = ["overview"];
+        } else if (previousView === "more") {
+            internalNavigationStacks.more = ["options"];
+        }
+
+        currentDashboardRoute = getRootRoute(previousView);
+
+        showView(previousView, {
+            scheduleScreen: "overview",
+            moreScreen: "options"
+        });
+    }
+
+    // No dashboard state means we have reached the browser/OS
+    // boundary. Do not push another history entry or trap Back.
 }
+
 // =========================================
 // SHOW VIEW
 // =========================================
@@ -291,7 +402,6 @@ function handleDashboardPopState(event) {
 function showView(viewName, options = {}) {
 
     const {
-        addHistory = true,
         scheduleScreen = currentDashboardRoute.scheduleScreen || "overview",
         moreScreen = currentDashboardRoute.moreScreen || "options"
     } = options;
@@ -308,11 +418,11 @@ function showView(viewName, options = {}) {
         moreScreen
     };
 
-    if (addHistory) {
-        pushDashboardRoute(nextRoute);
-    } else {
-        currentDashboardRoute = nextRoute;
-    }
+    currentDashboardRoute = {
+        view: viewName,
+        scheduleScreen,
+        moreScreen
+    };
 
     document.querySelectorAll(".dashboard-view").forEach(section => {
         section.classList.remove("active");
@@ -334,6 +444,10 @@ function showView(viewName, options = {}) {
 
     if (viewName === "home") {
         homeController?.refresh();
+    }
+
+    if (viewName === "bookings") {
+        bookingsController?.refresh();
     }
 
     document.querySelectorAll("[data-view]").forEach(button => {
