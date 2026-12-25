@@ -202,37 +202,20 @@ function initializeNavigation() {
 // BROWSER HISTORY
 // =========================================
 
-function createDashboardHistoryState(
-    route,
-    { isRootGuard = false, isRootEntry = false } = {}
-) {
+function createDashboardHistoryState(route) {
     return {
         [DASHBOARD_HISTORY_KEY]: true,
         view: route.view,
         scheduleScreen: route.scheduleScreen || "overview",
-        moreScreen: route.moreScreen || "options",
-        isRootGuard,
-        isRootEntry
+        moreScreen: route.moreScreen || "options"
     };
 }
 
 
 function initializeDashboardHistory() {
 
-    // Preserve the original dashboard Home entry.
     history.replaceState(
-        createDashboardHistoryState(currentDashboardRoute, {
-            isRootEntry: true
-        }),
-        "",
-        dashboardHistoryUrl
-    );
-
-    // Add one guard entry above the original Home entry.
-    history.pushState(
-        createDashboardHistoryState(currentDashboardRoute, {
-            isRootGuard: true
-        }),
+        createDashboardHistoryState(currentDashboardRoute),
         "",
         dashboardHistoryUrl
     );
@@ -277,6 +260,7 @@ function handleDashboardPopState(event) {
 
     const state = event.state;
 
+    // Restore an internal dashboard route.
     if (state?.[DASHBOARD_HISTORY_KEY]) {
 
         const route = {
@@ -293,42 +277,13 @@ function handleDashboardPopState(event) {
             moreScreen: route.moreScreen
         });
 
-        // Only restore the guard when the original dashboard
-        // Home entry is reached. Never add guards to normal routes.
-        if (state.isRootEntry) {
-            history.pushState(
-                createDashboardHistoryState(route, {
-                    isRootGuard: true
-                }),
-                "",
-                dashboardHistoryUrl
-            );
-        }
-
         return;
     }
 
-    // An unexpected history entry must not leave the user
-    // looking at the public website inside the dashboard session.
-    currentDashboardRoute = {
-        view: "home",
-        scheduleScreen: "overview",
-        moreScreen: "options"
-    };
-
-    showView("home", {
-        addHistory: false
-    });
-
-    history.pushState(
-        createDashboardHistoryState(currentDashboardRoute, {
-            isRootGuard: true
-        }),
-        "",
-        dashboardHistoryUrl
-    );
+    // We have reached the dashboard history boundary.
+    // Do not push another history entry or redirect anywhere.
+    // Let the browser/OS handle Back naturally.
 }
-
 // =========================================
 // SHOW VIEW
 // =========================================
