@@ -7,10 +7,10 @@ import {
     logout
 } from "../../shared/js/auth.js";
 
-import { initHome } from "./modules/home.js";
-import { initSchedule } from "./modules/schedule.js";
-import { initBookings } from "./modules/bookings.js";
-import { initMore } from "./modules/more.js";
+import { initHome } from "./modules/home/home.js";
+import { initSchedule } from "./modules/schedule/schedule.js";
+import { initBookings } from "./modules/bookings/bookings.js";
+import { initMore } from "./modules/more/more.js";
 
 
 const entryScreen = document.getElementById("dashboard-entry");

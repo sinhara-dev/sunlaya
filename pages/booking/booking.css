@@ -330,21 +330,94 @@ body {
     margin-top: 18px;
 }
 
+
 .booking-session-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+
+    width: 100%;
     min-height: 76px;
-    padding: 18px 14px;
+    padding: 10px 14px;
+
     border: 1px solid #d8d1c2;
     border-radius: 10px;
 
     background: #fffdf8;
     color: #39352d;
 
+    text-align: left;
     cursor: pointer;
+
     transition:
         background 0.2s ease,
         border-color 0.2s ease,
         color 0.2s ease,
         transform 0.2s ease;
+}
+
+/* Top row: session title and cost */
+.booking-session-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.booking-session-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    color: #8c877c;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.booking-session-cost {
+    flex-shrink: 0;
+    color: var(--booking-green);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Middle row: session timing */
+.booking-session-card-middle {
+    display: flex;
+    align-items: center;
+}
+
+.booking-session-time {
+    display: block;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.time-separator {
+    padding: 0 5px;
+    color: #a58a52;
+    font-weight: 400;
+}
+
+/* Bottom row: trainer */
+.booking-session-trainer {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    color: #8c877c;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.booking-session-trainer svg {
+    flex-shrink: 0;
 }
 
 /* Available */
@@ -354,30 +427,36 @@ body {
     color: var(--booking-charcoal);
 }
 
-/* Available hover */
 .booking-session-card.available:hover {
     background: var(--booking-pale-sage);
     border-color: var(--booking-sage);
 }
 
 /* Selected */
-.booking-session-card.selected {
-    background: var(--booking-green);
-    border: 1px solid var(--booking-gold);
-    color: var(--booking-white);
-    box-shadow: 0 4px 12px rgba(41, 72, 59, 0.18);
-}
-
-/* Selected session - preserve green on hover and focus */
 .booking-session-card.selected,
 .booking-session-card.selected:hover,
 .booking-session-card.selected:focus {
     background: var(--booking-green);
     border-color: var(--booking-gold);
     color: var(--booking-white);
+    box-shadow: 0 4px 12px rgba(41, 72, 59, 0.18);
 }
 
-/* Booked */
+.booking-session-card.selected .booking-session-title,
+.booking-session-card.selected .booking-session-trainer {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.booking-session-card.selected .booking-session-cost,
+.booking-session-card.selected .booking-session-time {
+    color: var(--booking-white);
+}
+
+.booking-session-card.selected .time-separator {
+    color: var(--booking-gold);
+}
+
+/* Booked / unavailable */
 .booking-session-card.booked {
     background: var(--booking-cream, #EAE6D9);
     border: 1px solid var(--booking-border);
@@ -386,40 +465,41 @@ body {
     opacity: 0.8;
 }
 
+.booking-session-card.booked .booking-session-title,
+.booking-session-card.booked .booking-session-trainer {
+    color: #929187;
+}
+
+.booking-session-card.booked .booking-session-cost,
+.booking-session-card.booked .booking-session-time {
+    color: #77786f;
+}
+
 /* Keyboard accessibility */
 .booking-session-card:focus-visible {
     outline: 2px solid #a58a52;
     outline-offset: 3px;
 }
 
-.booking-session-time {
-    display: block;
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: 0.2px;
-    white-space: nowrap;
+/* Active interaction */
+.booking-session-card.available:active {
+    transform: scale(0.99);
 }
 
-.booking-session-info {
-    display: grid;
-    gap: 6px;
-}
-
-.time-separator {
-    padding: 0 5px;
-    color: #a58a52;
-}
-
-.booking-session-title {
-    color: var(--booking-green);
-    font-weight: 600;
-}
-
+/* Date label */
 .booking-session-date {
     margin-bottom: 14px;
     color: #777064;
     font-size: 14px;
 }
+
+/* Keyboard and screen layout compatibility */
+@media (prefers-reduced-motion: reduce) {
+    .booking-session-card {
+        transition: none;
+    }
+}
+
 
 .booking-session-meta {
     color: var(--booking-secondary);

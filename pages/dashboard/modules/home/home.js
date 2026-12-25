@@ -1,7 +1,7 @@
 import {
     getSessionToken,
     apiRequest
-} from "../../../shared/js/auth.js";
+} from "../../../../shared/js/auth.js";
 
 
 const ACTIVE_BOOKING_STATUSES = ["PENDING", "CONFIRMED"];

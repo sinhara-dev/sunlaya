@@ -1,7 +1,7 @@
 import {
     apiRequest,
     getSessionToken
-} from "../../../shared/js/auth.js";
+} from "../../../../shared/js/auth.js";
 
 const WEEKDAYS = [
     "Monday",

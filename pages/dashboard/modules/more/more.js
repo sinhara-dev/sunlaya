@@ -1,6 +1,6 @@
-import { initUsers } from "./users.js";
-import { initTrainers } from "./trainers.js";
-import { initProfile } from "./profile.js";
+import { initUsers } from "./users/users.js";
+import { initTrainers } from "./trainers/trainers.js";
+import { initProfile } from "./profile/profile.js";
 
 export function initMore(container, currentUser, navigationOptions = {}) {
 

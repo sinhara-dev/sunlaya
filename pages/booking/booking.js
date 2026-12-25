@@ -752,7 +752,6 @@ function renderSessions(sessions) {
     `;
 
     sessions.forEach(session => {
-
         const isBooked = session.isBooked === true;
 
         const hasConflict = !isBooked &&
@@ -785,10 +784,42 @@ function renderSessions(sessions) {
                     ? `aria-label="${unavailableLabel}"`
                     : ""}
             >
-                <span class="booking-session-time">
-                    ${formatTime(session.startTime)}
-                    <span class="time-separator">–</span>
-                    ${formatTime(session.endTime)}
+                <span class="booking-session-card-top">
+                    <span class="booking-session-title">
+                        ${escapeHtml(session.title || "Session")}
+                    </span>
+
+                    <span class="booking-session-cost">
+                        ₹${Number(session.cost || 0).toLocaleString("en-IN")}
+                    </span>
+                </span>
+
+                <span class="booking-session-card-middle">
+                    <span class="booking-session-time">
+                        ${formatTime(session.startTime)}
+                        <span class="time-separator">–</span>
+                        ${formatTime(session.endTime)}
+                    </span>
+                </span>
+
+                <span class="booking-session-trainer">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+
+                    ${escapeHtml(session.trainerName || "Trainer")}
                 </span>
             </button>
         `;
@@ -803,6 +834,7 @@ function renderSessions(sessions) {
         ${html}
     `;
 }
+
 
 function showSessionMessage(message) {
     elements.sessionsContent.innerHTML = `

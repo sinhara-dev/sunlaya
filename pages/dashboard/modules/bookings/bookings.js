@@ -1,10 +1,10 @@
 import {
     getSessionToken,
     apiRequest
-} from "../../../shared/js/auth.js";
+} from "../../../../shared/js/auth.js";
 
-import { initBookingCreate } from "./booking-create.js";
-import { initBookingReschedule } from "./booking-reschedule.js";
+import { initBookingCreate } from "./booking-create/booking-create.js";
+import { initBookingReschedule } from "./booking-reschedule/booking-reschedule.js";
 
 const state = {
     bookings: [],

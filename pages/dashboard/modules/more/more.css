@@ -1,6 +1,6 @@
-@import url("./users.css");
-@import url("./trainers.css");
-@import url("./profile.css");
+@import url("./users/users.css");
+@import url("./trainers/trainers.css");
+@import url("./profile/profile.css");
 
 /* More module */
 

@@ -2,7 +2,7 @@
 import {
     getSessionToken,
     apiRequest
-} from "../../../shared/js/auth.js";
+} from "../../../../../shared/js/auth.js";
 
 export function initBookingCreate({ root, onCreated }) {
     if (!root) {
