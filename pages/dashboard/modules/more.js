@@ -2,11 +2,13 @@ import { initUsers } from "./users.js";
 import { initTrainers } from "./trainers.js";
 import { initProfile } from "./profile.js";
 
-export function initMore(container, currentUser) {
+export function initMore(container, currentUser, navigationOptions = {}) {
 
     if (!container || !currentUser) {
         return;
     }
+
+    const { onNavigate } = navigationOptions;
 
     const optionGrid = container.querySelector("#more-option-grid");
     const detailView = container.querySelector("#more-detail-view");
@@ -97,7 +99,10 @@ export function initMore(container, currentUser) {
         openView(card.dataset.action);
     });
 
-    function openView(view) {
+    function openView(view, navigationOptions = {}) {
+
+        const { fromHistory = false } = navigationOptions;
+
         const selectedOption = options.find(
             option => option.view === view
         );
@@ -134,10 +139,13 @@ export function initMore(container, currentUser) {
             }
         }
 
-        // Display only the selected view.
         viewContainers.forEach((element, key) => {
             element.style.display = key === view ? "block" : "none";
         });
+
+        if (!fromHistory) {
+            onNavigate?.(view);
+        }
     }
 
     function showOptions() {
@@ -146,5 +154,21 @@ export function initMore(container, currentUser) {
         optionGrid.style.display = "grid";
     }
 
-    backButton.addEventListener("click", showOptions);
+    backButton.addEventListener("click", () => {
+        window.history.back();
+    });
+
+    return {
+        restore(screen) {
+
+            if (!screen || screen === "options") {
+                showOptions();
+                return;
+            }
+
+            openView(screen, {
+                fromHistory: true
+            });
+        }
+    };
 }

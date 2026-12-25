@@ -89,8 +89,10 @@ async function loadWeeklyTimetable() {
 }
 
 
-export function initSchedule(root) {
-    if (!root) return;
+export function initSchedule(root, options = {}) {
+    if (!root) return null;
+
+    const { onNavigate } = options;
 
     let currentScreen = "overview";
     let weeklyTimetable = null;
@@ -117,8 +119,19 @@ export function initSchedule(root) {
     root.addEventListener("change", handleChange);
     root.addEventListener("submit", handleSubmit);
 
-    function navigate(screen) {
+    function navigate(screen, options = {}) {
+
+        const { fromHistory = false } = options;
+
+        if (currentScreen === screen) return;
+
         currentScreen = screen;
+
+        // Let dashboard.js maintain the shared browser history.
+        // History restoration must not create another history entry.
+        if (!fromHistory) {
+            onNavigate?.(screen);
+        }
 
         if (screen === "overview") {
             renderOverview();
@@ -427,15 +440,44 @@ export function initSchedule(root) {
         const button = event.target.closest("[data-action]");
         if (!button) return;
         switch (button.dataset.action) {
-            case "open-weekly": navigate("weekly"); break;
-            case "open-specific-date": navigate("specific-date"); break;
-            case "back-overview": navigate("overview"); break;
-            case "back-weekly": navigate("weekly"); break;
-            case "edit-weekday": selectedWeekday = button.dataset.weekday; navigate("weekday-editor"); break;
-            case "retry-weekly": weeklyTimetable = null; renderWeeklyTimetable(); break;
-            case "add-weekday-session": addWeekdaySession(); break;
-            case "remove-session": removeWeekdaySession(Number(button.dataset.index)); break;
-            case "retry-date-info": loadDateSessions(true); break;
+            case "open-weekly":
+                navigate("weekly");
+                break;
+
+            case "open-specific-date":
+                navigate("specific-date");
+                break;
+
+            case "back-overview":
+                window.history.back();
+                break;
+
+            case "back-weekly":
+                window.history.back();
+                break;
+
+            case "edit-weekday":
+                selectedWeekday = button.dataset.weekday;
+                navigate("weekday-editor");
+                break;
+
+            case "retry-weekly":
+                weeklyTimetable = null;
+                renderWeeklyTimetable();
+                break;
+
+            case "add-weekday-session":
+                addWeekdaySession();
+                break;
+
+            case "remove-session":
+                removeWeekdaySession(Number(button.dataset.index));
+                break;
+
+            case "retry-date-info":
+                loadDateSessions(true);
+                break;
+
             case "retry-date-trainers":
                 openDateSessionForm(
                     dateFormMode || "add",
@@ -444,18 +486,51 @@ export function initSchedule(root) {
                         : null
                 );
                 break;
-            case "add-date-session": openDateSessionForm("add"); break;
-            case "edit-date-session": openDateSessionForm("edit", button.dataset.sessionId); break;
-            case "delete-date-session": {
-                const id = String(button.dataset.sessionId);
-                const session = dateSessions.find(item => String(item.id ?? item.session_id) === id);
-                if (!session || !session.canModify || isDateClosed) return;
-                selectedDateSession = null; selectedDeleteSessionId = id; dateFormError = ""; renderDateWorkspace(); break;
-            }
-            case "cancel-delete-date-session": selectedDeleteSessionId = null; dateFormError = ""; renderDateWorkspace(); break;
-            case "cancel-date-form": selectedDateSession = null; dateFormMode = null; dateFormError = ""; renderDateWorkspace(); break;
-            case "date-close": submitDayAction("closeScheduledDay"); break;
-            case "date-reopen": submitDayAction("reopenScheduledDay"); break;
+
+            case "add-date-session":
+                openDateSessionForm("add");
+                break;
+
+            case "edit-date-session":
+                openDateSessionForm("edit", button.dataset.sessionId);
+                break;
+
+            case "delete-date-session":
+                {
+                    const id = String(button.dataset.sessionId);
+
+                    const session = dateSessions.find(item => String(item.id ?? item.session_id) === id);
+
+                    if (!session || !session.canModify || isDateClosed) return;
+
+                    selectedDateSession = null;
+                    selectedDeleteSessionId = id;
+                    dateFormError = "";
+                    renderDateWorkspace();
+                    break;
+                }
+                
+            case "cancel-delete-date-session":
+                selectedDeleteSessionId = null;
+                dateFormError = "";
+                renderDateWorkspace();
+                break;
+
+            case "cancel-date-form":
+                selectedDateSession = null;
+                dateFormMode = null;
+                dateFormError = "";
+                renderDateWorkspace();
+                break;
+
+            case "date-close":
+                submitDayAction("closeScheduledDay");
+                break;
+
+            case "date-reopen":
+                submitDayAction("reopenScheduledDay");
+                break;
+
         }
     }
 
@@ -1532,4 +1607,23 @@ export function initSchedule(root) {
             "'": "&#39;"
         })[character]);
     }
+
+    return {
+        restore(screen) {
+            const allowedScreens = [
+                "overview",
+                "weekly",
+                "weekday-editor",
+                "specific-date"
+            ];
+
+            const targetScreen = allowedScreens.includes(screen)
+                ? screen
+                : "overview";
+
+            navigate(targetScreen, {
+                fromHistory: true
+            });
+        }
+    };
 }
