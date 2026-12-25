@@ -44,26 +44,64 @@ export function initBookingCreate({ root, onCreated }) {
 
                     <div class="booking-create-field">
                         <label for="bc-name">Customer name</label>
+
                         <input
                             id="bc-name"
                             name="customerName"
                             type="text"
                             maxlength="100"
                             placeholder="Enter customer name"
+                            autocomplete="off"
                             required
                         >
+
+                        <div
+                            id="bc-customer-suggestions"
+                            class="booking-create-suggestions"
+                            hidden
+                        ></div>
                     </div>
 
                     <div class="booking-create-field">
                         <label for="bc-mobile">Mobile number</label>
-                        <input
-                            id="bc-mobile"
-                            name="mobile"
-                            type="tel"
-                            maxlength="20"
-                            placeholder="Enter mobile number"
-                            required
-                        >
+
+                        <div class="booking-create-input-with-action">
+                            <input
+                                id="bc-mobile"
+                                name="mobile"
+                                type="tel"
+                                maxlength="20"
+                                placeholder="Enter mobile number"
+                                autocomplete="tel"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                id="bc-contact-picker"
+                                class="booking-create-contact-button"
+                                aria-label="Select from contacts"
+                                title="Select from contacts"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="20"
+                                    height="20"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="10" cy="7" r="4"/>
+                                    <path d="M20 8v6"/>
+                                    <path d="M17 11h6"/>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="booking-create-field">
@@ -143,6 +181,19 @@ export function initBookingCreate({ root, onCreated }) {
     const errorElement = modal.querySelector("#bc-error");
     const submitButton = modal.querySelector("#bc-submit");
 
+    const customerNameInput = modal.querySelector("#bc-name");
+    const mobileInput = modal.querySelector("#bc-mobile");
+
+    const customerSuggestions = modal.querySelector(
+        "#bc-customer-suggestions"
+    );
+
+    const contactPickerButton = modal.querySelector(
+        "#bc-contact-picker"
+    );
+
+    let customerHistory = [];
+
     function localDateString() {
         const now = new Date();
         const year = now.getFullYear();
@@ -188,6 +239,7 @@ export function initBookingCreate({ root, onCreated }) {
     }
 
     function close() {
+        hideCustomerSuggestions();
         if (isSubmitting) return;
 
         modal.hidden = true;
@@ -201,10 +253,144 @@ export function initBookingCreate({ root, onCreated }) {
         );
     }
 
+    function loadCustomerHistory() {
+        try {
+            const stored = JSON.parse(
+                localStorage.getItem("sunlaya_customer_history") || "[]"
+            );
+
+            customerHistory = Array.isArray(stored)
+                ? stored.filter(customer =>
+                    customer &&
+                    customer.name &&
+                    customer.mobile
+                )
+                : [];
+
+        } catch (error) {
+            console.warn("Unable to read customer history:", error);
+            customerHistory = [];
+        }
+    }
+
+    function hideCustomerSuggestions() {
+        customerSuggestions.innerHTML = "";
+        customerSuggestions.hidden = true;
+    }
+
+    function selectCustomer(customer) {
+        customerNameInput.value = customer.name;
+        mobileInput.value = customer.mobile;
+        form.querySelector("#bc-place").value = customer.place || "";
+
+        hideCustomerSuggestions();
+        updateSubmitState();
+    }
+
+    function renderCustomerSuggestions() {
+        const query = customerNameInput.value.trim().toLowerCase();
+
+        customerSuggestions.innerHTML = "";
+
+        if (!query) {
+            hideCustomerSuggestions();
+            return;
+        }
+
+        const matches = customerHistory
+            .filter(customer =>
+                customer.name.toLowerCase().includes(query)
+            )
+            .slice(0, 6);
+
+        if (!matches.length) {
+            hideCustomerSuggestions();
+            return;
+        }
+
+        matches.forEach(customer => {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "booking-create-suggestion";
+
+            const details = document.createElement("span");
+            details.className = "booking-create-suggestion-details";
+
+            const name = document.createElement("strong");
+            name.textContent = customer.name;
+
+            const secondary = document.createElement("small");
+            secondary.textContent = [
+                customer.mobile,
+                customer.place
+            ].filter(Boolean).join(" · ");
+
+            details.append(name, secondary);
+            button.appendChild(details);
+
+            button.addEventListener("click", () => {
+                selectCustomer(customer);
+            });
+
+            customerSuggestions.appendChild(button);
+        });
+
+        customerSuggestions.hidden = false;
+    }
+
+    function initializeContactPicker() {
+        const isSupported =
+            window.isSecureContext &&
+            "contacts" in navigator &&
+            typeof navigator.contacts?.select === "function";
+
+        contactPickerButton.hidden = !isSupported;
+
+        if (!isSupported) return;
+
+        contactPickerButton.addEventListener("click", async () => {
+            try {
+                const contacts = await navigator.contacts.select(
+                    ["name", "tel"],
+                    { multiple: false }
+                );
+
+                if (!contacts.length) return;
+
+                const contact = contacts[0];
+                const phone = contact.tel?.[0] || "";
+
+                if (!phone) {
+                    showError("The selected contact has no phone number.");
+                    return;
+                }
+
+                mobileInput.value = phone;
+
+                if (!customerNameInput.value.trim() && contact.name?.[0]) {
+                    customerNameInput.value = contact.name[0];
+                }
+
+                hideCustomerSuggestions();
+                clearError();
+                updateSubmitState();
+
+            } catch (error) {
+                // Closing the contact picker is not an application error.
+                if (error.name !== "AbortError") {
+                    console.error("Unable to select contact:", error);
+                    showError("Unable to access the selected contact.");
+                }
+            }
+        });
+    }
 
     async function open(preselectedSession = null) {
         modal.hidden = false;
         clearError();
+
+        loadCustomerHistory();
 
         dateInput.min = localDateString();
 
@@ -506,6 +692,24 @@ export function initBookingCreate({ root, onCreated }) {
     modal.addEventListener("click", event => {
         if (event.target === modal) close();
     });
+
+    customerNameInput.addEventListener(
+        "input",
+        renderCustomerSuggestions
+    );
+
+    customerNameInput.addEventListener("focus", () => {
+        renderCustomerSuggestions();
+    });
+
+    document.addEventListener("click", event => {
+        if (!customerSuggestions.contains(event.target) &&
+            event.target !== customerNameInput) {
+            hideCustomerSuggestions();
+        }
+    });
+
+    initializeContactPicker();
 
     function handleBookingCreateEvent() {
         open();

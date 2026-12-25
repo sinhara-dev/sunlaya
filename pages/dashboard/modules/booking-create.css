@@ -299,3 +299,130 @@
         flex: 1;
     }
 }
+
+
+/* =========================================
+   CUSTOMER AUTOCOMPLETE
+========================================= */
+
+.booking-create-field {
+    position: relative;
+}
+
+.booking-create-suggestions {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    max-height: 240px;
+    overflow-y: auto;
+    border: 1px solid #e4dfd4;
+    border-radius: 8px;
+    background: #fffefa;
+    box-shadow: 0 8px 24px rgba(30, 28, 22, 0.12);
+}
+
+.booking-create-suggestions[hidden] {
+    display: none;
+}
+
+.booking-create-suggestion {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 11px 13px;
+    border: none;
+    border-bottom: 1px solid #eeeae1;
+    background: transparent;
+    color: #37372f;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.booking-create-suggestion:last-child {
+    border-bottom: none;
+}
+
+.booking-create-suggestion:hover,
+.booking-create-suggestion:focus-visible {
+    outline: none;
+    background: #f2f0e7;
+}
+
+.booking-create-suggestion-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.booking-create-suggestion-details strong {
+    overflow: hidden;
+    color: #454237;
+    font-size: 12px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.booking-create-suggestion-details small {
+    overflow: hidden;
+    color: #898273;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   MOBILE NUMBER CONTACT PICKER
+========================================= */
+
+.booking-create-input-with-action {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+}
+
+.booking-create-input-with-action input {
+    flex: 1;
+    min-width: 0;
+}
+
+.booking-create-contact-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
+    padding: 0;
+    border: 1px solid #e4dfd4;
+    border-radius: 7px;
+    background: #fffefa;
+    color: #555445;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.booking-create-contact-button:hover {
+    border-color: #aaa18c;
+    background: #f2f0e7;
+    color: #37372f;
+}
+
+.booking-create-contact-button:focus-visible {
+    outline: 2px solid #aaa18c;
+    outline-offset: 2px;
+}
+
+.booking-create-contact-button[hidden] {
+    display: none;
+}

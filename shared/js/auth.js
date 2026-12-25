@@ -1,3 +1,8 @@
+import {
+    cachedApiRequest,
+    invalidateApiCache
+} from "./api-cache.js";
+
 const API_URL = "https://script.google.com/macros/s/AKfycbyMwfD2l4a9KFChLBLnYWBz13xqWgE4saYC0vn8yP_Th98kVrPEt426O9pMPZn2rMzZwQ/exec";
 
 // Local storage keys
@@ -80,13 +85,18 @@ export function clearSession() {
 // Common API request helper.
 // Preserve the existing { success, data, error } response contract.
 export async function apiRequest(payload, options = {}) {
-    console.log(`POST ${payload.action}`);
+    const action = payload?.action;
+    const requestBody = JSON.stringify(payload);
+
+    async function performRequest() {
+        console.log(`POST ${action}`);
+
     const response = await fetch(API_URL, {
         method: "POST",
         headers: {
             "Content-Type": "text/plain;charset=utf-8"
         },
-        body: JSON.stringify(payload),
+            body: requestBody,
         signal: options.signal
     });
 
@@ -99,6 +109,36 @@ export async function apiRequest(payload, options = {}) {
 
     return await response.json();
 }
+
+    // Cache read-only GET APIs.
+    // Requests with AbortSignal bypass caching so that
+    // cancellation by one caller cannot affect another caller.
+    if (
+        typeof action === "string" &&
+        action.startsWith("get") &&
+        !options.signal
+    ) {
+        return cachedApiRequest(
+            requestBody,
+            performRequest
+        );
+    }
+
+    // Execute non-cacheable requests normally.
+    const response = await performRequest();
+
+    // Any successful non-GET request invalidates existing data.
+    if (
+        typeof action === "string" &&
+        !action.startsWith("get") &&
+        response?.success === true
+    ) {
+        invalidateApiCache();
+    }
+
+    return response;
+}
+
 
 // Convert a backend response into either data or a structured error.
 function unwrapResponse(response) {

@@ -30,37 +30,9 @@
     min-height: 100vh;
 }
 
-.dashboard-loading[hidden],
 .dashboard-app[hidden] {
     display: none !important;
 }
-
-.dashboard-loading {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    color: #68766B;
-    font-size: 14px;
-}
-
-.loading-spinner {
-    width: 28px;
-    height: 28px;
-    border: 2px solid #DCE2D8;
-    border-top-color: #29483B;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
 
 /* =========================================
    SIDEBAR

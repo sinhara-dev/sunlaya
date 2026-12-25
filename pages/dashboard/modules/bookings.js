@@ -16,6 +16,82 @@ const state = {
 };
 
 const MAX_BOOKING_DAYS = 60;
+const CUSTOMER_HISTORY_KEY = "sunlaya_customer_history";
+const MAX_CUSTOMER_HISTORY = 500;
+
+function normalizeMobile(mobile) {
+    return String(mobile || "").replace(/\D/g, "");
+}
+
+function updateCustomerHistory(bookings) {
+    try {
+        const stored = JSON.parse(
+            localStorage.getItem(CUSTOMER_HISTORY_KEY) || "[]"
+        );
+
+        const customers = new Map();
+
+        // Preserve existing history in case the API response is limited.
+        if (Array.isArray(stored)) {
+            stored.forEach(customer => {
+                const phone = normalizeMobile(customer.mobile);
+
+                if (phone && customer.name) {
+                    customers.set(phone, {
+                        name: customer.name,
+                        mobile: customer.mobile,
+                        place: customer.place || ""
+                    });
+                }
+            });
+        }
+
+        // Fresh booking data takes precedence.
+        bookings.forEach(booking => {
+            const name = String(
+                booking.customer_name ||
+                booking.customerName ||
+                ""
+            ).trim();
+
+            const mobile = String(
+                booking.mobile ||
+                booking.customer_mobile ||
+                ""
+            ).trim();
+
+            const place = String(
+                booking.place ||
+                booking.customer_place ||
+                booking.customerPlace ||
+                ""
+            ).trim();
+
+            const phone = normalizeMobile(mobile);
+
+            if (!name || !phone) return;
+
+            customers.delete(phone);
+
+            customers.set(phone, {
+                name,
+                mobile,
+                place
+            });
+        });
+
+        const history = Array.from(customers.values())
+            .slice(-MAX_CUSTOMER_HISTORY);
+
+        localStorage.setItem(
+            CUSTOMER_HISTORY_KEY,
+            JSON.stringify(history)
+        );
+
+    } catch (error) {
+        console.warn("Unable to update customer history:", error);
+    }
+}
 
 let root = null;
 
@@ -329,17 +405,17 @@ function renderBookingCard(booking) {
                     <strong>${escapeHtml(getBookingCustomerName(booking))}</strong>
                                 
                     ${booking.place || booking.customer_place || booking.customerPlace
-                        ? `<span class="booking-customer-place">
+            ? `<span class="booking-customer-place">
                                 ${escapeHtml(
-                                    booking.place ||
-                                    booking.customer_place ||
-                                    booking.customerPlace
-                                )}
+                booking.place ||
+                booking.customer_place ||
+                booking.customerPlace
+            )}
                            </span>`
-                        : ""}
+            : ""}
                             
                     ${mobile
-                        ? `<a
+            ? `<a
                                 class="booking-phone-link"
                                 href="tel:${escapeHtml(mobile)}"
                                 aria-label="Call ${escapeHtml(getBookingCustomerName(booking))}"
@@ -372,7 +448,7 @@ function renderBookingCard(booking) {
                                 </svg>
                                 <span>${escapeHtml(mobile)}</span>
                            </a>`
-                        : `<span class="booking-no-mobile">No mobile number</span>`}
+            : `<span class="booking-no-mobile">No mobile number</span>`}
                 </div>
 
             </div>
@@ -937,6 +1013,9 @@ function initializeEvents() {
 
 function setBookings(bookings) {
     state.bookings = Array.isArray(bookings) ? bookings : [];
+
+    updateCustomerHistory(state.bookings);
+
     renderBookings();
 }
 

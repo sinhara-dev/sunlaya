@@ -259,10 +259,6 @@ textarea:focus-visible {
 
 /* Mobile menu */
 
-.menu-toggle {
-    display: none;
-}
-
 .menu-button {
     display: none;
 }
@@ -796,13 +792,13 @@ textarea:focus-visible {
         border-bottom: none;
     }
 
-    .menu-toggle:checked~.navigation {
+    .site-header.menu-open .navigation {
         opacity: 1;
         visibility: visible;
         transform: translateY(0);
     }
 
-    .menu-toggle:focus-visible+.menu-button {
+    .menu-button:focus-visible {
         outline: 2px solid var(--color-sage);
         outline-offset: 5px;
     }
@@ -1026,4 +1022,96 @@ textarea:focus-visible {
         animation-duration: 0.01ms !important;
     }
 
+}
+
+/* Install App menu item */
+
+.install-app-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 10px 18px;
+
+    border: 1px solid #D6D9CE;
+    border-radius: 30px;
+
+    background: transparent;
+    color: var(--color-green);
+
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition:
+        background var(--transition),
+        border-color var(--transition),
+        color var(--transition);
+}
+
+.install-app-button:hover {
+    background: var(--color-pale-sage);
+    border-color: var(--color-sage);
+}
+
+.install-app-button span {
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* Desktop navigation */
+
+@media (min-width: 768px) {
+    .install-app-button {
+        margin-left: 4px;
+    }
+}
+
+/* Mobile navigation */
+
+@media (max-width: 767px) {
+    .navigation .install-app-button {
+        width: 100%;
+        margin-top: 14px;
+        padding: 13px 16px;
+
+        border-radius: 8px;
+        border-color: #D6D9CE;
+
+        text-align: center;
+    }
+}
+
+.menu-button {
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.menu-button:hover,
+.menu-button:active {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+}
+
+.menu-button:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.install-app-button.is-installed {
+    background: var(--color-pale-sage);
+    border-color: var(--color-sage);
+    cursor: default;
+    opacity: 0.9;
+}
+
+.install-app-button:disabled {
+    pointer-events: none;
 }

@@ -13,8 +13,16 @@ import { initBookings } from "./modules/bookings.js";
 import { initMore } from "./modules/more.js";
 
 
-const loadingScreen = document.getElementById("dashboard-loading");
+const entryScreen = document.getElementById("dashboard-entry");
 const dashboardApp = document.getElementById("dashboard-app");
+
+const entryError = document.getElementById("dashboard-entry-error");
+const entryErrorMessage = document.getElementById(
+    "dashboard-entry-error-message"
+);
+const retryButton = document.getElementById("dashboard-entry-retry");
+
+let validationInProgress = false;
 
 const pageTitle = document.getElementById("page-title");
 const pageSubtitle = document.getElementById("page-subtitle");
@@ -29,6 +37,7 @@ const headerAvatar = document.getElementById("header-avatar");
 const moreOptions = document.getElementById("more-options");
 
 let currentUser = null;
+let homeController = null;
 
 
 // =========================================
@@ -36,12 +45,19 @@ let currentUser = null;
 // =========================================
 
 async function initializeDashboard() {
+    if (validationInProgress) return;
+
     const token = getSessionToken();
 
     if (!token) {
-        redirectToEntry();
+        redirectToLogin();
         return;
     }
+
+    validationInProgress = true;
+
+    entryError.hidden = true;
+    retryButton.disabled = true;
 
     try {
         const result = await validateSession(token);
@@ -52,10 +68,11 @@ async function initializeDashboard() {
         initializeNavigation();
         initializeLogout();
 
-        loadingScreen.hidden = true;
+        // Reveal the dashboard only after authentication succeeds.
         dashboardApp.hidden = false;
+        entryScreen.hidden = true;
 
-        initHome(
+        homeController = initHome(
             document.getElementById("home-root")
         );
 
@@ -77,23 +94,19 @@ async function initializeDashboard() {
 
         if (isSessionInvalidError(error)) {
             clearSession();
-            redirectToEntry();
+            redirectToLogin();
             return;
         }
 
-        // A network or unexpected backend error is not proof
-        // that the stored session is invalid.
-        loadingScreen.innerHTML = `
-            <p>Unable to verify your session.</p>
-            <p>Please check your internet connection and try again.</p>
-            <button type="button" id="retry-authentication">
-                Retry
-            </button>
-        `;
+        // Preserve the token on network or unexpected errors.
+        entryErrorMessage.textContent =
+            "Unable to verify your session. Please check your connection and try again.";
 
-        document
-            .getElementById("retry-authentication")
-            .addEventListener("click", initializeDashboard);
+        entryError.hidden = false;
+
+    } finally {
+        validationInProgress = false;
+        retryButton.disabled = false;
     }
 }
 
@@ -102,8 +115,8 @@ async function initializeDashboard() {
 // REDIRECT
 // =========================================
 
-function redirectToEntry() {
-    window.location.replace("../../index.html");
+function redirectToLogin() {
+    window.location.replace("../login/login.html");
 }
 
 
@@ -171,6 +184,9 @@ function showView(viewName) {
     });
 
     view.classList.add("active");
+    if (viewName === "home") {
+        homeController?.refresh();
+    }
 
     document.querySelectorAll("[data-view]").forEach(button => {
         button.classList.toggle(
@@ -239,5 +255,7 @@ function initializeLogout() {
 // =========================================
 // START
 // =========================================
+
+retryButton.addEventListener("click", initializeDashboard);
 
 initializeDashboard();
