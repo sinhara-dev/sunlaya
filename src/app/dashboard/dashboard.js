@@ -1,4 +1,3 @@
-
 import { navigation } from "../../foundation/navigation/navigation.js";
 
 import { renderHome } from "./tabs/home/home.js";
@@ -8,9 +7,6 @@ import {
 } from "./tabs/schedule/schedule.js";
 import { renderBookings } from "./tabs/bookings/bookings.js";
 import { renderMore } from "./tabs/more/more.js";
-
-const routeContainer = document.getElementById("route-container");
-const bottomNavigation = document.getElementById("bottom-navigation");
 
 const tabRenderers = {
     home: renderHome,
@@ -31,6 +27,65 @@ const tabOrder = [
 ];
 
 let previousActiveTab = null;
+let initialized = false;
+
+let routeContainer = null;
+let bottomNavigation = null;
+
+function renderDashboardShell(app) {
+    app.innerHTML = `
+        <main id="app-content">
+            <div id="route-container"></div>
+        </main>
+
+        <nav id="bottom-navigation" aria-label="Main navigation">
+            <button class="nav-tab" data-tab="home" type="button">
+                <span class="nav-tab-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="m3 10 9-7 9 7"></path>
+                        <path d="M5 9v12h14V9"></path>
+                        <path d="M9 21v-7h6v7"></path>
+                    </svg>
+                </span>
+                <span class="nav-tab-label">Home</span>
+            </button>
+
+            <button class="nav-tab" data-tab="schedule" type="button">
+                <span class="nav-tab-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                        <path d="M16 3v4M8 3v4M3 10h18"></path>
+                    </svg>
+                </span>
+                <span class="nav-tab-label">Schedule</span>
+            </button>
+
+            <button class="nav-tab" data-tab="bookings" type="button">
+                <span class="nav-tab-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8 3h8l4 4v14H4V3z"></path>
+                        <path d="M8 3v5h8V3M8 13h8M8 17h5"></path>
+                    </svg>
+                </span>
+                <span class="nav-tab-label">Bookings</span>
+            </button>
+
+            <button class="nav-tab" data-tab="more" type="button">
+                <span class="nav-tab-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="5" cy="12" r="1"></circle>
+                        <circle cx="12" cy="12" r="1"></circle>
+                        <circle cx="19" cy="12" r="1"></circle>
+                    </svg>
+                </span>
+                <span class="nav-tab-label">More</span>
+            </button>
+        </nav>
+    `;
+
+    routeContainer = app.querySelector("#route-container");
+    bottomNavigation = app.querySelector("#bottom-navigation");
+}
 
 function getTransitionDirection(previousTab, nextTab) {
     if (!previousTab || previousTab === nextTab) {
@@ -83,7 +138,7 @@ function updateActiveTab(activeTab) {
 }
 
 function renderCurrentScreen(state) {
-    if (!routeContainer || !bottomNavigation || !state) {
+    if (!state) {
         return;
     }
 
@@ -130,17 +185,25 @@ function handleTabClick(event) {
     navigation.switchTab(tab);
 }
 
-function initializeDashboard() {
-    if (!routeContainer || !bottomNavigation) {
-        console.error("Dashboard elements could not be found.");
+export function initializeDashboard(app) {
+    if (initialized) {
         return;
+    }
+
+    if (!app) {
+        throw new Error("Dashboard root element was not provided.");
+    }
+
+    renderDashboardShell(app);
+
+    if (!routeContainer || !bottomNavigation) {
+        throw new Error("Dashboard elements could not be created.");
     }
 
     bottomNavigation.addEventListener("click", handleTabClick);
 
     navigation.subscribe(renderCurrentScreen);
-
     navigation.start();
-}
 
-initializeDashboard();
+    initialized = true;
+}

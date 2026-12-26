@@ -1,4 +1,9 @@
+
 :root {
+    /* =====================================
+       DASHBOARD DESIGN TOKENS
+    ===================================== */
+
     /* Colors */
     --color-background: #F4F1E8;
     --color-surface: #FFFFFF;
@@ -25,4 +30,88 @@
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 16px;
+
+
+    /* =====================================
+       PUBLIC WEBSITE DESIGN TOKENS
+    ===================================== */
+
+    /* Colors */
+    --color-ivory: #F4F1E8;
+    --color-cream: #EAE6D9;
+
+    --color-green: #29483B;
+    --color-sage: #718675;
+    --color-pale-sage: #E3E9DE;
+
+    --color-gold: #D6B98C;
+    --color-charcoal: #373C38;
+    --color-white: #FFFFFF;
+
+    --text-primary: #373C38;
+    --text-secondary: #68766B;
+
+    /* Typography */
+    --font-heading: "Cormorant Garamond", serif;
+    --font-body: "DM Sans", sans-serif;
+    --font-malayalam: "Noto Sans Malayalam", sans-serif;
+
+    /* Layout */
+    --content-width: 1200px;
+    --page-padding: 40px;
+
+    /* Radius */
+    --radius-card: 18px;
+    --radius-pill: 40px;
+
+    /* Effects */
+    --shadow-card: 0 6px 24px rgba(41, 72, 59, 0.07);
+    --transition: 200ms ease;
+
+    /* Header animation */
+    --header-expanded-height: 82px;
+    --header-collapsed-height: 68px;
+
+    --logo-expanded-size: 42px;
+    --logo-collapsed-size: 36px;
+
+    --eyebrow-collapsed-size: 9px;
+    --eyebrow-collapsed-spacing: 1px;
+
+    --scroll-collapse-distance: 140px;
+
+    --nav-expanded-gap: 32px;
+    --nav-collapsed-gap: 24px;
+
+    --nav-expanded-size: 14px;
+    --nav-collapsed-size: 13px;
+}
+
+@media (max-width: 1023px) {
+    #public-site {
+        --page-padding: 32px;
+    }
+}
+
+@media (max-width: 767px) {
+    #public-site {
+        --page-padding: 20px;
+
+        --header-expanded-height: 76px;
+        --header-collapsed-height: 68px;
+
+        --logo-expanded-size: 42px;
+        --logo-collapsed-size: 34px;
+
+        --eyebrow-collapsed-size: 8px;
+        --eyebrow-collapsed-spacing: 0.7px;
+
+        --scroll-collapse-distance: 120px;
+
+        --nav-expanded-gap: 0px;
+        --nav-collapsed-gap: 0px;
+
+        --nav-expanded-size: 14px;
+        --nav-collapsed-size: 13px;
+    }
 }
