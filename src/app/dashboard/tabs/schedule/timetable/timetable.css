@@ -1,0 +1,98 @@
+.timetable {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.timetable-header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.timetable-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.timetable-description {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+}
+
+
+/* Skeleton loading */
+
+.skeleton-line,
+.skeleton-circle {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-border);
+}
+
+.skeleton-line::after,
+.skeleton-circle::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.65),
+        transparent
+    );
+    transform: translateX(-100%);
+    animation: skeleton-shimmer 1.4s infinite;
+}
+
+@keyframes skeleton-shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.weekday-skeleton {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.skeleton-day-name {
+    width: 100px;
+    height: 15px;
+    border-radius: 4px;
+}
+
+.weekday-skeleton-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.skeleton-session-count {
+    width: 65px;
+    height: 12px;
+    border-radius: 4px;
+}
+
+.skeleton-circle {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.timetable-error {
+    padding: 24px 16px;
+    text-align: center;
+}
+
+.timetable-error button {
+    margin-top: 12px;
+}

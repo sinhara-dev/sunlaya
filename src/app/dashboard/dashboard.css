@@ -1,0 +1,99 @@
+
+/* Dashboard shell */
+
+#app {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+#app {
+    overflow-x: clip;
+}
+
+#app-content {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    padding-bottom: calc(
+        var(--dashboard-bottom-nav-height) +
+        env(safe-area-inset-bottom)
+    );
+}
+
+#route-container {
+    position: relative;
+    width: 100%;
+    min-height: 100%;
+    overflow-x: clip;
+}
+
+/* Screen transitions */
+
+#route-container.screen-enter-from-right {
+    animation: screen-enter-from-right 220ms ease-out both;
+}
+
+#route-container.screen-enter-from-left {
+    animation: screen-enter-from-left 220ms ease-out both;
+}
+
+@keyframes screen-enter-from-right {
+    from {
+        opacity: 0.65;
+        transform: translateX(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes screen-enter-from-left {
+    from {
+        opacity: 0.65;
+        transform: translateX(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Tablet */
+
+@media (min-width: 768px) {
+    #app-content {
+        width: calc(100% - 220px);
+        min-height: 100dvh;
+        margin-left: 220px;
+        padding-bottom: 0;
+    }
+}
+
+/* Desktop */
+
+@media (min-width: 1024px) {
+    #app-content {
+        width: calc(100% - 250px);
+        margin-left: 250px;
+    }
+
+    #route-container {
+        max-width: 1440px;
+        margin: 0 auto;
+    }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    #route-container.screen-enter-from-right,
+    #route-container.screen-enter-from-left {
+        animation: none;
+    }
+}

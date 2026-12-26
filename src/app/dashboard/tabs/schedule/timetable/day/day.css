@@ -1,0 +1,152 @@
+/* Day page */
+
+.day-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+
+    width: 100%;
+}
+
+/* Header */
+
+.day-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.day-title {
+    margin: 0;
+
+    color: var(--color-text-primary);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.day-description {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+/* Session list */
+
+.day-session-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+
+    width: 100%;
+}
+
+/* Empty state */
+
+.day-empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 140px;
+    padding: var(--spacing-lg);
+
+    background: var(--color-surface);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.day-empty-state p {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Actions */
+
+.day-actions {
+    display: flex;
+    width: 100%;
+}
+
+.day-add-session-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+
+    width: 100%;
+    min-height: 46px;
+    padding: var(--spacing-sm) var(--spacing-md);
+
+    border: none;
+    border-radius: var(--radius-md);
+
+    background: var(--color-primary);
+    color: #FFFFFF;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.day-add-session-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+.day-session-skeleton-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.day-session-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.skeleton-session-name {
+    width: 45%;
+    height: 17px;
+    border-radius: 4px;
+}
+
+.skeleton-session-time {
+    width: 30%;
+    height: 13px;
+    border-radius: 4px;
+}
+
+.skeleton-session-price {
+    width: 20%;
+    height: 13px;
+    border-radius: 4px;
+}
+
+.day-error {
+    padding: 24px 16px;
+    text-align: center;
+}
+
+.day-error button {
+    margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-line::after,
+    .skeleton-circle::after {
+        animation: none;
+        transform: none;
+    }
+}

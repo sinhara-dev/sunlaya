@@ -1,0 +1,28 @@
+:root {
+    /* Colors */
+    --color-background: #F4F1E8;
+    --color-surface: #FFFFFF;
+    --color-primary: #806B4F;
+    --color-text-primary: #24231F;
+    --color-text-secondary: #77746D;
+    --color-border: #E7E3DA;
+
+    /* Typography */
+    --font-family-base: Arial, sans-serif;
+
+    /* Spacing */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+
+    /* Layout */
+    --dashboard-header-height: 60px;
+    --dashboard-bottom-nav-height: 68px;
+
+    /* Radius */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+}

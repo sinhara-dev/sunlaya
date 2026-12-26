@@ -1,0 +1,50 @@
+.weekday-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.weekday-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    padding: 17px 16px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    color: var(--color-text-primary);
+    text-align: left;
+    cursor: pointer;
+
+    transition: background 0.15s ease;
+}
+
+.weekday-item:active {
+    background: var(--color-background);
+}
+
+.weekday-name {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.weekday-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.weekday-session-count {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.weekday-arrow {
+    color: var(--color-text-secondary);
+    font-size: 22px;
+    line-height: 1;
+}
