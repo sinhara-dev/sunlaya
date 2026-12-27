@@ -6,6 +6,10 @@ import {
 
 import { renderFooter } from "./components/footer/footer.js";
 import { initializeLanguage } from "./language/language.js";
+import {
+    renderBooking,
+    initializeBooking
+} from "./pages/booking/booking.js";
 
 import {
     initializePublicNavigation
@@ -22,7 +26,9 @@ const publicStylesheets = [
     "/src/app/public/public.css",
     "/src/app/public/components/header/header.css",
     "/src/app/public/components/footer/footer.css",
-    "/src/app/public/pages/home/home.css"
+    "/src/app/public/pages/home/home.css",
+    "/src/app/public/pages/booking/booking.css",
+    "/src/app/public/pages/booking/calendar/calendar.css"
 ];
 
 export function renderPublicPage(container, pageContent) {
@@ -46,14 +52,15 @@ export function renderPublicPage(container, pageContent) {
     };
 }
 
-function renderBookingPlaceholder() {
+function renderMyBookingsPlaceholder() {
     return `
         <main class="public-placeholder">
-            <h1>Booking</h1>
-            <p>Booking page coming soon.</p>
+            <h1>My Bookings</h1>
+            <p>Your bookings will appear here.</p>
         </main>
     `;
 }
+
 
 function renderLoginPlaceholder() {
     return `
@@ -71,8 +78,12 @@ export async function initializePublic(container) {
         container,
         {
             home: renderHome,
-            booking: renderBookingPlaceholder,
+            booking: renderBooking,
+            "my-bookings": renderMyBookingsPlaceholder,
             login: renderLoginPlaceholder
+        },
+        {
+            booking: initializeBooking
         }
     );
 

@@ -2,7 +2,8 @@
 import {
     doc,
     getDoc,
-    serverTimestamp
+    serverTimestamp,
+    Timestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 import { db } from "../firebase/firebase.js";
@@ -13,7 +14,8 @@ const metadataRef = doc(db, "metadata", "cacheVersions");
 
 const VERSION_FIELDS = {
     trainers: "trainers",
-    timetable: "timetable"
+    timetable: "timetable",
+    override: "override"
 };
 
 function getStorageKey(entity) {

@@ -3,6 +3,7 @@ import { renderPublicPage } from "./public.js";
 const PUBLIC_ROUTES = {
     "/": "home",
     "/booking": "booking",
+    "/my-bookings": "my-bookings",
     "/login": "login"
 };
 
@@ -21,7 +22,11 @@ export function isPublicRoute(pathname = window.location.pathname) {
     );
 }
 
-export function initializePublicNavigation(container, pages) {
+export function initializePublicNavigation(
+    container,
+    pages,
+    pageInitializers = {}
+) {
     if (!container) {
         throw new Error("Public navigation requires an app container.");
     }
@@ -49,10 +54,17 @@ export function initializePublicNavigation(container, pages) {
 
         cleanupCurrentPage?.();
 
-        cleanupCurrentPage = renderPublicPage(
+        const cleanupPageLayout = renderPublicPage(
             container,
             renderPage()
         );
+
+        const cleanupPageModule = pageInitializers[route]?.(container);
+
+        cleanupCurrentPage = () => {
+            cleanupPageModule?.();
+            cleanupPageLayout?.();
+        };
 
         return true;
     }
