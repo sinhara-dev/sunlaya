@@ -84,7 +84,8 @@ function getSessionData(session) {
         startTime: session.startTime,
         endTime: session.endTime,
         trainerId: session.trainerId.trim(),
-        price: session.price
+        price: session.price,
+        updatedBy: getCurrentUserId()
     };
 }
 
@@ -147,7 +148,9 @@ export async function deleteSession(weekday, sessionId) {
         throw new Error("Session ID is required.");
     }
 
-    await softDeleteSession(weekday, sessionId);
+    const updatedBy = getCurrentUserId();
+
+    await softDeleteSession(weekday, sessionId, updatedBy);
 
     weeklyTimetableCache = null;
 }

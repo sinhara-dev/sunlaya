@@ -23,6 +23,11 @@ import {
     initializeEditSession
 } from "./session-list/edit-session/edit-session.js";
 
+import {
+    renderDeleteSessionModal,
+    initializeDeleteSession
+} from "./session-list/delete-session/delete-session.js";
+
 const weekdays = {
     monday: "Monday",
     tuesday: "Tuesday",
@@ -72,6 +77,8 @@ export function renderDay() {
 
             ${renderAddSessionModal()}
             ${renderEditSessionModal()}
+            ${renderDeleteSessionModal()}
+
         </section>
     `;
 }
@@ -123,13 +130,18 @@ export async function initializeDay(container) {
         }
     }
 
-    const editSessionModal = initializeEditSession(container, {
+    const editSessionController = initializeEditSession(container, {
         weekday,
         weekdayName,
         onUpdated: load
     });
 
-    const sessionList = initializeSessionList(content, {
+    const deleteSessionController = initializeDeleteSession(container, {
+        weekday,
+        onDeleted: load
+    });
+
+    const sessionListController = initializeSessionList(content, {
         onRetry: load,
 
         onEdit: sessionId => {
@@ -138,29 +150,40 @@ export async function initializeDay(container) {
             );
 
             if (session) {
-                editSessionModal?.open(session);
+                editSessionController.open(session);
+            }
+        },
+
+        onDelete: sessionId => {
+            const session = currentSessions.find(
+                item => item.id === sessionId
+            );
+
+            if (session) {
+                deleteSessionController.open(session);
             }
         }
     });
 
-    const addSessionModal = initializeAddSession(container, {
+    const addSessionController = initializeAddSession(container, {
         weekday,
         weekdayName,
         onSaved: load
     });
 
-    addButton?.addEventListener("click", addSessionModal?.open);
+    addButton?.addEventListener("click", addSessionController?.open);
 
     load();
 
     return () => {
         addButton?.removeEventListener(
             "click",
-            addSessionModal?.open
+            addSessionController?.open
         );
 
-        sessionList.cleanup();
-        addSessionModal?.cleanup();
-        editSessionModal?.cleanup();
+        sessionListController.cleanup();
+        addSessionController?.cleanup();
+        editSessionController?.cleanup();
+        deleteSessionController.cleanup();
     };
 }

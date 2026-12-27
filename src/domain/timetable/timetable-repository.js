@@ -112,7 +112,7 @@ export async function updateSession(weekday, sessionId, sessionData) {
     });
 }
 
-export async function softDeleteSession(weekday, sessionId) {
+export async function softDeleteSession(weekday, sessionId, updatedBy) {
     const sessionRef = doc(
         db,
         "timetable",
@@ -137,7 +137,8 @@ export async function softDeleteSession(weekday, sessionId) {
         transaction.update(sessionRef, {
             status: "DELETED",
             deletedAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
+            updatedAt: serverTimestamp(),
+            updatedBy
         });
     });
 }

@@ -267,7 +267,8 @@ export function renderSessionListError() {
 
 export function initializeSessionList(container, {
     onRetry,
-    onEdit
+    onEdit,
+    onDelete
 } = {}) {
     function handleClick(event) {
         const retryButton = event.target.closest("[data-retry-day]");
@@ -285,9 +286,19 @@ export function initializeSessionList(container, {
             const sessionCard = editButton.closest("[data-session-id]");
             const sessionId = sessionCard?.dataset.sessionId;
 
-            if (sessionId) {
-                onEdit?.(sessionId);
-            }
+            if (sessionId) onEdit?.(sessionId);
+            return;
+        }
+
+        const deleteButton = event.target.closest(
+            '[data-session-action="delete"]'
+        );
+
+        if (deleteButton && container.contains(deleteButton)) {
+            const sessionCard = deleteButton.closest("[data-session-id]");
+            const sessionId = sessionCard?.dataset.sessionId;
+
+            if (sessionId) onDelete?.(sessionId);
         }
     }
 
