@@ -18,6 +18,11 @@ import {
     initializeAddSession
 } from "./add-session/add-session.js";
 
+import {
+    renderEditSessionModal,
+    initializeEditSession
+} from "./session-list/edit-session/edit-session.js";
+
 const weekdays = {
     monday: "Monday",
     tuesday: "Tuesday",
@@ -66,6 +71,7 @@ export function renderDay() {
             </div>
 
             ${renderAddSessionModal()}
+            ${renderEditSessionModal()}
         </section>
     `;
 }
@@ -88,6 +94,8 @@ export async function initializeDay(container) {
         return;
     }
 
+    let currentSessions = [];
+
     async function load() {
         content.innerHTML = renderSessionListSkeleton();
 
@@ -97,6 +105,8 @@ export async function initializeDay(container) {
             if (!content.isConnected) {
                 return;
             }
+
+            currentSessions = sessions;
 
             content.innerHTML = renderSessionList(sessions);
 
@@ -108,12 +118,29 @@ export async function initializeDay(container) {
                 return;
             }
 
+            currentSessions = [];
             content.innerHTML = renderSessionListError();
         }
     }
 
+    const editSessionModal = initializeEditSession(container, {
+        weekday,
+        weekdayName,
+        onUpdated: load
+    });
+
     const sessionList = initializeSessionList(content, {
-        onRetry: load
+        onRetry: load,
+
+        onEdit: sessionId => {
+            const session = currentSessions.find(
+                item => item.id === sessionId
+            );
+
+            if (session) {
+                editSessionModal?.open(session);
+            }
+        }
     });
 
     const addSessionModal = initializeAddSession(container, {
@@ -134,5 +161,6 @@ export async function initializeDay(container) {
 
         sessionList.cleanup();
         addSessionModal?.cleanup();
+        editSessionModal?.cleanup();
     };
 }

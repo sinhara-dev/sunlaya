@@ -38,6 +38,7 @@ const dashboardStylesheets = [
     "/src/app/dashboard/tabs/more/more.css",
     "/src/app/dashboard/tabs/schedule/timetable/day/add-session/add-session.css",
     "/src/app/dashboard/tabs/schedule/timetable/day/session-list/session-list.css",
+    "/src/app/dashboard/tabs/schedule/timetable/day/session-list/edit-session/edit-session.css",
 ];
 
 let initializing = false;

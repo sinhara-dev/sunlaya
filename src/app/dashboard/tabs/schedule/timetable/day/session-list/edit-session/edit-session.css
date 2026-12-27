@@ -1,0 +1,18 @@
+/* Edit Session overlay */
+
+.edit-session-modal {
+    z-index: 1001;
+}
+
+/* Keep the existing Add Session dialog dimensions and styling. */
+.edit-session-dialog {
+    width: 100%;
+    max-width: 460px;
+}
+
+/* Respect reduced-motion preferences for the shared shimmer. */
+@media (prefers-reduced-motion: reduce) {
+    .edit-session-modal .add-session-save.is-saving::after {
+        animation: none;
+    }
+}

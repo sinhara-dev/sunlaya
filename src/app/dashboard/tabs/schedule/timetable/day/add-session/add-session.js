@@ -353,13 +353,9 @@ export function initializeAddSession(container, {
 
         const formData = new FormData(form);
 
-        const startTime = convertTo24HourTime(
-            formData.get("startTime")
-        );
+        const startTime = formData.get("startTime");
 
-        const endTime = convertTo24HourTime(
-            formData.get("endTime")
-        );
+        const endTime = formData.get("endTime");
 
         if (!startTime || !endTime) {
             setError("Enter valid times using the AM/PM format.");

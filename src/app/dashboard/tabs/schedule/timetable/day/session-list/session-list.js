@@ -27,13 +27,48 @@ function formatTime12Hour(value) {
 
 export function renderSessionListSkeleton() {
     return `
-        <div class="day-session-skeleton-list">
-            ${Array.from({ length: 2 }, () => `
-                <div class="day-session-skeleton">
-                    <div class="skeleton-line skeleton-session-name"></div>
-                    <div class="skeleton-line skeleton-session-time"></div>
-                    <div class="skeleton-line skeleton-session-price"></div>
-                </div>
+        <div class="day-session-list day-session-skeleton-list">
+            ${Array.from({ length: 3 }, () => `
+                <article class="day-session-item day-session-skeleton">
+
+                    <!-- Session name and actions -->
+                    <div class="day-session-top">
+                        <div class="skeleton-line skeleton-session-name"></div>
+
+                        <div class="day-session-actions">
+                            <div class="day-session-action skeleton-icon"></div>
+                            <div class="day-session-action skeleton-icon"></div>
+                        </div>
+                    </div>
+
+                    <!-- Session details -->
+                    <div class="day-session-details">
+
+                        <div class="day-session-detail">
+                            <span class="day-session-detail-icon">
+                                ${icon("clock")}
+                            </span>
+                            <div class="skeleton-line skeleton-session-time"></div>
+                        </div>
+
+                        <div class="day-session-detail">
+                            <span class="day-session-detail-icon">
+                                ${icon("trainer")}
+                            </span>
+                            <div class="skeleton-line skeleton-session-trainer"></div>
+                        </div>
+
+                    </div>
+
+                    <!-- Price -->
+                    <div class="day-session-footer">
+                        <div class="day-session-price">
+                            ${icon("rupee")}
+                            <div class="skeleton-line skeleton-session-price"></div>
+                        </div>
+                    </div>
+
+                </article>
             `).join("")}
         </div>
     `;
@@ -85,7 +120,6 @@ function icon(name) {
 
     return icons[name];
 }
-
 
 export async function loadSessionTrainerNames(container, sessions) {
     // Get unique trainer IDs to avoid duplicate requests.
@@ -231,12 +265,29 @@ export function renderSessionListError() {
     `;
 }
 
-export function initializeSessionList(container, { onRetry } = {}) {
+export function initializeSessionList(container, {
+    onRetry,
+    onEdit
+} = {}) {
     function handleClick(event) {
         const retryButton = event.target.closest("[data-retry-day]");
 
         if (retryButton && container.contains(retryButton)) {
             onRetry?.();
+            return;
+        }
+
+        const editButton = event.target.closest(
+            '[data-session-action="edit"]'
+        );
+
+        if (editButton && container.contains(editButton)) {
+            const sessionCard = editButton.closest("[data-session-id]");
+            const sessionId = sessionCard?.dataset.sessionId;
+
+            if (sessionId) {
+                onEdit?.(sessionId);
+            }
         }
     }
 
