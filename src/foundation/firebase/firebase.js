@@ -24,6 +24,4 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-console.log("Firebase authenticated user:", auth.currentUser);
-
 export { app };

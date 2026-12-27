@@ -1,11 +1,22 @@
 import {
     initializeAuth,
-    resolveUserAccess
+    resolveUserAccess,
+    getCurrentUser
 } from "./foundation/auth/auth.js";
 
 import {
     loadStylesheets
 } from "./foundation/styles/stylesheet-loader.js";
+
+// ###############################################################
+// Temporary local testing bypass. Never enable for production.
+const DEV_DASHBOARD_BYPASS = true;
+
+const IS_LOCAL_DEVELOPMENT =
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1";
+
+//##################################################################    
 
 const app = document.getElementById("app");
 const appEntry = document.getElementById("app-entry");
@@ -24,7 +35,9 @@ const dashboardStylesheets = [
     "/src/app/dashboard/tabs/schedule/timetable/day/day.css",
     "/src/app/dashboard/tabs/schedule/timetable/weekday-list/weekday-list.css",
     "/src/app/dashboard/tabs/bookings/bookings.css",
-    "/src/app/dashboard/tabs/more/more.css"
+    "/src/app/dashboard/tabs/more/more.css",
+    "/src/app/dashboard/tabs/schedule/timetable/day/add-session/add-session.css",
+    "/src/app/dashboard/tabs/schedule/timetable/day/session-list/session-list.css",
 ];
 
 let initializing = false;
@@ -64,19 +77,47 @@ async function initializeApplication() {
     }
 
     try {
-        // 1. Restore Firebase authentication state.
+        // Restore the existing Firebase Auth session.
         await initializeAuth();
 
-        // 2. Resolve the signed-in user's dashboard access.
+        // Temporary development bypass.
+        if (DEV_DASHBOARD_BYPASS && IS_LOCAL_DEVELOPMENT) {
+            console.log("[MODE]: dev");
+            const user = getCurrentUser();
+
+            if (!user) {
+                throw new Error(
+                    "No Firebase user is signed in. Sign in once before using the development bypass."
+                );
+            }
+
+            window.history.replaceState(null, "", "/app");
+
+            await initializeDashboardApplication();
+
+            hideAppEntry();
+            return;
+        }
+
+        console.log("[MODE]: prod");
+        // Normal application authorization.
         const access = await resolveUserAccess();
 
-        // 3. Decide which application should be displayed.
+        const dashboardRoute = isDashboardRoute();
+        const loginRoute = window.location.pathname === "/login";
+
         if (access.canAccessDashboard) {
-            await initializeDashboardApplication();
+            if (loginRoute) {
+                window.history.replaceState(null, "", "/app");
+            }
+
+            if (dashboardRoute || loginRoute) {
+                await initializeDashboardApplication();
+            } else {
+                await initializePublicApplication();
+            }
         } else {
-            // A visitor or unauthorized user must not remain
-            // on a protected dashboard URL.
-            if (isDashboardRoute()) {
+            if (dashboardRoute) {
                 window.history.replaceState(null, "", "/");
             }
 
@@ -84,8 +125,10 @@ async function initializeApplication() {
         }
 
         hideAppEntry();
+
     } catch (error) {
         showInitializationError(error);
+
     } finally {
         initializing = false;
     }

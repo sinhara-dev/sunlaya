@@ -21,6 +21,10 @@ import {
 } from "../../foundation/styles/stylesheet-loader.js";
 
 import { renderHome } from "./pages/home/home.js";
+import {
+    renderLogin,
+    initializeLogin
+} from "./pages/login/login.js";
 
 const publicStylesheets = [
     "/src/app/public/public.css",
@@ -28,7 +32,8 @@ const publicStylesheets = [
     "/src/app/public/components/footer/footer.css",
     "/src/app/public/pages/home/home.css",
     "/src/app/public/pages/booking/booking.css",
-    "/src/app/public/pages/booking/calendar/calendar.css"
+    "/src/app/public/pages/booking/calendar/calendar.css",
+    "/src/app/public/pages/login/login.css"
 ];
 
 export function renderPublicPage(container, pageContent) {
@@ -62,15 +67,6 @@ function renderMyBookingsPlaceholder() {
 }
 
 
-function renderLoginPlaceholder() {
-    return `
-        <main class="public-placeholder">
-            <h1>Staff Login</h1>
-            <p>Staff login page coming soon.</p>
-        </main>
-    `;
-}
-
 export async function initializePublic(container) {
     await loadStylesheets("public", publicStylesheets);
 
@@ -80,10 +76,11 @@ export async function initializePublic(container) {
             home: renderHome,
             booking: renderBooking,
             "my-bookings": renderMyBookingsPlaceholder,
-            login: renderLoginPlaceholder
+            login: renderLogin
         },
         {
-            booking: initializeBooking
+            booking: initializeBooking,
+            login: initializeLogin
         }
     );
 

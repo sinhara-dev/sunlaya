@@ -9,6 +9,7 @@ import {
 import { db } from "../firebase/firebase.js";
 
 const CACHE_SCHEMA_VERSION = 1;
+const METADATA_CACHE_DURATION = 20 * 60 * 1000;
 
 const metadataRef = doc(db, "metadata", "cacheVersions");
 
@@ -17,6 +18,13 @@ const VERSION_FIELDS = {
     timetable: "timetable",
     override: "override"
 };
+
+// In-memory metadata cache
+let metadataCache = null;
+let metadataCacheExpiresAt = 0;
+
+// Prevent multiple simultaneous metadata requests.
+let metadataRequest = null;
 
 function getStorageKey(entity) {
     return `sunlaya:cache:${entity}`;
@@ -64,36 +72,65 @@ function writeLocalCache(entity, version, data) {
             })
         );
     } catch (error) {
-        // Caching is optional. A storage failure must not
-        // prevent the application from using fresh data.
         console.warn("Unable to save local cache:", error);
     }
 }
 
-async function getRemoteVersion(entity) {
-    const versionField = VERSION_FIELDS[entity];
-
-    if (!versionField) {
-        throw new Error(`Unsupported cache entity: ${entity}`);
-    }
-
+async function fetchMetadataVersions() {
     const snapshot = await getDoc(metadataRef);
 
     if (!snapshot.exists()) {
         throw new Error("Cache version metadata is not initialized.");
     }
 
-    const version = snapshot.data()[versionField];
+    const data = snapshot.data();
+    const versions = {};
 
-    if (!Number.isInteger(version) || version < 1) {
-        throw new Error(`Invalid cache version for ${entity}.`);
+    for (const [entity, field] of Object.entries(VERSION_FIELDS)) {
+        const version = data[field];
+
+        if (!Number.isInteger(version) || version < 1) {
+            throw new Error(`Invalid cache version for ${entity}.`);
+        }
+
+        versions[entity] = version;
     }
 
-    return version;
+    metadataCache = versions;
+    metadataCacheExpiresAt = Date.now() + METADATA_CACHE_DURATION;
+
+    return versions;
+}
+
+async function getMetadataVersions() {
+    if (
+        metadataCache &&
+        Date.now() < metadataCacheExpiresAt
+    ) {
+        console.log("[METADATA]: IN MEMORY");
+        return metadataCache;
+    }
+
+    console.log("[METADATA]: EXPIRED");
+
+    // Reuse an ongoing request instead of issuing duplicate reads.
+    if (!metadataRequest) {
+        metadataRequest = fetchMetadataVersions().finally(() => {
+            metadataRequest = null;
+        });
+    }
+
+    return metadataRequest;
 }
 
 export async function getCachedData(entity, fetchData) {
-    const remoteVersion = await getRemoteVersion(entity);
+    if (!VERSION_FIELDS[entity]) {
+        throw new Error(`Unsupported cache entity: ${entity}`);
+    }
+
+    const versions = await getMetadataVersions();
+    const remoteVersion = versions[entity];
+
     const cached = readLocalCache(entity);
 
     if (cached && cached.version === remoteVersion) {
@@ -139,4 +176,9 @@ export async function incrementCacheVersion(transaction, entity) {
         },
         { merge: true }
     );
+
+    // Invalidate metadata cache immediately.
+    metadataCache = null;
+    metadataCacheExpiresAt = 0;
 }
+

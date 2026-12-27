@@ -1,7 +1,11 @@
+
 import {
     browserLocalPersistence,
     setPersistence,
-    onAuthStateChanged
+    onAuthStateChanged,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
@@ -9,30 +13,11 @@ import {
     getDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-import { db } from "../firebase/firebase.js";
-
-import { auth } from "../firebase/firebase.js";
+import { auth, db } from "../firebase/firebase.js";
 
 let initializationPromise = null;
-
-let currentUser = null;
-
-function waitForInitialAuthState() {
-    return new Promise((resolve, reject) => {
-        const unsubscribe = onAuthStateChanged(
-            auth,
-            user => {
-                unsubscribe();
-                currentUser = user;
-                resolve(user);
-            },
-            error => {
-                unsubscribe();
-                reject(error);
-            }
-        );
-    });
-}
+let authStateUnsubscribe = null;
+let currentUser = auth.currentUser;
 
 export function initializeAuth() {
     if (!initializationPromise) {
@@ -46,8 +31,26 @@ async function initialize() {
     try {
         await setPersistence(auth, browserLocalPersistence);
 
-        return await waitForInitialAuthState();
+        return await new Promise((resolve, reject) => {
+            let initialStateResolved = false;
 
+            authStateUnsubscribe = onAuthStateChanged(
+                auth,
+                user => {
+                    currentUser = user;
+
+                    if (!initialStateResolved) {
+                        initialStateResolved = true;
+                        resolve(user);
+                    }
+                },
+                error => {
+                    authStateUnsubscribe?.();
+                    authStateUnsubscribe = null;
+                    reject(error);
+                }
+            );
+        });
     } catch (error) {
         initializationPromise = null;
         throw error;
@@ -58,6 +61,25 @@ export function getCurrentUser() {
     return currentUser;
 }
 
+export async function signInWithGoogle() {
+    const provider = new GoogleAuthProvider();
+
+    provider.setCustomParameters({
+        prompt: "select_account"
+    });
+
+    const result = await signInWithPopup(auth, provider);
+
+    currentUser = result.user;
+
+    return result.user;
+}
+
+export async function signOutUser() {
+    await signOut(auth);
+    currentUser = null;
+}
+
 export async function resolveUserAccess() {
     const user = getCurrentUser();
 
@@ -65,6 +87,7 @@ export async function resolveUserAccess() {
         return {
             authenticated: false,
             canAccessDashboard: false,
+            status: "SIGNED_OUT",
             user: null
         };
     }
@@ -76,6 +99,7 @@ export async function resolveUserAccess() {
         return {
             authenticated: true,
             canAccessDashboard: false,
+            status: "NOT_REGISTERED",
             user: null
         };
     }
@@ -83,12 +107,12 @@ export async function resolveUserAccess() {
     const userData = snapshot.data();
 
     const isActive = userData.status === "ACTIVE";
-
     const hasValidRole = ["ADMIN", "STAFF"].includes(userData.role);
 
     return {
         authenticated: true,
         canAccessDashboard: isActive && hasValidRole,
+        status: userData.status,
         user: {
             uid: user.uid,
             email: user.email,
@@ -96,5 +120,5 @@ export async function resolveUserAccess() {
             role: userData.role,
             status: userData.status
         }
-    };
+    }; 
 }
