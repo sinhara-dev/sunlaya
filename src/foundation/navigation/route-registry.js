@@ -9,7 +9,7 @@ const routes = {
         tab: "schedule",
         root: true
     },
-    "/app/schedule/weekly-timetable": {
+    "/app/schedule/timetable": {
         tab: "schedule"
     },
     "/app/schedule/weekday-editor": {
@@ -17,10 +17,8 @@ const routes = {
         validateParams: params =>
             typeof params.weekday === "string"
     },
-    "/app/schedule/specific-date": {
-        tab: "schedule",
-        validateParams: params =>
-            typeof params.date === "string"
+    "/app/schedule/overrides": {
+        tab: "schedule"
     },
 
     "/app/bookings": {

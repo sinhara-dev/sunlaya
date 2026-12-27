@@ -185,6 +185,39 @@ function handleTabClick(event) {
     navigation.switchTab(tab);
 }
 
+function initializeDashboardNavigation(container) {
+    container.addEventListener("click", handleDashboardNavigation);
+}
+
+function handleDashboardNavigation(event) {
+    const link = event.target.closest("a[data-route]");
+
+    if (!link || !event.currentTarget.contains(link)) {
+        return;
+    }
+
+    // Allow browser-native behaviour for modified clicks.
+    if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+    ) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const route = link.dataset.route;
+
+    if (!route) {
+        return;
+    }
+
+    navigation.navigate(route);
+}
+
 export function initializeDashboard(app) {
     if (initialized) {
         return;
@@ -202,8 +235,11 @@ export function initializeDashboard(app) {
 
     bottomNavigation.addEventListener("click", handleTabClick);
 
+    
     navigation.subscribe(renderCurrentScreen);
     navigation.start();
+    
+    initializeDashboardNavigation(routeContainer);
 
     initialized = true;
 }
