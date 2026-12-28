@@ -15,6 +15,7 @@ import {
     renderOverrides,
     initializeOverrides
 } from "./overrides/overrides.js";
+import { initializeDate, renderDate } from "./overrides/calendar/date/date.js";
 
 function getScheduleView() {
     const currentRoute = navigation.getCurrentRoute();
@@ -25,6 +26,9 @@ function getScheduleView() {
 
         case "/app/schedule/overrides":
             return "overrides";
+
+        case "/app/schedule/overrides/date-editor":
+            return "date-editor";
 
         case "/app/schedule/timetable":
             return "timetable";
@@ -83,6 +87,10 @@ export function renderSchedule() {
 
         case "overrides":
             content = renderOverrides();
+            break;
+
+        case "date-editor":
+            content = renderDate();
             break;
 
         default:
@@ -159,6 +167,9 @@ export function initializeSchedule(container) {
 
         case "overrides":
             return initializeOverrides(container);
+
+        case "date-editor":
+            return initializeDate(container);            
 
         default:
             return {

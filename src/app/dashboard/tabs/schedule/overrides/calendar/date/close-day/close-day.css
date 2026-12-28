@@ -1,0 +1,170 @@
+
+.close-day-modal[hidden] {
+    display: none;
+}
+
+.close-day-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1002;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(25, 25, 25, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+
+    animation: close-day-fade-in 0.18s ease;
+}
+
+.close-day-dialog {
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+
+    border-radius: 16px;
+    background: #FFFFFF;
+
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.16);
+
+    animation: close-day-appear 0.2s ease;
+}
+
+.close-day-header {
+    margin-bottom: 12px;
+}
+
+.close-day-header h3 {
+    margin: 0;
+
+    color: var(--color-text-primary);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.close-day-content p {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.close-day-error {
+    margin-top: 14px;
+    padding: 10px 12px;
+
+    border: 1px solid #efc4c0;
+    border-radius: 8px;
+
+    background: #fff0ee;
+    color: #a83b32;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.close-day-error[hidden] {
+    display: none;
+}
+
+.close-day-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 24px;
+}
+
+.close-day-cancel,
+.close-day-confirm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+    padding: 0 16px;
+
+    border: none;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.close-day-cancel {
+    background: #f1eee8;
+    color: var(--color-text-primary);
+}
+
+.close-day-cancel:hover:not(:disabled) {
+    background: #e8e3da;
+}
+
+.close-day-confirm {
+    background: #a83b32;
+    color: #FFFFFF;
+}
+
+.close-day-confirm:hover:not(:disabled) {
+    background: #8f2e27;
+}
+
+.close-day-confirm:disabled,
+.close-day-cancel:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@keyframes close-day-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes close-day-appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+@media (max-width: 480px) {
+    .close-day-modal {
+        align-items: flex-end;
+        padding: 12px;
+    }
+
+    .close-day-dialog {
+        padding: 22px 18px;
+        border-radius: 16px;
+    }
+
+    .close-day-actions > button {
+        flex: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .close-day-modal,
+    .close-day-dialog {
+        animation: none;
+    }
+}

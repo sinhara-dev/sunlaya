@@ -1,0 +1,320 @@
+
+/* Session list */
+
+.day-session-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+
+    width: 100%;
+}
+
+/* =========================================
+   SESSION LIST SKELETON
+========================================= */
+
+.day-session-skeleton-list {
+    pointer-events: none;
+}
+
+.day-session-skeleton .skeleton-line,
+.day-session-skeleton .skeleton-icon {
+    background: linear-gradient(
+        90deg,
+        #eae7df 25%,
+        #f5f3ed 50%,
+        #eae7df 75%
+    );
+
+    background-size: 200% 100%;
+    animation: session-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+/* Session name */
+
+.day-session-skeleton .skeleton-session-name {
+    width: 42%;
+    height: 19px;
+    border-radius: 5px;
+}
+
+/* Action buttons */
+
+.day-session-skeleton .skeleton-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+/* Detail rows */
+
+.day-session-skeleton .day-session-detail {
+    min-height: 20px;
+}
+
+.day-session-skeleton .skeleton-session-time {
+    width: 145px;
+    height: 13px;
+    border-radius: 4px;
+}
+
+.day-session-skeleton .skeleton-session-trainer {
+    width: 110px;
+    height: 13px;
+    border-radius: 4px;
+}
+
+/* Price */
+
+.day-session-skeleton .skeleton-session-price {
+    width: 65px;
+    height: 15px;
+    border-radius: 4px;
+}
+
+@keyframes session-skeleton-shimmer {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: -100% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .day-session-skeleton .skeleton-line,
+    .day-session-skeleton .skeleton-icon {
+        animation: none;
+    }
+}
+
+/* Session card */
+
+.day-session-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+
+    width: 100%;
+    padding: var(--spacing-lg);
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.day-session-item:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* Top row */
+
+.day-session-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+}
+
+.day-session-name {
+    margin: 0;
+
+    color: var(--color-text-primary);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Edit and delete actions */
+
+.day-session-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.day-session-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+    padding: 0;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+
+    background: transparent;
+    color: var(--color-text-secondary);
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.day-session-edit:hover {
+    background: var(--color-background);
+    border-color: var(--color-border);
+    color: var(--color-primary);
+}
+
+.day-session-delete {
+    color: #B45C58;
+}
+
+.day-session-delete:hover {
+    background: #FBEFED;
+    border-color: #F0D4D1;
+    color: #A43F39;
+}
+
+/* Session details */
+
+.day-session-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-lg);
+}
+
+.day-session-detail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.day-session-detail-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--color-primary);
+}
+
+.day-session-trainer-name {
+    display: inline-block;
+    min-width: 110px;
+}
+
+.day-session-trainer-name.is-loading {
+    position: relative;
+    overflow: hidden;
+    min-width: 110px;
+    height: 13px;
+    border-radius: 4px;
+    background: var(--color-border);
+    color: transparent;
+}
+
+.day-session-trainer-name.is-loading::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.65),
+        transparent
+    );
+    transform: translateX(-100%);
+    animation: trainer-name-shimmer 1.4s infinite;
+}
+
+@keyframes trainer-name-shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .day-session-trainer-name.is-loading::after {
+        animation: none;
+    }
+}
+
+/* Price */
+
+.day-session-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid var(--color-border);
+}
+
+.day-session-price {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--color-text-primary);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.day-session-price svg {
+    width: 17px;
+    height: 17px;
+    color: var(--color-primary);
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+    .day-session-item {
+        padding: var(--spacing-md);
+    }
+
+    .day-session-name {
+        font-size: 15px;
+    }
+
+    .day-session-details {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-sm);
+    }
+}
+
+/* Error state */
+
+.day-error {
+    padding: 24px 16px;
+    text-align: center;
+}
+
+.day-error p {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+.day-error button {
+    margin-top: 12px;
+    cursor: pointer;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-line::after,
+    .skeleton-circle::after {
+        animation: none;
+        transform: none;
+    }
+}

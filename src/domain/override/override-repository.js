@@ -3,11 +3,14 @@ import {
     collection,
     doc,
     getDocs,
+    getDoc,
     query,
     where,
     orderBy,
     runTransaction,
-    serverTimestamp
+    serverTimestamp,
+    writeBatch,
+    increment
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 import { db } from "../../foundation/firebase/firebase.js";
@@ -255,38 +258,52 @@ export async function softDeleteSession(date, sessionId) {
 /* Close date                                                                 */
 /* -------------------------------------------------------------------------- */
 
-export async function closeOverrideDate(date) {
+export async function closeOverrideDate(date, updatedBy) {
     const overrideRef = getOverrideRef(date);
 
     await runTransaction(db, async transaction => {
         const overrideSnapshot = await transaction.get(overrideRef);
 
-        if (!overrideSnapshot.exists()) {
-            throw new Error(
-                "No custom override exists for this date."
-            );
-        }
-
-        if (overrideSnapshot.data().type === "CLOSED") {
+        if (
+            overrideSnapshot.exists() &&
+            overrideSnapshot.data().type === "CLOSED"
+        ) {
             throw new Error("This date is already closed.");
         }
 
-        // Read and increment the cache version before performing writes.
+        // Preserve the previous date type so reopening restores its state.
+        const previousType = overrideSnapshot.exists()
+            ? overrideSnapshot.data().type
+            : "REOPENED";
+
         await incrementCacheVersion(transaction, "override");
 
-        transaction.update(overrideRef, {
-            type: "CLOSED",
-            updatedAt: serverTimestamp()
-        });
+        if (!overrideSnapshot.exists()) {
+            transaction.set(overrideRef, {
+                date,
+                type: "CLOSED",
+                previousType,
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+                createdBy: updatedBy,
+                updatedBy
+            });
+        } else {
+            transaction.update(overrideRef, {
+                type: "CLOSED",
+                previousType,
+                updatedAt: serverTimestamp(),
+                updatedBy
+            });
+        }
     });
 }
-
 
 /* -------------------------------------------------------------------------- */
 /* Reopen date                                                                */
 /* -------------------------------------------------------------------------- */
 
-export async function reopenOverrideDate(date) {
+export async function reopenOverrideDate(date, updatedBy) {
     const overrideRef = getOverrideRef(date);
 
     await runTransaction(db, async transaction => {
@@ -296,16 +313,73 @@ export async function reopenOverrideDate(date) {
             throw new Error("Date override not found.");
         }
 
-        if (overrideSnapshot.data().type !== "CLOSED") {
+        const overrideData = overrideSnapshot.data();
+
+        if (overrideData.type !== "CLOSED") {
             throw new Error("This date is not closed.");
         }
 
-        // Read and increment the cache version before performing writes.
         await incrementCacheVersion(transaction, "override");
 
         transaction.update(overrideRef, {
-            type: "REOPENED",
-            updatedAt: serverTimestamp()
+            type: overrideData.previousType || "REOPENED",
+            previousType: null,
+            updatedAt: serverTimestamp(),
+            updatedBy
         });
     });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Discard date overrides                                                     */
+/* -------------------------------------------------------------------------- */
+
+export async function discardDateOverrides(date) {
+    const overrideRef = getOverrideRef(date);
+    const sessionsCollection = getSessionsCollection(date);
+
+    // Verify that a date override exists.
+    const overrideSnapshot = await getDoc(overrideRef);
+
+    if (!overrideSnapshot.exists()) {
+        throw new Error("No date overrides found.");
+    }
+
+    const overrideData = overrideSnapshot.data();
+
+    if (
+        !["CUSTOM", "CLOSED"].includes(overrideData.type)
+    ) {
+        throw new Error("This date has no discardable overrides.");
+    }
+
+    // Fetch every session, including soft-deleted sessions.
+    const sessionsSnapshot = await getDocs(sessionsCollection);
+
+    const MAX_SESSION_DOCUMENTS = 498;
+
+    if (sessionsSnapshot.size > MAX_SESSION_DOCUMENTS) {
+        throw new Error(
+            "This date contains too many session records to reset in one operation."
+        );
+    }
+
+    const batch = writeBatch(db);
+
+    sessionsSnapshot.docs.forEach(sessionDocument => {
+        batch.delete(sessionDocument.ref);
+    });
+
+    // Delete the date override.
+    batch.delete(overrideRef);
+
+    // Increment the override cache version in the same atomic batch.
+    const metadataRef = doc(db, "metadata", "cacheVersions");
+
+    batch.update(metadataRef, {
+        override: increment(1),
+        updatedAt: serverTimestamp()
+    });
+
+    await batch.commit();
 }

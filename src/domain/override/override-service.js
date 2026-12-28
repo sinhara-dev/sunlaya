@@ -6,7 +6,8 @@ import {
     updateSession,
     softDeleteSession,
     closeOverrideDate,
-    reopenOverrideDate
+    reopenOverrideDate,
+    discardDateOverrides
 } from "./override-repository.js";
 
 import {
@@ -27,11 +28,30 @@ function validateDate(date) {
         throw new Error("Invalid date. Expected YYYY-MM-DD.");
     }
 
-    const parsedDate = new Date(`${date}T00:00:00`);
+    const [year, month, day] = date.split("-").map(Number);
+
+    const daysInMonth = [
+        31,
+        (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0))
+            ? 29
+            : 28,
+        31,
+        30,
+        31,
+        30,
+        31,
+        31,
+        30,
+        31,
+        30,
+        31
+    ];
 
     if (
-        Number.isNaN(parsedDate.getTime()) ||
-        parsedDate.toISOString().slice(0, 10) !== date
+        month < 1 ||
+        month > 12 ||
+        day < 1 ||
+        day > daysInMonth[month - 1]
     ) {
         throw new Error("Invalid calendar date.");
     }
@@ -164,11 +184,12 @@ export async function deleteOverrideSession(date, sessionId) {
 }
 
 export async function closeDay(date) {
+    console.log(date);
     validateDate(date);
 
     getCurrentUserId();
 
-    await closeOverrideDate(date);
+    await closeOverrideDate(date, getCurrentUserId());
 }
 
 export async function reopenDay(date) {
@@ -176,5 +197,5 @@ export async function reopenDay(date) {
 
     getCurrentUserId();
 
-    await reopenOverrideDate(date);
+    await reopenOverrideDate(date, getCurrentUserId());
 }

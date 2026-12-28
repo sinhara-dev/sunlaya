@@ -1,0 +1,209 @@
+.day-content-closed {
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Date header actions */
+
+/* Date header layout */
+
+.day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.day-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-width: 0;
+}
+
+.day-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+.day-availability {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+    .day-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+
+    .day-actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .day-availability {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .day-add-session-button {
+        width: 100%;
+    }
+}
+
+/* Date status */
+
+.day-status {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.day-status-open {
+    color: #24764f;
+    background: #e8f3ec;
+}
+
+.day-status-closed {
+    color: #b54747;
+    background: #fbeaea;
+}
+
+/* Close / Open Day button */
+
+.day-toggle-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 15px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.day-toggle-button:hover:not(:disabled) {
+    background: var(--color-surface-secondary);
+    border-color: var(--color-text-secondary);
+}
+
+.day-toggle-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Closed-day action */
+
+.day-toggle-button[data-state="closed"] {
+    color: #24764f;
+    border-color: #a8d2b7;
+}
+
+.day-toggle-button[data-state="closed"]:hover:not(:disabled) {
+    background: #e8f3ec;
+}
+
+/* Open-day action */
+
+.day-toggle-button[data-state="open"] {
+    color: #b54747;
+    border-color: #e5b5b5;
+}
+
+.day-toggle-button[data-state="open"]:hover:not(:disabled) {
+    background: #fbeaea;
+}
+
+
+/* Closed-day session cards */
+
+.day-session-item-disabled {
+    opacity: 0.55;
+    background: var(--color-surface-secondary);
+}
+
+.day-session-item-disabled .day-session-action {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+/* Add session action */
+
+.day-add-session-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    align-self: flex-end;
+    width: fit-content;
+    min-height: 42px;
+    padding: 0 16px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    background: var(--color-primary);
+    color: #FFFFFF;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.day-add-session-button:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
+}
+
+.day-add-session-button:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+.day-add-session-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .day-add-session-button {
+        align-self: flex-start;
+        width: fit-content;
+    }
+}

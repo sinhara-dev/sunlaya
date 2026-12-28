@@ -42,6 +42,8 @@ const dashboardStylesheets = [
     "/src/app/dashboard/tabs/schedule/timetable/day/session-list/delete-session/delete-session.css",
     "/src/app/dashboard/tabs/schedule/overrides/overrides.css",
     "/src/app/dashboard/tabs/schedule/overrides/calendar/calendar.css",
+    "/src/app/dashboard/tabs/schedule/overrides/calendar/date/date.css",
+    "/src/app/dashboard/tabs/schedule/overrides/calendar/date/close-day/close-day.css",
 ];
 
 let initializing = false;

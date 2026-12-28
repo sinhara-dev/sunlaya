@@ -102,17 +102,16 @@ async function fetchMetadataVersions() {
     return versions;
 }
 
-async function getMetadataVersions() {
+async function getMetadataVersions(entity) {
     if (
         metadataCache &&
         Date.now() < metadataCacheExpiresAt
     ) {
-        console.log("[METADATA]: IN MEMORY");
+        console.log(`[IN-MEMORY] [METADATA] [VALID]: ${entity}`);
         return metadataCache;
     }
 
-    console.log("[METADATA]: EXPIRED");
-
+    console.log(`[IN-MEMORY] [METADATA] [EXPIRED]: ${entity}`);
     // Reuse an ongoing request instead of issuing duplicate reads.
     if (!metadataRequest) {
         metadataRequest = fetchMetadataVersions().finally(() => {
@@ -128,17 +127,14 @@ export async function getCachedData(entity, fetchData) {
         throw new Error(`Unsupported cache entity: ${entity}`);
     }
 
-    const versions = await getMetadataVersions();
+    const versions = await getMetadataVersions(entity);
     const remoteVersion = versions[entity];
 
     const cached = readLocalCache(entity);
 
     if (cached && cached.version === remoteVersion) {
-        console.log(`[CACHE HIT]: ${entity}`);
         return cached.data;
     }
-
-    console.log(`[CACHE MISS]: ${entity}`);
 
     const freshData = await fetchData();
 

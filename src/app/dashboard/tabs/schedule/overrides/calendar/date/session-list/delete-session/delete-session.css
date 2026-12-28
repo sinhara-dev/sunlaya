@@ -1,0 +1,165 @@
+/* =========================================
+   DELETE SESSION MODAL
+========================================= */
+
+.delete-session-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1002;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(25, 30, 25, 0.45);
+    backdrop-filter: blur(3px);
+}
+
+.delete-session-modal[hidden] {
+    display: none;
+}
+
+.delete-session-dialog {
+    width: 100%;
+    max-width: 420px;
+
+    padding: 26px;
+
+    background: var(--surface-color, #fff);
+    border-radius: 16px;
+
+    box-shadow: 0 18px 55px rgba(0, 0, 0, 0.16);
+
+    animation: delete-session-appear 0.2s ease-out;
+}
+
+.delete-session-header h2 {
+    margin: 0 0 8px;
+
+    font-family: "Cormorant Garamond", serif;
+    font-size: 27px;
+    font-weight: 600;
+}
+
+.delete-session-header p {
+    margin: 0;
+
+    color: var(--text-secondary, #777);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.delete-session-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    margin-top: 22px;
+    padding: 14px;
+
+    border-radius: 10px;
+    background: var(--background-secondary, #f5f3ed);
+}
+
+.delete-session-info-label {
+    color: var(--text-secondary, #777);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.delete-session-info strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.delete-session-warning {
+    margin: 16px 0 0;
+
+    color: var(--text-secondary, #777);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.delete-session-error {
+    margin: 14px 0 0;
+
+    color: #b42318;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.delete-session-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 26px;
+}
+
+.delete-session-actions button {
+    min-height: 42px;
+    padding: 0 17px;
+
+    border: none;
+    border-radius: 8px;
+
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.delete-session-actions button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.delete-session-cancel {
+    background: var(--background-secondary, #f0eee8);
+    color: var(--text-primary, #333);
+}
+
+.delete-session-confirm {
+    background: #a83b32;
+    color: #fff;
+}
+
+.delete-session-confirm:hover:not(:disabled) {
+    background: #8f2e27;
+}
+
+@keyframes delete-session-appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .delete-session-modal {
+        align-items: flex-end;
+        padding: 12px;
+    }
+
+    .delete-session-dialog {
+        max-width: none;
+        padding: 23px;
+        border-radius: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .delete-session-dialog {
+        animation: none;
+    }
+}

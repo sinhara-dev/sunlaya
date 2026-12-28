@@ -190,12 +190,12 @@ function initializeDashboardNavigation(container) {
 }
 
 function handleDashboardNavigation(event) {
-    const link = event.target.closest("a[data-route]");
+    const target = event.target.closest("a[data-route], [data-overrideDate]");
 
-    if (!link || !event.currentTarget.contains(link)) {
+    if (!target || !event.currentTarget.contains(target)) {
         return;
     }
-
+    
     // Allow browser-native behaviour for modified clicks.
     if (
         event.metaKey ||
@@ -209,13 +209,16 @@ function handleDashboardNavigation(event) {
 
     event.preventDefault();
 
-    const route = link.dataset.route;
-
-    if (!route) {
+    if (target.dataset.overridedate) {
+        navigation.navigate("/app/schedule/overrides/date-editor", {
+            date: target.dataset.overridedate
+        });
         return;
-    }
+    }    
 
-    navigation.navigate(route);
+    if (target.dataset.route) {
+        navigation.navigate(target.dataset.route);
+    }
 }
 
 export function initializeDashboard(app) {
@@ -235,10 +238,10 @@ export function initializeDashboard(app) {
 
     bottomNavigation.addEventListener("click", handleTabClick);
 
-    
+
     navigation.subscribe(renderCurrentScreen);
     navigation.start();
-    
+
     initializeDashboardNavigation(routeContainer);
 
     initialized = true;

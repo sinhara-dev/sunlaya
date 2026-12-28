@@ -162,7 +162,7 @@ function renderCalendarDays(dates, timetable, overrides) {
                     <button
                         type="button"
                         class="override-calendar-day override-calendar-day-${status.type}"
-                        data-date="${date.date}"
+                        data-overrideDate="${date.date}"
                         aria-label="${date.weekday}, ${date.day} ${date.month}: ${status.label}"
                     >
 

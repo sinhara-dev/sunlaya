@@ -83,9 +83,13 @@ export function getCurrentRoute(state) {
 export function navigateState(state, route, params = {}) {
     const definition = routeRegistry.get(route);
 
-    if (!definition || !routeRegistry.validate(route, params)) {
+    if (!definition) {
         throw new Error(`Invalid route: ${route}`);
     }
+
+    if (!routeRegistry.validate(route, params)) {
+        throw new Error(`Invalid route params: ${route}: ${JSON.stringify(params)}`);
+    }    
 
     const next = cloneState(state);
     const tabName = definition.tab;

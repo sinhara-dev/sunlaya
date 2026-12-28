@@ -20,6 +20,11 @@ const routes = {
     "/app/schedule/overrides": {
         tab: "schedule"
     },
+    "/app/schedule/overrides/date-editor":{
+        tab: "schedule",
+        validateParams: params =>
+            typeof params.date === "string"
+    },
 
     "/app/bookings": {
         tab: "bookings",
