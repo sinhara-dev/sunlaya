@@ -11,6 +11,11 @@ import {
     initializeDay
 } from "./timetable/day/day.js";
 
+import {
+    renderOverrides,
+    initializeOverrides
+} from "./overrides/overrides.js";
+
 function getScheduleView() {
     const currentRoute = navigation.getCurrentRoute();
 
@@ -77,11 +82,7 @@ export function renderSchedule() {
             break;
 
         case "overrides":
-            content = `
-                <div class="schedule-placeholder">
-                    Date Overrides
-                </div>
-            `;
+            content = renderOverrides();
             break;
 
         default:
@@ -157,7 +158,7 @@ export function initializeSchedule(container) {
             return initializeTimetable(container);
 
         case "overrides":
-            return;
+            return initializeOverrides(container);
 
         default:
             return {

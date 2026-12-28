@@ -1,0 +1,263 @@
+/* Calendar list */
+
+.override-calendar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+
+/* Individual day */
+
+.override-calendar-day {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 76px;
+    padding: 12px 14px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+
+    text-align: left;
+    font: inherit;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.override-calendar-day:hover {
+    background: var(--color-surface-secondary);
+}
+
+.override-calendar-day:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+
+/* Date */
+
+.override-calendar-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 48px;
+    min-height: 48px;
+
+    border-radius: 8px;
+    background: var(--color-surface-secondary);
+}
+
+.override-calendar-date-number {
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.override-calendar-date-month {
+    margin-top: 2px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+}
+
+
+/* Day content */
+
+.override-calendar-day-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+
+    min-width: 0;
+}
+
+.override-calendar-weekday {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.override-calendar-status {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.override-calendar-description {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+}
+
+
+/* Today */
+
+.override-calendar-today {
+    padding: 2px 6px;
+    border-radius: 4px;
+
+    background: var(--color-surface-secondary);
+    color: var(--color-text-secondary);
+
+    font-size: 10px;
+    font-weight: 500;
+}
+
+
+/* Status indicator */
+
+/* Scheduled */
+
+.override-calendar-day-scheduled
+.override-calendar-status {
+    color: #27865D;
+}
+
+.override-calendar-day-scheduled
+.override-calendar-indicator {
+    background: #27865D;
+}
+
+
+/* Closed */
+
+.override-calendar-day-closed {
+    border-color: rgba(205, 75, 75, 0.55);
+    background: rgba(205, 75, 75, 0.055);
+}
+
+.override-calendar-day-closed:hover {
+    background: rgba(205, 75, 75, 0.10);
+}
+
+.override-calendar-day-closed
+.override-calendar-date {
+    background: rgba(205, 75, 75, 0.12);
+    color: #C64F4F;
+}
+
+.override-calendar-day-closed
+.override-calendar-date-month,
+.override-calendar-day-closed
+.override-calendar-status {
+    color: #C64F4F;
+}
+
+.override-calendar-day-closed
+.override-calendar-indicator {
+    background: #C64F4F;
+}
+
+
+/* No sessions */
+
+.override-calendar-day-none
+.override-calendar-indicator {
+    background: #A5A5A5;
+}
+
+
+/* Skeleton */
+
+.override-calendar-day-skeleton {
+    cursor: default;
+}
+
+.override-calendar-day-skeleton:hover {
+    background: var(--color-surface);
+}
+
+.override-calendar-skeleton-line,
+.override-calendar-skeleton-indicator {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-border);
+}
+
+.override-calendar-skeleton-line::after,
+.override-calendar-skeleton-indicator::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.65),
+        transparent
+    );
+
+    transform: translateX(-100%);
+    animation: override-calendar-shimmer 1.4s infinite;
+}
+
+@keyframes override-calendar-shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.skeleton-weekday {
+    width: 95px;
+    height: 13px;
+    border-radius: 4px;
+}
+
+.skeleton-status {
+    width: 125px;
+    height: 11px;
+    border-radius: 4px;
+}
+
+.override-calendar-skeleton-indicator {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+
+/* Error */
+
+.override-calendar-error {
+    padding: 24px 16px;
+    text-align: center;
+}
+
+.override-calendar-error p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.override-calendar-error button {
+    margin-top: 12px;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .override-calendar-skeleton-line::after,
+    .override-calendar-skeleton-indicator::after {
+        animation: none;
+    }
+
+    .override-calendar-day {
+        transition: none;
+    }
+}

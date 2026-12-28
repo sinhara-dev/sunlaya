@@ -1,0 +1,35 @@
+.overrides {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.overrides-header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.overrides-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.overrides-description {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+}
+
+.overrides-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.overrides-section {
+    min-width: 0;
+}
