@@ -10,7 +10,7 @@ import {
 
 // ###############################################################
 // Temporary local testing bypass. Never enable for production.
-const DEV_DASHBOARD_BYPASS = true;
+const DEV_DASHBOARD_BYPASS = false;
 
 const IS_LOCAL_DEVELOPMENT =
     location.hostname === "localhost" ||

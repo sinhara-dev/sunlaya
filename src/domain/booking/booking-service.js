@@ -1,18 +1,10 @@
-import {
-    fetchBookingsForDate
-} from "./booking-repository.js";
 
-const bookingsCache = new Map();
+import { fetchBookedSessionsForDate } from "./booking-repository.js";
 
-const ACTIVE_BOOKING_STATUSES = new Set([
-    "CONFIRMED"
-]);
+const bookedSessionsCache = new Map();
 
 function validateDate(date) {
-    if (
-        typeof date !== "string" ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(date)
-    ) {
+    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         throw new Error("Invalid booking date.");
     }
 
@@ -26,42 +18,25 @@ function validateDate(date) {
     }
 }
 
-function sortBookings(bookings) {
-    return [...bookings].sort((a, b) => {
-        return a.startTime.localeCompare(b.startTime);
-    });
-}
-
-export function isActiveBooking(booking) {
-    return ACTIVE_BOOKING_STATUSES.has(booking.status);
-}
-
-export async function getBookingsForDate(date) {
+export async function getBookedSessionsForDate(date) {
     validateDate(date);
 
-    if (bookingsCache.has(date)) {
-        return bookingsCache.get(date).map(booking => ({
-            ...booking
-        }));
+    if (bookedSessionsCache.has(date)) {
+        return bookedSessionsCache.get(date).map(session => ({ ...session }));
     }
 
-    const bookings = await fetchBookingsForDate(date);
+    const sessions = await fetchBookedSessionsForDate(date);
 
-    const sortedBookings = sortBookings(bookings);
+    bookedSessionsCache.set(date, sessions);
 
-    bookingsCache.set(date, sortedBookings);
-
-    return sortedBookings.map(booking => ({
-        ...booking
-    }));
+    return sessions.map(session => ({ ...session }));
 }
 
-export function invalidateBookingsForDate(date) {
+export function invalidateBookedSessionsForDate(date) {
     validateDate(date);
-
-    bookingsCache.delete(date);
+    bookedSessionsCache.delete(date);
 }
 
-export function clearBookingsCache() {
-    bookingsCache.clear();
+export function clearBookedSessionsCache() {
+    bookedSessionsCache.clear();
 }

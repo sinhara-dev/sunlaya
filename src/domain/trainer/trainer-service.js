@@ -1,19 +1,18 @@
-
 import {
     getActiveTrainers,
-    getTrainerById
+    getTrainerById as fetchTrainerById
 } from "./trainer-repository.js";
 
 export async function getAvailableTrainers() {
     return getActiveTrainers();
 }
 
-export async function validateActiveTrainer(trainerId) {
+export async function getTrainerById(trainerId) {
     if (typeof trainerId !== "string" || !trainerId.trim()) {
         throw new Error("A trainer must be assigned.");
     }
 
-    const trainer = await getTrainerById(trainerId.trim());
+    const trainer = await fetchTrainerById(trainerId.trim());
 
     if (!trainer) {
         throw new Error("The selected trainer does not exist.");
@@ -24,4 +23,8 @@ export async function validateActiveTrainer(trainerId) {
     }
 
     return trainer;
+}
+
+export async function validateActiveTrainer(trainerId) {
+    return getTrainerById(trainerId);
 }

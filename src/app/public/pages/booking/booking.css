@@ -1,8 +1,18 @@
+
+/* ================================================
+   Booking page
+================================================ */
+
 .booking-page {
     width: min(100% - 40px, 760px);
     margin: 0 auto;
     padding: 64px 0 80px;
 }
+
+
+/* ================================================
+   Booking introduction
+================================================ */
 
 .booking-intro {
     margin-bottom: 56px;
@@ -32,10 +42,78 @@
     line-height: 1.7;
 }
 
+
+/* ================================================
+   Calendar heading section
+================================================ */
+
+.booking-calendar-heading-section {
+    padding: 32px 24px;
+    background: #29483B;
+    color: #F4F1E8;
+}
+
+.booking-calendar-heading-section .booking-section-heading {
+    align-items: flex-start;
+    gap: 16px;
+    margin: 0;
+}
+
+.booking-calendar-heading-section .booking-step {
+    flex: 0 0 32px;
+    border-color: rgba(244, 241, 232, 0.55);
+    color: #F4F1E8;
+}
+
+.booking-calendar-heading-section .booking-section-heading h2 {
+    color: #F4F1E8;
+}
+
+.booking-calendar-heading-section .booking-section-heading p {
+    color: rgba(244, 241, 232, 0.8);
+}
+
+
+/* ================================================
+   Calendar content section
+================================================ */
+
+.booking-calendar-content-section {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 28px 24px 32px;
+    background: var(--color-background, #F4F1E8);
+}
+
+#booking-calendar {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+#booking-calendar .booking-calendar {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+}
+
+
+/* ================================================
+   General booking sections
+================================================ */
+
 .booking-section {
     padding: 32px 0;
     border-top: 1px solid var(--color-border);
 }
+
+
+/* ================================================
+   Section headings
+================================================ */
 
 .booking-section-heading {
     display: flex;
@@ -72,6 +150,20 @@
     line-height: 1.6;
 }
 
+
+/* ================================================
+   Available sessions
+================================================ */
+
+.booking-sessions-section {
+    border-top: 1px solid var(--color-border);
+}
+
+
+/* ================================================
+   Empty states
+================================================ */
+
 .booking-empty-message {
     margin: 0;
     padding: 24px;
@@ -82,9 +174,28 @@
     text-align: center;
 }
 
+
+/* ================================================
+   Booking form
+================================================ */
+
+.booking-form-section {
+    border-top: 1px solid var(--color-border);
+}
+
+
+/* ================================================
+   Booking result
+================================================ */
+
 .booking-result {
     margin-top: 24px;
 }
+
+
+/* ================================================
+   Responsive layout
+================================================ */
 
 @media (max-width: 600px) {
     .booking-page {
@@ -98,5 +209,127 @@
 
     .booking-section {
         padding: 26px 0;
+    }
+
+    .booking-calendar-heading-section {
+        padding: 26px 24px;
+    }
+
+    .booking-calendar-content-section {
+        padding: 24px 16px 28px;
+    }
+}
+
+/* Selected session summary */
+
+.booking-session-summary {
+    padding: 20px;
+    margin-bottom: 24px;
+    background: var(--color-surface, #fff);
+    border: 1px solid rgba(41, 72, 59, 0.12);
+    border-radius: 12px;
+}
+
+.booking-session-summary h3 {
+    margin: 0 0 18px;
+    color: var(--color-primary, #29483B);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.booking-summary-details {
+    display: grid;
+    gap: 12px;
+}
+
+.booking-summary-details p {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin: 0;
+}
+
+.booking-summary-details p span {
+    color: #777;
+    font-size: 0.875rem;
+}
+
+.booking-summary-details p strong {
+    color: var(--color-primary, #29483B);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: right;
+}
+
+/* Summary skeleton */
+
+.booking-summary-skeleton {
+    display: grid;
+    gap: 18px;
+    padding: 20px;
+    margin-bottom: 24px;
+    background: var(--color-surface, #fff);
+    border: 1px solid rgba(41, 72, 59, 0.12);
+    border-radius: 12px;
+}
+
+.skeleton-line {
+    height: 14px;
+    border-radius: 5px;
+    background: linear-gradient(
+        90deg,
+        #e9e8e1 25%,
+        #f5f4ef 50%,
+        #e9e8e1 75%
+    );
+    background-size: 200% 100%;
+    animation: booking-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-session-name {
+    width: 55%;
+    height: 24px;
+    margin-bottom: 4px;
+}
+
+.skeleton-trainer {
+    width: 75%;
+}
+
+.skeleton-date {
+    width: 65%;
+}
+
+.skeleton-time {
+    width: 50%;
+}
+
+.skeleton-price {
+    width: 35%;
+}
+
+@keyframes booking-shimmer {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: -100% 0;
+    }
+}
+
+.booking-error-message {
+    padding: 14px 16px;
+    color: #9b3c32;
+    background: #f9eeeb;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-line {
+        animation: none;
     }
 }
