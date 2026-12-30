@@ -133,10 +133,10 @@ export function initializeBooking(container) {
         "#booking-form-section"
     );
 
-const customerController = initializeBookingCustomer(
-    bookingFormSection,
-    handleBookingSuccess
-);
+    const customerController = initializeBookingCustomer(
+        bookingFormSection,
+        handleBookingSuccess
+    );
 
     // ----------------------------------------------
     // Handle selected date
@@ -172,9 +172,9 @@ const customerController = initializeBookingCustomer(
         });
     }
 
-function handleBookingSuccess(booking) {
-    sessionsController.markSessionBooked(booking.sessionId);
-}    
+    function handleBookingSuccess(booking) {
+        sessionsController.markSessionBooked(booking);
+    }
 
     // ----------------------------------------------
     // Initialize sessions

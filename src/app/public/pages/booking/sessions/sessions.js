@@ -8,6 +8,27 @@ import {
     renderSessionsError
 } from "./sessions-view.js";
 
+function timeToMinutes(time) {
+    const [hours, minutes] = time.split(":").map(Number);
+    return hours * 60 + minutes;
+}
+
+function sessionsOverlap(first, second) {
+    if (
+        !first.startTime ||
+        !first.endTime ||
+        !second.startTime ||
+        !second.endTime
+    ) {
+        return false;
+    }
+
+    return (
+        timeToMinutes(first.startTime) < timeToMinutes(second.endTime) &&
+        timeToMinutes(first.endTime) > timeToMinutes(second.startTime)
+    );
+}
+
 export function initializeBookingSessions(container, onSessionSelect) {
     if (!container) {
         throw new Error("Sessions container is required.");
@@ -62,10 +83,6 @@ export function initializeBookingSessions(container, onSessionSelect) {
             return;
         }
 
-        const bookedSessionIds = new Set(
-            (dateData.bookedSessions ?? []).map(session => session.id)
-        );
-
         try {
             const trainerMap = await getTrainerMap();
 
@@ -73,11 +90,25 @@ export function initializeBookingSessions(container, onSessionSelect) {
                 return;
             }
 
-            currentSessions = sessions.map(session => ({
-                ...session,
-                trainerName: trainerMap.get(session.trainerId) ?? "Unavailable",
-                isBooked: bookedSessionIds.has(session.id)
-            }));
+            const bookedSessions = dateData.bookedSessions ?? [];
+
+            currentSessions = sessions.map(session => {
+                const matchingBooking = bookedSessions.find(bookedSession =>
+                    bookedSession.id === session.id
+                );
+
+                const overlappingBooking = bookedSessions.find(bookedSession =>
+                    bookedSession.trainerId === session.trainerId &&
+                    sessionsOverlap(session, bookedSession)
+                );
+
+                return {
+                    ...session,
+                    trainerName: trainerMap.get(session.trainerId) ?? "Unavailable",
+                    isBooked: Boolean(matchingBooking),
+                    isUnavailable: Boolean(overlappingBooking)
+                };
+            });
 
             selectedSessionId = null;
 
@@ -98,29 +129,47 @@ export function initializeBookingSessions(container, onSessionSelect) {
         }
     }
 
-    function markSessionBooked(sessionId) {
-        if (destroyed || !sessionId) {
-            return false;
-        }
-
-        const session = currentSessions.find(
-            item => item.id === sessionId
-        );
-
-        if (!session || session.isBooked) {
-            return false;
-        }
-
-        session.isBooked = true;
-        selectedSessionId = null;
-
-        container.innerHTML = renderSessions({
-            sessions: currentSessions,
-            selectedSessionId
-        });
-
-        return true;
+function markSessionBooked(booking) {
+    if (
+        destroyed ||
+        !booking ||
+        booking.date !== currentDate
+    ) {
+        return false;
     }
+
+    let updated = false;
+
+    currentSessions.forEach(session => {
+        if (
+            session.trainerId !== booking.trainerId ||
+            !sessionsOverlap(session, booking)
+        ) {
+            return;
+        }
+
+        session.isUnavailable = true;
+
+        if (session.id === booking.sessionId) {
+            session.isBooked = true;
+        }
+
+        updated = true;
+    });
+
+    if (!updated) {
+        return false;
+    }
+
+    selectedSessionId = null;
+
+    container.innerHTML = renderSessions({
+        sessions: currentSessions,
+        selectedSessionId
+    });
+
+    return true;
+}
 
     function handleSessionClick(event) {
         const button = event.target.closest("[data-session-id]");
@@ -139,9 +188,14 @@ export function initializeBookingSessions(container, onSessionSelect) {
             item => item.id === sessionId
         );
 
-        if (!session || session.isBooked || !currentDate) {
-            return;
-        }
+if (
+    !session ||
+    session.isBooked ||
+    session.isUnavailable ||
+    !currentDate
+) {
+    return;
+}
 
         selectedSessionId = sessionId;
 

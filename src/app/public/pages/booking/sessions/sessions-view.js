@@ -68,7 +68,8 @@ function formatPrice(price) {
 
 function renderSessionCard(session, selectedSessionId, durationUnits) {
     const booked = session.isBooked;
-    const selected = !booked && session.id === selectedSessionId;
+    const unavailable = session.isUnavailable || booked;
+    const selected = !unavailable && session.id === selectedSessionId;
 
     const startTime = formatTime(session.startTime);
     const endTime = formatTime(session.endTime);
@@ -76,10 +77,10 @@ function renderSessionCard(session, selectedSessionId, durationUnits) {
     return `
         <button
             type="button"
-            class="booking-session-card${booked ? " is-booked" : ""}${selected ? " is-selected" : ""}"
+            class="booking-session-card${unavailable ? " is-booked" : ""}${selected ? " is-selected" : ""}"
             data-session-id="${escapeHTML(session.id)}"
             style="--session-span: ${durationUnits}"
-            ${booked ? "disabled" : ""}
+            ${unavailable ? "disabled" : ""}
             aria-pressed="${selected}"
             aria-label="${escapeHTML(session.name)}, ${escapeHTML(startTime)} to ${escapeHTML(endTime)}, ${escapeHTML(formatDuration(session))}, ${escapeHTML(session.trainerName)}, ${escapeHTML(formatPrice(session.price))}${booked ? ", booked" : selected ? ", selected" : ""}"
         >
@@ -126,9 +127,9 @@ function renderSessionCard(session, selectedSessionId, durationUnits) {
                 </span>
             </span>
 
-            ${booked ? `
+            ${unavailable ? `
                 <span class="booking-session-card__status">
-                    Booked
+                    ${booked ? "Booked" : "Unavailable"}
                 </span>
             ` : ""}
         </button>
@@ -177,16 +178,16 @@ export function renderSessions({
                 style="--session-grid-columns: ${gridColumns}"
             >
                 ${sessions.map((session, index) => {
-                    const span = equalDurations
-                        ? 1
-                        : durationUnits[index];
+        const span = equalDurations
+            ? 1
+            : durationUnits[index];
 
-                    return renderSessionCard(
-                        session,
-                        selectedSessionId,
-                        span
-                    );
-                }).join("")}
+        return renderSessionCard(
+            session,
+            selectedSessionId,
+            span
+        );
+    }).join("")}
             </div>
         </div>
     `;
