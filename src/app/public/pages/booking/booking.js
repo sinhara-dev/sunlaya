@@ -108,51 +108,59 @@ export function renderBooking() {
 
             <!-- Step 02: Available sessions -->
             <section
-                class="booking-section booking-sessions-section"
+                class="booking-sessions-section"
                 id="booking-sessions-section"
                 aria-labelledby="booking-sessions-heading"
             >
-                <div class="booking-section-heading">
-                    <span class="booking-step">02</span>
+                <div class="booking-sessions-heading-section">
+                    <div class="booking-section-heading">
+                        <span class="booking-step">02</span>
 
-                    <div>
-                        <h2 id="booking-sessions-heading">
-                            Available sessions
-                        </h2>
+                        <div>
+                            <h2 id="booking-sessions-heading">
+                                Available sessions
+                            </h2>
 
-                        <p>Select a session to continue.</p>
+                            <p>Select a session to continue.</p>
+                        </div>
                     </div>
                 </div>
 
-                <div id="booking-sessions">
-                    <p class="booking-empty-message">
-                        Select a date to view available sessions.
-                    </p>
+                <div class="booking-sessions-content-section">
+                    <div id="booking-sessions">
+                        <p class="booking-empty-message">
+                            Select a date to view available sessions.
+                        </p>
+                    </div>
                 </div>
             </section>
 
             <!-- Step 03: Customer details -->
             <section
-                class="booking-section booking-form-section"
+                class="booking-form-section"
                 id="booking-form-section"
                 hidden
                 aria-labelledby="booking-form-heading"
             >
-                <div class="booking-section-heading">
-                    <span class="booking-step">03</span>
-
-                    <div>
-                        <h2 id="booking-form-heading">
-                            Your details
-                        </h2>
-
-                        <p>Enter your details to complete the booking.</p>
+                <div class="booking-form-heading-section">
+                    <div class="booking-section-heading">
+                        <span class="booking-step">03</span>
+            
+                        <div>
+                            <h2 id="booking-form-heading">
+                                Your details
+                            </h2>
+            
+                            <p>Enter your details to complete the booking.</p>
+                        </div>
                     </div>
                 </div>
-
-                <div id="booking-selected-session"></div>
-
-                <div id="booking-form-container"></div>
+            
+                <div class="booking-form-content-section">
+                    <div id="booking-selected-session"></div>
+            
+                    <div id="booking-form-container"></div>
+                </div>
             </section>
 
             <div

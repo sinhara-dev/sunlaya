@@ -1,4 +1,3 @@
-
 /* ================================================
    Booking page
 ================================================ */
@@ -98,7 +97,7 @@
     min-width: 0;
     padding: 0;
     /* background: transparent; */
-} 
+}
 
 
 /* ================================================
@@ -155,10 +154,51 @@
    Available sessions
 ================================================ */
 
+/* ================================================
+   Available sessions
+================================================ */
+
 .booking-sessions-section {
-    border-top: 1px solid var(--color-border);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
 }
 
+/* Heading */
+
+.booking-sessions-heading-section {
+    padding: 32px 24px;
+    background: #29483B;
+    color: #F4F1E8;
+}
+
+.booking-sessions-heading-section .booking-section-heading {
+    align-items: flex-start;
+    gap: 16px;
+    margin: 0;
+}
+
+.booking-sessions-heading-section .booking-step {
+    flex: 0 0 32px;
+    border-color: rgba(244, 241, 232, 0.55);
+    color: #F4F1E8;
+}
+
+.booking-sessions-heading-section .booking-section-heading h2 {
+    color: #F4F1E8;
+}
+
+.booking-sessions-heading-section .booking-section-heading p {
+    color: rgba(244, 241, 232, 0.8);
+}
+
+/* Content */
+
+.booking-sessions-content-section {
+    padding: 28px 0 32px;
+    background: var(--color-background, #F4F1E8);
+}
 
 /* ================================================
    Empty states
@@ -179,8 +219,50 @@
    Booking form
 ================================================ */
 
+/* ================================================
+   Booking form
+================================================ */
+
 .booking-form-section {
-    border-top: 1px solid var(--color-border);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* Heading */
+
+.booking-form-heading-section {
+    padding: 32px 24px;
+    background: #29483B;
+    color: #F4F1E8;
+}
+
+.booking-form-heading-section .booking-section-heading {
+    align-items: flex-start;
+    gap: 16px;
+    margin: 0;
+}
+
+.booking-form-heading-section .booking-step {
+    flex: 0 0 32px;
+    border-color: rgba(244, 241, 232, 0.55);
+    color: #F4F1E8;
+}
+
+.booking-form-heading-section .booking-section-heading h2 {
+    color: #F4F1E8;
+}
+
+.booking-form-heading-section .booking-section-heading p {
+    color: rgba(244, 241, 232, 0.8);
+}
+
+/* Content */
+
+.booking-form-content-section {
+    padding: 28px 0 32px;
+    background: var(--color-background, #F4F1E8);
 }
 
 
@@ -217,6 +299,14 @@
 
     .booking-calendar-content-section {
         padding: 24px 0px 28px;
+    }
+
+    .booking-form-heading-section {
+        padding: 26px 24px;
+    }
+
+    .booking-form-content-section {
+        padding: 24px 0 28px;
     }
 }
 
@@ -278,12 +368,10 @@
 .skeleton-line {
     height: 14px;
     border-radius: 5px;
-    background: linear-gradient(
-        90deg,
-        #e9e8e1 25%,
-        #f5f4ef 50%,
-        #e9e8e1 75%
-    );
+    background: linear-gradient(90deg,
+            #e9e8e1 25%,
+            #f5f4ef 50%,
+            #e9e8e1 75%);
     background-size: 200% 100%;
     animation: booking-shimmer 1.4s ease-in-out infinite;
 }

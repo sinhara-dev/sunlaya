@@ -49,6 +49,15 @@ function formatDuration(session) {
     return `${remainingMinutes}m`;
 }
 
+function formatTime(time) {
+    const [hour, minute] = time.split(":").map(Number);
+
+    const period = hour >= 12 ? "PM" : "AM";
+    const displayHour = hour % 12 || 12;
+
+    return `${displayHour}:${String(minute).padStart(2, "0")} ${period}`;
+}
+
 function formatPrice(price) {
     return new Intl.NumberFormat("en-IN", {
         style: "currency",
@@ -57,17 +66,22 @@ function formatPrice(price) {
     }).format(price);
 }
 
-function renderSessionCard(session, durationUnits) {
+function renderSessionCard(session, selectedSessionId, durationUnits) {
     const booked = session.isBooked;
+    const selected = !booked && session.id === selectedSessionId;
+
+    const startTime = formatTime(session.startTime);
+    const endTime = formatTime(session.endTime);
 
     return `
         <button
             type="button"
-            class="booking-session-card${booked ? " is-booked" : ""}"
+            class="booking-session-card${booked ? " is-booked" : ""}${selected ? " is-selected" : ""}"
             data-session-id="${escapeHTML(session.id)}"
             style="--session-span: ${durationUnits}"
             ${booked ? "disabled" : ""}
-            aria-label="${escapeHTML(session.name)}, ${escapeHTML(session.startTime)} to ${escapeHTML(session.endTime)}, ${escapeHTML(formatDuration(session))}, ${escapeHTML(session.trainerName)}, ${escapeHTML(formatPrice(session.price))}${booked ? ", booked" : ""}"
+            aria-pressed="${selected}"
+            aria-label="${escapeHTML(session.name)}, ${escapeHTML(startTime)} to ${escapeHTML(endTime)}, ${escapeHTML(formatDuration(session))}, ${escapeHTML(session.trainerName)}, ${escapeHTML(formatPrice(session.price))}${booked ? ", booked" : selected ? ", selected" : ""}"
         >
             <span class="booking-session-card__name">
                 ${escapeHTML(session.name)}
@@ -81,8 +95,8 @@ function renderSessionCard(session, durationUnits) {
                         <path d="M12 7v5l3 2"></path>
                     </svg>
                     <strong>
-                        ${escapeHTML(session.startTime)}
-                        – ${escapeHTML(session.endTime)}
+                        ${escapeHTML(startTime)}
+                        – ${escapeHTML(endTime)}
                     </strong>
                 </span>
 
@@ -98,6 +112,10 @@ function renderSessionCard(session, durationUnits) {
             </span>
 
             <span class="booking-session-card__footer">
+                <strong class="booking-session-card__price">
+                    ${escapeHTML(formatPrice(session.price))}
+                </strong>
+
                 <span class="booking-session-card__trainer">
                     <svg class="booking-session-card__icon"
                          viewBox="0 0 24 24" aria-hidden="true">
@@ -106,10 +124,6 @@ function renderSessionCard(session, durationUnits) {
                     </svg>
                     <span>${escapeHTML(session.trainerName)}</span>
                 </span>
-
-                <strong class="booking-session-card__price">
-                    ${escapeHTML(formatPrice(session.price))}
-                </strong>
             </span>
 
             ${booked ? `
@@ -137,7 +151,10 @@ export function renderSessionsError(message) {
     `;
 }
 
-export function renderSessions({ sessions = [] }) {
+export function renderSessions({
+    sessions = [],
+    selectedSessionId = null
+}) {
     if (sessions.length === 0) {
         return renderSessionsEmpty(
             "No sessions are scheduled for this date."
@@ -187,7 +204,7 @@ export function renderSessions({ sessions = [] }) {
                             ? 1
                             : durationUnits[originalIndex];
 
-                        return renderSessionCard(session, span);
+                        return renderSessionCard(session, selectedSessionId, span);
                     }).join("")}
                 </div>
             </div>

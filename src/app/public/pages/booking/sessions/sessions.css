@@ -34,6 +34,8 @@
     min-height: 88px;
     padding: 10px 11px;
 
+    background: #FFFFFF;
+
     border: 1px solid rgba(41, 72, 59, 0.16);
     border-radius: 9px;
     background: var(--color-surface, #fff);
@@ -50,6 +52,31 @@
     border-color: var(--color-primary, #29483B);
     background: #faf9f4;
     
+}
+
+.booking-session-card.is-selected {
+    border: 2px solid #557B62;
+    background: #DCE8DC;
+    color: #29483B;
+}
+
+.booking-session-card.is-selected .booking-session-card__name {
+    color: #557B62;
+}
+
+.booking-session-card.is-selected .booking-session-card__time,
+.booking-session-card.is-selected .booking-session-card__price {
+    color: #29483B;
+}
+
+.booking-session-card.is-selected .booking-session-card__duration,
+.booking-session-card.is-selected .booking-session-card__trainer {
+    color: #526B59;
+}
+
+.booking-session-card.is-selected:hover {
+    border-color: #29483B;
+    background: #D3E2D3;
 }
 
 .booking-session-card:focus-visible {
@@ -125,6 +152,8 @@
 }
 
 .booking-session-card__trainer {
+    justify-content: flex-end;
+    min-width: 0;
     gap: 4px;
     overflow: hidden;
     color: #777;

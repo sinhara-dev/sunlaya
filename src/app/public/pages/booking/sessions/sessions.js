@@ -22,6 +22,7 @@ export function initializeBookingSessions(container, onSessionSelect) {
     let requestId = 0;
     let destroyed = false;
     let trainersPromise = null;
+    let selectedSessionId = null;
 
     function getTrainerMap() {
         if (!trainersPromise) {
@@ -78,8 +79,11 @@ export function initializeBookingSessions(container, onSessionSelect) {
                 isBooked: bookedSessionIds.has(session.id)
             }));
 
+            selectedSessionId = null;
+
             container.innerHTML = renderSessions({
-                sessions: currentSessions
+                sessions: currentSessions,
+                selectedSessionId
             });
         } catch (error) {
             if (destroyed || currentRequestId !== requestId) {
@@ -115,6 +119,13 @@ export function initializeBookingSessions(container, onSessionSelect) {
             return;
         }
 
+        selectedSessionId = sessionId;
+
+        container.innerHTML = renderSessions({
+            sessions: currentSessions,
+            selectedSessionId
+        });
+
         onSessionSelect({
             date: currentDate,
             session
@@ -131,6 +142,7 @@ export function initializeBookingSessions(container, onSessionSelect) {
 
         currentDate = null;
         currentSessions = [];
+        selectedSessionId = null;
 
         container.innerHTML = "";
     }
