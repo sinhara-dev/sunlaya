@@ -20,7 +20,11 @@ import {
     unloadStylesheets
 } from "../../foundation/styles/stylesheet-loader.js";
 
-import { renderHome } from "./pages/home/home.js";
+import {
+    renderHome,
+    initializeHome
+} from "./pages/home/home.js";
+
 import {
     renderLogin,
     initializeLogin
@@ -68,20 +72,21 @@ export function renderPublicPage(container, pageContent) {
 export async function initializePublic(container) {
     await loadStylesheets("public", publicStylesheets);
 
-    const cleanupNavigation = initializePublicNavigation(
-        container,
-        {
-            home: renderHome,
-            booking: renderBooking,
-            "my-bookings": renderMyBookings,
-            login: renderLogin
-        },
-        {
-            booking: initializeBooking,
-            "my-bookings": initializeMyBookings,
-            login: initializeLogin
-        }
-    );
+const cleanupNavigation = initializePublicNavigation(
+    container,
+    {
+        home: renderHome,
+        booking: renderBooking,
+        "my-bookings": renderMyBookings,
+        login: renderLogin
+    },
+    {
+        home: initializeHome,
+        booking: initializeBooking,
+        "my-bookings": initializeMyBookings,
+        login: initializeLogin
+    }
+);
 
     return () => {
         cleanupNavigation?.();

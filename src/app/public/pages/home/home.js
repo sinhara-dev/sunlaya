@@ -254,3 +254,227 @@ export function renderHome() {
         </main>
     `;
 }
+
+const ANIMATION_DISTANCE = 420;
+const HEADER_COMPACT_THRESHOLD = 40;
+
+function clamp(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+}
+
+function easeInOut(value) {
+    return value * value * (3 - 2 * value);
+}
+
+
+export function initializeHome(container) {
+    const publicSite = container.querySelector("#public-site");
+    const header = publicSite?.querySelector(".site-header");
+    const logo = header?.querySelector(".logo");
+    const source = publicSite?.querySelector(".hero .eyebrow");
+
+    if (!publicSite || !header || !logo || !source) {
+        return;
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    let animationFrame = null;
+
+    const originalVisibility = source.style.visibility;
+
+    const floating = source.cloneNode(true);
+
+    floating.removeAttribute("id");
+    floating.removeAttribute("data-i18n");
+    floating.classList.add("eyebrow-floating");
+    floating.setAttribute("aria-hidden", "true");
+
+    publicSite.appendChild(floating);
+
+    source.style.visibility = "hidden";
+
+    const sourceStyles = window.getComputedStyle(source);
+
+    floating.style.fontFamily = sourceStyles.fontFamily;
+    floating.style.fontWeight = sourceStyles.fontWeight;
+    floating.style.lineHeight = sourceStyles.lineHeight;
+    floating.style.textTransform = sourceStyles.textTransform;
+    floating.style.color = sourceStyles.color;
+    floating.style.textAlign = "left";
+    floating.style.margin = "0";
+    floating.style.visibility = "visible";
+
+    const originalFontSize = parseFloat(sourceStyles.fontSize) || 13;
+    const originalLetterSpacing =
+        parseFloat(sourceStyles.letterSpacing) || 0;
+
+    const getCSSNumber = (name, fallback) => {
+        const value = parseFloat(
+            window.getComputedStyle(header).getPropertyValue(name)
+        );
+
+        return Number.isFinite(value) ? value : fallback;
+    };
+
+    const clamp = (value, min, max) =>
+        Math.min(Math.max(value, min), max);
+
+    const easeInOut = value =>
+        value * value * (3 - 2 * value);
+
+    function updateAnimation() {
+        animationFrame = null;
+
+        const scrollY = window.scrollY;
+
+        const distance = getCSSNumber(
+            "--scroll-collapse-distance",
+            140
+        );
+
+        const progress = clamp(scrollY / distance, 0, 1);
+        const eased = easeInOut(progress);
+
+        const expandedHeader = getCSSNumber(
+            "--header-expanded-height", 82
+        );
+
+        const collapsedHeader = getCSSNumber(
+            "--header-collapsed-height", 68
+        );
+
+        const expandedLogo = getCSSNumber(
+            "--logo-expanded-size", 42
+        );
+
+        const collapsedLogo = getCSSNumber(
+            "--logo-collapsed-size", 36
+        );
+
+        const collapsedEyebrow = getCSSNumber(
+            "--eyebrow-collapsed-size", 9
+        );
+
+        const collapsedSpacing = getCSSNumber(
+            "--eyebrow-collapsed-spacing", 1
+        );
+
+        const expandedNavGap = getCSSNumber(
+            "--nav-expanded-gap", 32
+        );
+
+        const collapsedNavGap = getCSSNumber(
+            "--nav-collapsed-gap", 24
+        );
+
+        const expandedNavSize = getCSSNumber(
+            "--nav-expanded-size", 14
+        );
+
+        const collapsedNavSize = getCSSNumber(
+            "--nav-collapsed-size", 13
+        );
+
+        const interpolate = (start, end) =>
+            start + (end - start) * eased;
+
+        header.style.setProperty(
+            "--header-height",
+            `${interpolate(expandedHeader, collapsedHeader)}px`
+        );
+
+        header.style.setProperty(
+            "--logo-size",
+            `${interpolate(expandedLogo, collapsedLogo)}px`
+        );
+
+        header.style.setProperty(
+            "--nav-gap",
+            `${interpolate(expandedNavGap, collapsedNavGap)}px`
+        );
+
+        header.style.setProperty(
+            "--nav-size",
+            `${interpolate(expandedNavSize, collapsedNavSize)}px`
+        );
+
+        floating.style.fontSize =
+            `${interpolate(originalFontSize, collapsedEyebrow)}px`;
+
+        floating.style.letterSpacing =
+            `${interpolate(originalLetterSpacing, collapsedSpacing)}px`;
+
+        // Follow the original eyebrow as it scrolls naturally.
+        const range = document.createRange();
+        range.selectNodeContents(source);
+
+        const sourceRect = range.getBoundingClientRect();
+        const floatingRect = floating.getBoundingClientRect();
+        const logoRect = logo.getBoundingClientRect();
+
+        const startX =
+            sourceRect.left +
+            (sourceRect.width - floatingRect.width) / 2;
+
+        const startY = sourceRect.top;
+
+        const targetX = logoRect.left;
+
+        // Keep the subtitle beneath the logo, with a little extra gap.
+        const targetY = logoRect.bottom + 1;
+
+        const x = interpolate(startX, targetX);
+        const y = interpolate(startY, targetY);
+
+        floating.style.transform =
+            `translate3d(${x}px, ${y}px, 0)`;
+    }
+
+    function scheduleAnimation() {
+        if (animationFrame !== null) {
+            return;
+        }
+
+        animationFrame = requestAnimationFrame(updateAnimation);
+    }
+
+    window.addEventListener("scroll", scheduleAnimation, {
+        passive: true,
+        signal
+    });
+
+    window.addEventListener("resize", scheduleAnimation, {
+        passive: true,
+        signal
+    });
+
+    // Initial positioning.
+    updateAnimation();
+
+    // Recalculate after fonts finish loading.
+    document.fonts?.ready.then(scheduleAnimation);
+
+    return function cleanupHome() {
+        controller.abort();
+
+        if (animationFrame !== null) {
+            cancelAnimationFrame(animationFrame);
+        }
+
+        floating.remove();
+
+        source.style.visibility = originalVisibility;
+
+        // Restore header styles changed by the animation.
+        for (const property of [
+            "--header-height",
+            "--logo-size",
+            "--nav-gap",
+            "--nav-size"
+        ]) {
+            header.style.removeProperty(property);
+        }
+    };
+}
