@@ -543,3 +543,53 @@
         animation: none;
     }
 }
+
+
+/* Cancellation dialog actions */
+
+.booking-cancel-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: nowrap;
+}
+
+.booking-cancel-actions button {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.875rem;
+    padding: 11px 16px;
+}
+
+/* Warning-style cancellation action */
+
+.booking-cancel-actions [data-action="confirm-cancel"] {
+    background: #B86B4B;
+    border-color: #B86B4B;
+    color: #FFFFFF;
+}
+
+.booking-cancel-actions [data-action="confirm-cancel"]:hover:not(:disabled) {
+    background: #A65B3F;
+    border-color: #A65B3F;
+}
+
+/* Keep the secondary action visually quieter */
+
+.booking-cancel-actions [data-action="close-cancel-dialog"] {
+    white-space: nowrap;
+}
+
+/* Allow buttons to fit comfortably on narrow screens */
+
+@media (max-width: 420px) {
+    .booking-cancel-actions {
+        gap: 8px;
+    }
+
+    .booking-cancel-actions button {
+        font-size: 0.8rem;
+        padding: 10px 11px;
+    }
+}
