@@ -221,7 +221,8 @@ export async function fetchMonthAvailability(
 
     // Calculate availability for current and future dates.
     for (const item of dateSessions) {
-        const bookedSessions = bookedSessionsMap.get(item.date) ?? [];
+        const bookedSessions = (bookedSessionsMap.get(item.date) ?? []).
+            filter(session => session.status === "CONFIRMED");
 
         dateDataMap.set(
             item.date,

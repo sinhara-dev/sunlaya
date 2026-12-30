@@ -90,7 +90,8 @@ export function initializeBookingSessions(container, onSessionSelect) {
                 return;
             }
 
-            const bookedSessions = dateData.bookedSessions ?? [];
+            const bookedSessions = (dateData.bookedSessions ?? [])
+                .filter(session => session.status === "CONFIRMED");
 
             currentSessions = sessions.map(session => {
                 const matchingBooking = bookedSessions.find(bookedSession =>
@@ -129,47 +130,47 @@ export function initializeBookingSessions(container, onSessionSelect) {
         }
     }
 
-function markSessionBooked(booking) {
-    if (
-        destroyed ||
-        !booking ||
-        booking.date !== currentDate
-    ) {
-        return false;
-    }
-
-    let updated = false;
-
-    currentSessions.forEach(session => {
+    function markSessionBooked(booking) {
         if (
-            session.trainerId !== booking.trainerId ||
-            !sessionsOverlap(session, booking)
+            destroyed ||
+            !booking ||
+            booking.date !== currentDate
         ) {
-            return;
+            return false;
         }
 
-        session.isUnavailable = true;
+        let updated = false;
 
-        if (session.id === booking.sessionId) {
-            session.isBooked = true;
+        currentSessions.forEach(session => {
+            if (
+                session.trainerId !== booking.trainerId ||
+                !sessionsOverlap(session, booking)
+            ) {
+                return;
+            }
+
+            session.isUnavailable = true;
+
+            if (session.id === booking.sessionId) {
+                session.isBooked = true;
+            }
+
+            updated = true;
+        });
+
+        if (!updated) {
+            return false;
         }
 
-        updated = true;
-    });
+        selectedSessionId = null;
 
-    if (!updated) {
-        return false;
+        container.innerHTML = renderSessions({
+            sessions: currentSessions,
+            selectedSessionId
+        });
+
+        return true;
     }
-
-    selectedSessionId = null;
-
-    container.innerHTML = renderSessions({
-        sessions: currentSessions,
-        selectedSessionId
-    });
-
-    return true;
-}
 
     function handleSessionClick(event) {
         const button = event.target.closest("[data-session-id]");
@@ -188,14 +189,14 @@ function markSessionBooked(booking) {
             item => item.id === sessionId
         );
 
-if (
-    !session ||
-    session.isBooked ||
-    session.isUnavailable ||
-    !currentDate
-) {
-    return;
-}
+        if (
+            !session ||
+            session.isBooked ||
+            session.isUnavailable ||
+            !currentDate
+        ) {
+            return;
+        }
 
         selectedSessionId = sessionId;
 

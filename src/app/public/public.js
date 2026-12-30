@@ -26,6 +26,11 @@ import {
     initializeLogin
 } from "./pages/login/login.js";
 
+import {
+    renderMyBookings,
+    initializeMyBookings
+} from "./pages/my-bookings/my-bookings.js";
+
 const publicStylesheets = [
     "/src/app/public/public.css",
     "/src/app/public/components/header/header.css",
@@ -36,6 +41,7 @@ const publicStylesheets = [
     "/src/app/public/pages/login/login.css",
     "/src/app/public/pages/booking/sessions/sessions.css",
     "/src/app/public/pages/booking/customer/customer.css",
+    "/src/app/public/pages/my-bookings/my-bookings.css",
 ];
 
 export function renderPublicPage(container, pageContent) {
@@ -59,16 +65,6 @@ export function renderPublicPage(container, pageContent) {
     };
 }
 
-function renderMyBookingsPlaceholder() {
-    return `
-        <main class="public-placeholder">
-            <h1>My Bookings</h1>
-            <p>Your bookings will appear here.</p>
-        </main>
-    `;
-}
-
-
 export async function initializePublic(container) {
     await loadStylesheets("public", publicStylesheets);
 
@@ -77,11 +73,12 @@ export async function initializePublic(container) {
         {
             home: renderHome,
             booking: renderBooking,
-            "my-bookings": renderMyBookingsPlaceholder,
+            "my-bookings": renderMyBookings,
             login: renderLogin
         },
         {
             booking: initializeBooking,
+            "my-bookings": initializeMyBookings,
             login: initializeLogin
         }
     );

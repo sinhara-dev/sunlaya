@@ -1,6 +1,8 @@
 
 import {
     collection,
+    doc,
+    getDoc,
     getDocs,
     orderBy,
     query
@@ -22,6 +24,32 @@ export async function fetchBookedSessionsForDate(date) {
 
     return snapshot.docs.map(document => ({
         id: document.id,
-        ...document.data()
+        ...document.data(),
+        // Existing occupancy documents without status are confirmed.
+        status: document.data().status ?? "CONFIRMED"
     }));
+}
+
+export async function fetchBookedSession(date, sessionId) {
+    const occupancyRef = doc(
+        db,
+        "bookedSessions",
+        date,
+        "sessions",
+        sessionId
+    );
+
+    const snapshot = await getDoc(occupancyRef);
+
+    if (!snapshot.exists()) {
+        return null;
+    }
+
+    const data = snapshot.data();
+
+    return {
+        id: snapshot.id,
+        ...data,
+        status: data.status ?? "CONFIRMED"
+    };
 }

@@ -31,6 +31,13 @@ export function renderHeader() {
                 <span></span>
                 <span></span>
             </button>
+            
+            <button
+                type="button"
+                class="menu-overlay"
+                aria-label="Close navigation menu"
+                tabindex="-1"
+            ></button>            
 
             <nav
                 class="navigation"
@@ -41,7 +48,7 @@ export function renderHeader() {
                 <a href="/#about">About</a>
                 <a href="/#programs">Programs</a>
                 <a href="/#booking">Contact</a>
-
+                <a href="/my-bookings">My Bookings</a>
                 <a href="/login" class="nav-cta">
                     Staff Login
                 </a>
@@ -154,6 +161,7 @@ export function initializeHeader(container) {
     const menuButton = header.querySelector(".menu-button");
     const navigation = header.querySelector(".navigation");
     const installButton = header.querySelector(INSTALL_BUTTON_SELECTOR);
+    const menuOverlay = header.querySelector(".menu-overlay");
 
     if (!menuButton || !navigation) {
         throw new Error("Public header navigation elements are missing.");
@@ -179,6 +187,7 @@ export function initializeHeader(container) {
     }
 
     menuButton.addEventListener("click", toggleMenu, { signal });
+    menuOverlay?.addEventListener("click", closeMenu, { signal });
 
     navigation.addEventListener("click", event => {
         if (event.target.closest("a")) {

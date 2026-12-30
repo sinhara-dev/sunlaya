@@ -221,6 +221,8 @@ export function initializeBookingCustomer(
                 endTime: booking.endTime,
                 price: booking.price,
                 customerName: customer.name,
+                customerPhone: customer.phone,
+                place: customer.place,
                 createdAt: booking.createdAt
             });
 

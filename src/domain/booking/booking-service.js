@@ -8,7 +8,8 @@ import {
 import { db } from "../../foundation/firebase/firebase.js";
 
 import {
-    fetchBookedSessionsForDate
+    fetchBookedSessionsForDate,
+    fetchBookedSession
 } from "./booking-repository.js";
 
 const bookedSessionsCache = new Map();
@@ -104,7 +105,8 @@ export async function createBooking({ date, session, customer }) {
         bookingId,
         trainerId: session.trainerId,
         startTime: session.startTime,
-        endTime: session.endTime
+        endTime: session.endTime,
+        status: "CONFIRMED"
     };
 
     await runTransaction(db, async transaction => {
@@ -149,6 +151,18 @@ export async function getBookedSessionsForDate(date) {
     bookedSessionsCache.set(date, sessions);
 
     return sessions.map(session => ({ ...session }));
+}
+
+export async function getBookedSession(date, sessionId) {
+    validateDate(date);
+
+    if (typeof sessionId !== "string" || !sessionId) {
+        throw new Error("Invalid session ID.");
+    }
+
+    const session = await fetchBookedSession(date, sessionId);
+
+    return session;
 }
 
 export function invalidateBookedSessionsForDate(date) {

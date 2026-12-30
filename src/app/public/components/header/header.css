@@ -174,7 +174,14 @@
     display: none;
 }
 
-/* Mobile navigation */
+
+/* =========================================
+   MOBILE NAVIGATION DRAWER
+========================================= */
+
+#public-site .menu-overlay {
+    display: none;
+}
 
 @media (max-width: 767px) {
     #public-site .site-header {
@@ -187,6 +194,9 @@
     }
 
     #public-site .menu-button {
+        position: relative;
+        z-index: 1003;
+
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -208,51 +218,143 @@
 
         background: var(--color-green);
 
-        transition: var(--transition);
+        transition:
+            transform 0.3s ease,
+            opacity 0.3s ease,
+            background 0.3s ease;
     }
 
-    #public-site .navigation {
-        position: absolute;
+    #public-site .site-header.menu-open .menu-button span {
+        background: var(--color-ivory);
+    }
 
-        top: var(--header-height, var(--header-expanded-height));
-        left: 0;
+    #public-site .site-header.menu-open .menu-button span:first-child {
+        transform: translateY(9px) rotate(45deg);
+    }
+
+    #public-site .site-header.menu-open .menu-button span:nth-child(2) {
+        opacity: 0;
+    }
+
+    #public-site .site-header.menu-open .menu-button span:last-child {
+        transform: translateY(-9px) rotate(-45deg);
+    }
+
+    /* Background overlay */
+
+    #public-site .menu-overlay {
+        display: block;
+
+        position: fixed;
+        inset: 0;
+
+        z-index: 1001;
 
         width: 100%;
+        height: 100%;
+
+        padding: 0;
+        border: none;
+
+        background: rgba(15, 25, 19, 0.55);
+
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+
+        transition:
+            opacity 0.3s ease,
+            visibility 0.3s ease;
+    }
+
+    #public-site .site-header.menu-open .menu-overlay {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    /* Drawer */
+
+    #public-site .navigation {
+        position: fixed;
+
+        top: var(--header-height, var(--header-expanded-height));
+        right: 0;
+        left: auto;
+
+        z-index: 1002;
+
+        width: min(82vw, 380px);
+        height: calc(100dvh - var(--header-height, var(--header-expanded-height)));
 
         display: flex;
         flex-direction: column;
         align-items: stretch;
         gap: 0;
 
-        padding: 10px 24px 25px;
+        overflow-y: auto;
 
-        background: var(--color-ivory);
+        padding: 30px 28px;
 
-        border-top: 1px solid #E7E5DB;
+        background: var(--color-green);
+        color: var(--color-ivory);
 
-        opacity: 0;
+        border: none;
+
+        opacity: 1;
         visibility: hidden;
+        pointer-events: none;
 
-        transform: translateY(-10px);
+        transform: translateX(100%);
 
-        transition: var(--transition);
-    }
-
-    #public-site .navigation a {
-        padding: 13px 5px;
-        border-bottom: 1px solid #E7E5DB;
-    }
-
-    #public-site .navigation .nav-cta {
-        margin-top: 14px;
-        text-align: center;
-        border-bottom: none;
+        transition:
+            transform 0.35s ease,
+            visibility 0s linear 0.35s;
     }
 
     #public-site .site-header.menu-open .navigation {
-        opacity: 1;
         visibility: visible;
-        transform: translateY(0);
+        pointer-events: auto;
+
+        transform: translateX(0);
+
+        transition:
+            transform 0.35s ease,
+            visibility 0s;
+    }
+
+    #public-site .navigation a:not(.nav-cta) {
+        padding: 17px 4px;
+
+        color: var(--color-ivory);
+
+        border-bottom: 1px solid rgba(244, 241, 232, 0.18);
+
+        font-size: 16px;
+        font-weight: 400;
+    }
+
+    #public-site .navigation a:not(.nav-cta):hover {
+        color: var(--color-sage);
+    }
+
+    #public-site .navigation .nav-cta {
+        margin-top: 24px;
+        padding: 13px 20px;
+
+        background: var(--color-ivory);
+        color: var(--color-green);
+
+        text-align: center;
+        border-radius: var(--radius-pill);
+    }
+
+    #public-site .navigation .install-app-button {
+        margin-top: 20px;
+
+        border-color: rgba(244, 241, 232, 0.4);
+
+        color: var(--color-ivory);
     }
 
     #public-site .menu-button:focus-visible {
