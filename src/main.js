@@ -158,6 +158,8 @@ async function initializePublicApplication() {
     );
 
     initializePublic(app);
+
+    
 }
 
 retryButton?.addEventListener("click", () => {

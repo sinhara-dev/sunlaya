@@ -104,7 +104,7 @@ export function renderBookingSuccess({ sessionName, date }) {
                 </svg>
             </div>
 
-            <h3>Booking confirmed</h3>
+            <h3 data-i18n="bookingConfirmrd">Booking confirmed</h3>
 
             <p>
                 Your booking for
@@ -112,7 +112,7 @@ export function renderBookingSuccess({ sessionName, date }) {
                 on ${escapeHTML(date)} has been successfully completed.
             </p>
 
-            <p class="customer-success-note">
+            <p class="customer-success-note" data-i18n="customerSuccessNote">
                 Keep this device's browser data to retain access to
                 your booking details.
             </p>

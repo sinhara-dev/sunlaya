@@ -102,9 +102,9 @@ function formatPrice(price) {
 function renderEmptyState() {
     return `
         <div class="my-bookings-empty">
-            <h2>No bookings yet</h2>
+            <h2 data-i18n="noBookingsYet">No bookings yet</h2>
 
-            <p>
+            <p data-i18n="bookingsWillAppearHere">
                 Your appointments will appear here once
                 you make a booking.
             </p>
@@ -304,9 +304,9 @@ export function renderMyBookings() {
                     SUNLAYA · APPOINTMENTS
                 </span>
 
-                <h1>My Bookings</h1>
+                <h1 data-i18n="myBookings">My Bookings</h1>
 
-                <p>
+                <p data-i18n="manageAppointments">
                     View and manage your training appointments.
                 </p>
             </section>

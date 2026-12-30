@@ -50,7 +50,7 @@ export function renderCustomerForm() {
         <form id="customer-booking-form" novalidate>
 
             <div class="customer-form-field">
-                <label for="customer-name">Your name</label>
+                <label for="customer-name" data-i18n="fullName">Your name</label>
 
                 <input
                     type="text"
@@ -68,7 +68,7 @@ export function renderCustomerForm() {
             </div>
 
             <div class="customer-form-field">
-                <label for="customer-phone">Phone number</label>
+                <label for="customer-phone" data-i18n="mobileNumber">Phone number</label>
 
                 <input
                     type="tel"
@@ -82,7 +82,7 @@ export function renderCustomerForm() {
                     required
                 >
 
-                <span class="customer-field-hint">
+                <span class="customer-field-hint" data-i18n="mobileHint">
                     Enter your 10-digit mobile number without country code.
                 </span>
 
@@ -91,7 +91,7 @@ export function renderCustomerForm() {
             </div>
 
             <div class="customer-form-field">
-                <label for="customer-place">Place</label>
+                <label for="customer-place" data-i18n="place">Place</label>
 
                 <input
                     type="text"

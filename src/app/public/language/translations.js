@@ -2,10 +2,10 @@ export const translations = {
     en: {
         pageTitle: "Sunlaya | Mind Power Training Center",
         logo: "SUNLAYA",
-        
+
         journeyTowardsBetterYouTitle: "A journey towards a better you.",
         journeyTowardsBetterYouDescription: " Discover your potential. Create positive change.",
-        
+
         calmerSpageToGroTitle: "A calmer space to grow.",
         calmerSpageToGroDescription: "Personalized coaching and guidance for a more balanced, fulfilling life.",
 
@@ -55,26 +55,37 @@ export const translations = {
         journeyBeginsHereHeading: "TAKE THE FIRST STEP",
         journeyBeginsHereTitle: "Your journey begins here.",
         journeyBeginsHereDescription:
-            "Take a step towards meaningful personal growth.",  
+            "Take a step towards meaningful personal growth.",
 
         learnMore: "Learn more",
         bookSessionTitle: "Book a Session",
-        bookSessionDescription: "Choose a convenient date and explore the sessions available at Sunlaya.",
-        chooseADate: "Choose a date",
+        bookSessionDescription: "Choose a date and find a session that works for you.",
+        chooseADate: "Select a date",
         availableSessions: "Available sessions",
+        selectSesseionToContinue: "Select a session to continue.",
         yourDetails: "Your details",
-        selectDateToExploreSessions: "Select a date from the calendar to explore available sessions.",
+        enterDetailsToCompleteBookings: "Enter your details to complete the booking.",
+        selectDateToExploreSessions: "Choose an available date from the calendar.",
+        selectDateViewSessions: "Select a date to view available sessions.",
         noSessionsForThisDate: "There are no sessions scheduled for this date.",
-        fullName: "Full Name",
-        mobileNumber: "Mobile Number",
+        fullName: "Your Name",
+        mobileNumber: "Phone Number",
+        mobileHint: "Enter your 10-digit mobile number without country code.",
         place: "Place",
+        bookingConfirmrd: "Booking confirmed",
+        customerSuccessNote: "Keep this device's browser data to retain access to your booking details.",
+
+        noBookingsYet:"No bookings yet",
+        bookingsWillAppearHere:"Your appointments will appear here once you make a booking.",
+        myBookings:"My Bookings",
+        manageAppointments:"View and manage your training appointments.",
     },
 
     ml: {
         pageTitle: "സുൻലയ | മൈൻഡ് പവർ ട്രെയിനിംഗ് സെന്റർ",
         logo: "സുൻലയ",
 
-        journeyTowardsBetterYouTitle: "നിങ്ങളെ കൂടുതൽ മെച്ചപ്പെടുത്തുന്നതിലേക്കുള്ള ഒരു യാത്ര",
+        journeyTowardsBetterYouTitle: "നല്ലൊരു നാളേക്കായുള്ള യാത്ര",
         journeyTowardsBetterYouDescription: "നിങ്ങളുടെ കഴിവുകൾ കണ്ടെത്തൂ. ക്രിയാത്മകമായ മാറ്റം സൃഷ്ടിക്കൂ.",
 
         calmerSpageToGroTitle: "വളരാൻ കൂടുതൽ ശാന്തമായ ഒരിടം.",
@@ -123,20 +134,32 @@ export const translations = {
         programSocialDescription:
             "മറ്റ് സാമൂഹ്യ ആത്മീയ വിഷയങ്ങളിൽ പരിശുദ്ധി നേടാൻ",
 
-        journeyBeginsHereHeading: "TAKE THE FIRST STEP",
-        journeyBeginsHereTitle: "നിങ്ങളുടെ മാറ്റം ഇവിടെ തുടങ്ങുന്നു.",
-        journeyBeginsHereDescription:"അർത്ഥവത്തായ വ്യക്തിഗത വളർച്ചയിലേക്ക് ചുവടുവെക്കൂ.",  
+        journeyBeginsHereHeading: "ആദ്യ ചുവട് വയ്ക്കാം",
+        journeyBeginsHereTitle: "നിങ്ങളുടെ യാത്ര ഇവിടെ തുടങ്ങുന്നു.",
+        journeyBeginsHereDescription:
+            "അർത്ഥവത്തായ വ്യക്തിഗത വളർച്ചയിലേക്കുള്ള ആദ്യ കാൽവെയ്പ്പ്.",
 
         learnMore: "കൂടുതൽ അറിയാം",
         bookSessionTitle: "സെഷൻ ബുക്ക് ചെയ്യാം",
-        bookSessionDescription: "സൗകര്യപ്രദമായ ഒരു തീയതി തിരഞ്ഞെടുത്ത്, സുൻലയയിൽ ലഭ്യമായ സെഷനുകൾ പരിശോധിക്കുക.",
+        bookSessionDescription: "നിങ്ങൾക്ക് അനുയോജ്യമായ തീയതി തിരഞ്ഞെടുത്ത് ഒരു സെഷൻ കണ്ടെത്തൂ.",
         chooseADate: "തീയതി തിരഞ്ഞെടുക്കുക",
         availableSessions: "ലഭ്യമായ സെഷനുകൾ",
-        yourDetails: "നിങ്ങളുടെ വിശദാംശങ്ങൾ",
-        selectDateToExploreSessions: "ലഭ്യമായ സെഷനുകൾ പരിശോധിക്കാൻ കലണ്ടറിൽ നിന്ന് ഒരു തീയതി തിരഞ്ഞെടുക്കുക.",
-        noSessionsForThisDate: "ഈ തീയതിയിൽ സെഷനുകളൊന്നും നിശ്ചയിച്ചിട്ടില്ല.",
+        selectSesseionToContinue: "തുടരാൻ ഒരു സെഷൻ തിരഞ്ഞെടുക്കുക.",
+        yourDetails: "നിങ്ങളുടെ വിവരങ്ങൾ",
+        enterDetailsToCompleteBookings: "ബുക്കിംഗ് പൂർത്തിയാക്കാൻ നിങ്ങളുടെ വിവരങ്ങൾ നൽകുക.",
+        selectDateToExploreSessions: "കലണ്ടറിൽ നിന്ന് ലഭ്യമായ ഒരു തീയതി തിരഞ്ഞെടുക്കുക.",
+        selectDateViewSessions: "ലഭ്യമായ സെഷനുകൾ കാണാൻ ഒരു തീയതി തിരഞ്ഞെടുക്കുക.",
+        noSessionsForThisDate: "ഈ തീയതിയിൽ സെഷനുകൾ ഒന്നുമില്ല.",
         fullName: "പേര്",
-        mobileNumber: "മൊബൈൽ നമ്പർ",
+        mobileNumber: "ഫോൺ നമ്പർ",
+        mobileHint: "കൺട്രി കോഡ് ഇല്ലാതെ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.",
         place: "സ്ഥലം",
+        bookingConfirmrd: "ബുക്കിംഗ് സ്ഥിരീകരിച്ചു",
+        customerSuccessNote: "ബുക്കിംഗ് വിവരങ്ങൾ കാണാൻ ഈ ബ്രൗസറിലെ ഡാറ്റ മായ്ക്കാതെ സൂക്ഷിക്കുക.",
+
+        noBookingsYet: "ബുക്കിംഗുകൾ ഒന്നുമില്ല",
+        bookingsWillAppearHere: "ബുക്കിംഗ് പൂർത്തിയാക്കിയാൽ നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റുകൾ ഇവിടെ കാണാം.",
+        myBookings: "എന്റെ ബുക്കിംഗുകൾ",
+        manageAppointments: "അപ്പോയിന്റ്മെന്റുകൾ കാണാനും നിയന്ത്രിക്കാനും.",
     }
 };

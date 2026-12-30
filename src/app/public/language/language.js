@@ -2,7 +2,7 @@
 import { translations } from "./translations.js";
 
 const STORAGE_KEY = "sunlaya_language";
-const DEFAULT_LANGUAGE = "ml";
+const DEFAULT_LANGUAGE = "en";
 const SUPPORTED_LANGUAGES = ["ml", "en"];
 
 function getSavedLanguage() {

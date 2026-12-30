@@ -17,9 +17,9 @@ export function renderBooking() {
             <section class="booking-intro">
                 <span class="booking-eyebrow">SUNLAYA · APPOINTMENTS</span>
 
-                <h1>Book a Session</h1>
+                <h1 data-i18n="bookSessionTitle">Book a Session</h1>
 
-                <p>
+                <p data-i18n="bookSessionDescription">
                     Choose a date and find a session that works for you.
                 </p>
             </section>
@@ -33,11 +33,11 @@ export function renderBooking() {
                     <span class="booking-step">01</span>
 
                     <div>
-                        <h2 id="booking-calendar-heading">
+                        <h2 id="booking-calendar-heading" data-i18n="chooseADate">
                             Select a date
                         </h2>
 
-                        <p>Choose an available date from the calendar.</p>
+                        <p data-i18n="selectDateToExploreSessions">Choose an available date from the calendar.</p>
                     </div>
                 </div>
             </section>
@@ -61,18 +61,18 @@ export function renderBooking() {
                         <span class="booking-step">02</span>
 
                         <div>
-                            <h2 id="booking-sessions-heading">
+                            <h2 id="booking-sessions-heading" data-i18n="availableSessions">
                                 Available sessions
                             </h2>
 
-                            <p>Select a session to continue.</p>
+                            <p data-i18n="selectSesseionToContinue">Select a session to continue.</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="booking-sessions-content-section">
                     <div id="booking-sessions">
-                        <p class="booking-empty-message">
+                        <p class="booking-empty-message" data-i18n="selectDateViewSessions">
                             Select a date to view available sessions.
                         </p>
                     </div>
@@ -91,11 +91,11 @@ export function renderBooking() {
                         <span class="booking-step">03</span>
 
                         <div>
-                            <h2 id="booking-form-heading">
+                            <h2 id="booking-form-heading" data-i18n="yourDetails">
                                 Your details
                             </h2>
 
-                            <p>Enter your details to complete the booking.</p>
+                            <p data-i18n="enterDetailsToCompleteBookings">Enter your details to complete the booking.</p>
                         </div>
                     </div>
                 </div>

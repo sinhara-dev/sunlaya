@@ -255,17 +255,6 @@ export function renderHome() {
     `;
 }
 
-const ANIMATION_DISTANCE = 420;
-const HEADER_COMPACT_THRESHOLD = 40;
-
-function clamp(value, min, max) {
-    return Math.min(Math.max(value, min), max);
-}
-
-function easeInOut(value) {
-    return value * value * (3 - 2 * value);
-}
-
 
 export function initializeHome(container) {
     const publicSite = container.querySelector("#public-site");

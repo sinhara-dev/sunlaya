@@ -365,7 +365,7 @@ export function renderCalendar({
 export function renderCalendarError() {
     return `
         <div class="booking-calendar-error" role="alert">
-            <p>
+            <p data-i18n="">
                 We couldn't load the calendar availability.
                 Please try again.
             </p>
@@ -373,6 +373,7 @@ export function renderCalendarError() {
             <button
                 type="button"
                 data-action="retry"
+                data-i18n=""
             >
                 Try Again
             </button>

@@ -146,7 +146,7 @@ export function renderSessionsEmpty(message) {
 
 export function renderSessionsError(message) {
     return `
-        <p class="booking-error-message">
+        <p class="booking-error-message" data-i18n="">
             ${escapeHTML(message)}
         </p>
     `;
