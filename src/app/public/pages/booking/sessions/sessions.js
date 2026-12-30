@@ -1,9 +1,12 @@
+import {
+    getAvailableTrainers
+} from "../../../../../domain/trainer/trainer-service.js";
 
 import {
     renderSessions,
-    renderSessionsEmpty
+    renderSessionsEmpty,
+    renderSessionsError
 } from "./sessions-view.js";
-
 
 export function initializeBookingSessions(container, onSessionSelect) {
     if (!container) {
@@ -16,50 +19,89 @@ export function initializeBookingSessions(container, onSessionSelect) {
 
     let currentDate = null;
     let currentSessions = [];
+    let requestId = 0;
+    let destroyed = false;
+    let trainersPromise = null;
 
+    function getTrainerMap() {
+        if (!trainersPromise) {
+            trainersPromise = getAvailableTrainers()
+                .then(trainers => new Map(
+                    trainers.map(trainer => [trainer.id, trainer.name])
+                ))
+                .catch(error => {
+                    trainersPromise = null;
+                    throw error;
+                });
+        }
 
-    // ----------------------------------------------
-    // Render selected date sessions
-    // ----------------------------------------------
+        return trainersPromise;
+    }
 
-    function showDate(date, dateData) {
+    async function showDate(date, dateData) {
+        const currentRequestId = ++requestId;
+
         currentDate = date;
+        currentSessions = [];
 
         if (!dateData) {
-            currentSessions = [];
             container.innerHTML = renderSessionsEmpty(
                 "Session information is unavailable. Please select another date."
             );
             return;
         }
 
-        const sessions = dateData.sessions ?? [];
-        const bookedSessions = dateData.bookedSessions ?? [];
+        const sessions = (dateData.sessions ?? [])
+            .filter(session => session.status === "ACTIVE");
 
-        currentSessions = sessions
-            .filter(session => session.status === "ACTIVE")
-            .map(session => ({
+        if (sessions.length === 0) {
+            container.innerHTML = renderSessionsEmpty(
+                "No sessions are scheduled for this date."
+            );
+            return;
+        }
+
+        const bookedSessionIds = new Set(
+            (dateData.bookedSessions ?? []).map(session => session.id)
+        );
+
+        try {
+            const trainerMap = await getTrainerMap();
+
+            if (destroyed || currentRequestId !== requestId) {
+                return;
+            }
+
+            currentSessions = sessions.map(session => ({
                 ...session,
-                isBooked: bookedSessions.some(
-                    bookedSession => bookedSession.id === session.id
-                )
+                trainerName: trainerMap.get(session.trainerId) ?? "Unavailable",
+                isBooked: bookedSessionIds.has(session.id)
             }));
 
-        container.innerHTML = renderSessions({
-            date,
-            sessions: currentSessions
-        });
+            container.innerHTML = renderSessions({
+                sessions: currentSessions
+            });
+        } catch (error) {
+            if (destroyed || currentRequestId !== requestId) {
+                return;
+            }
+
+            console.error("Failed to load session trainers:", error);
+
+            container.innerHTML = renderSessionsError(
+                "Unable to load session details. Please try again."
+            );
+        }
     }
-
-
-    // ----------------------------------------------
-    // Session selection
-    // ----------------------------------------------
 
     function handleSessionClick(event) {
         const button = event.target.closest("[data-session-id]");
 
-        if (!button || !container.contains(button) || button.disabled) {
+        if (
+            !button ||
+            !container.contains(button) ||
+            button.disabled
+        ) {
             return;
         }
 
@@ -79,26 +121,19 @@ export function initializeBookingSessions(container, onSessionSelect) {
         });
     }
 
-
-    // ----------------------------------------------
-    // Initialization
-    // ----------------------------------------------
-
     container.addEventListener("click", handleSessionClick);
 
-
-    // ----------------------------------------------
-    // Cleanup
-    // ----------------------------------------------
-
     function cleanup() {
+        destroyed = true;
+        requestId++;
+
         container.removeEventListener("click", handleSessionClick);
 
         currentDate = null;
         currentSessions = [];
+
         container.innerHTML = "";
     }
-
 
     return {
         showDate,

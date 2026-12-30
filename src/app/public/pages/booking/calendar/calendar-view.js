@@ -81,9 +81,10 @@ function renderWeekdays() {
 // Individual date cell
 // --------------------------------------------------
 
-function renderCalendarDay(day, dateData, today, selectedDate) {
+function renderCalendarDay(day, dateData, today, selectedDate, maxDate) {
     const date = dateData.date;
     const isPast = date < today;
+    const isBeyondRange = date > maxDate;
     const isToday = date === today;
     const isSelected = date === selectedDate;
 
@@ -94,7 +95,8 @@ function renderCalendarDay(day, dateData, today, selectedDate) {
         `booking-calendar-day--${availability.toLowerCase()}`,
         isToday ? "booking-calendar-day--today" : "",
         isSelected ? "booking-calendar-day--selected" : "",
-        isPast ? "booking-calendar-day--past" : ""
+        isPast ? "booking-calendar-day--past" : "",
+        isBeyondRange ? "booking-calendar-day--beyond-range" : ""
     ].filter(Boolean).join(" ");
 
     const availabilityLabel =
@@ -109,14 +111,20 @@ function renderCalendarDay(day, dateData, today, selectedDate) {
         year: "numeric"
     }).format(dateObject);
 
+    const disabled = isPast || isBeyondRange;
+
+    const rangeLabel = isBeyondRange
+        ? "Outside the booking window"
+        : availabilityLabel;
+
     return `
         <button
             type="button"
             class="${classes}"
             data-date="${date}"
-            aria-label="${fullDate}. ${availabilityLabel}"
+            aria-label="${fullDate}. ${rangeLabel}"
             aria-pressed="${isSelected}"
-            ${isPast ? "disabled" : ""}
+            ${disabled ? "disabled" : ""}
         >
             <span class="booking-calendar-day-number">
                 ${day}
@@ -140,14 +148,12 @@ function renderCalendarGrid(
     month,
     dateDataMap,
     today,
-    selectedDate
+    selectedDate,
+    maxDate
 ) {
     const firstDay = getMonthStart(year, month);
 
-    // JavaScript uses Sunday = 0.
-    // Convert to Monday = 0.
     const leadingEmptyDays = (firstDay.getDay() + 6) % 7;
-
     const daysInMonth = getDaysInMonth(year, month);
 
     const cells = [];
@@ -169,8 +175,6 @@ function renderCalendarGrid(
         const dateData = dateDataMap.get(date);
 
         if (!dateData) {
-            // Missing availability data should not produce
-            // an incorrectly selectable date.
             cells.push(`
                 <div
                     class="booking-calendar-day booking-calendar-day--empty"
@@ -186,7 +190,8 @@ function renderCalendarGrid(
                 day,
                 dateData,
                 today,
-                selectedDate
+                selectedDate,
+                maxDate
             )
         );
     }
@@ -199,13 +204,41 @@ function renderCalendarGrid(
 // Loading state
 // --------------------------------------------------
 
-function renderLoadingState() {
+function renderLoadingState(year, month) {
+    const firstDay = getMonthStart(year, month);
+    const leadingEmptyDays = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = getDaysInMonth(year, month);
+
+    const cellCount = Math.max(
+        35,
+        Math.ceil((leadingEmptyDays + daysInMonth) / 7) * 7
+    );
+
+    const skeletonDays = Array.from(
+        { length: cellCount },
+        () => `
+            <div class="booking-calendar-skeleton-day">
+                <span></span>
+                <i></i>
+            </div>
+        `
+    ).join("");
+
     return `
-        <div class="booking-calendar-message" role="status">
-            <span class="booking-calendar-loading-indicator"
-                aria-hidden="true"
-            ></span>
-            <span>Loading availability...</span>
+        <div class="booking-calendar-loading" role="status"
+             aria-label="Loading calendar availability">
+
+            <div class="booking-calendar-weekdays">
+                ${renderWeekdays()}
+            </div>
+
+            <div class="booking-calendar-grid">
+                ${skeletonDays}
+            </div>
+
+            <span class="booking-calendar-sr-only">
+                Loading availability...
+            </span>
         </div>
     `;
 }
@@ -255,13 +288,16 @@ export function renderCalendar({
     month,
     dateDataMap = new Map(),
     today,
+    maxDate,
     selectedDate = null,
-    loading = false
+    loading = false,
+    canGoPrevious = true,
+    canGoNext = true
 }) {
     const monthName = MONTHS[month];
 
     const calendarContent = loading
-        ? renderLoadingState()
+        ? renderLoadingState(year, month)
         : `
             <div class="booking-calendar-weekdays">
                 ${renderWeekdays()}
@@ -273,7 +309,8 @@ export function renderCalendar({
                     month,
                     dateDataMap,
                     today,
-                    selectedDate
+                    selectedDate,
+                    maxDate
                 )}
             </div>
 
@@ -289,6 +326,7 @@ export function renderCalendar({
                     class="booking-calendar-nav-button"
                     data-action="previous-month"
                     aria-label="Previous month"
+                    ${canGoPrevious ? "" : "disabled"}
                 >
                     <span aria-hidden="true">&larr;</span>
                 </button>
@@ -305,6 +343,7 @@ export function renderCalendar({
                     class="booking-calendar-nav-button"
                     data-action="next-month"
                     aria-label="Next month"
+                    ${canGoNext ? "" : "disabled"}
                 >
                     <span aria-hidden="true">&rarr;</span>
                 </button>

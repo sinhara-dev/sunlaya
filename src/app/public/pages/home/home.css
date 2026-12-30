@@ -251,6 +251,13 @@
    4. BOOKING CTA SECTION
 ========================================= */
 
+#public-site .booking-calendar-heading-section h2 {
+    color: var(--color-ivory);
+
+    font-size: clamp(40px, 5vw, 54px);
+    margin-bottom: 18px;
+}
+
 #public-site .booking-section {
     padding: 80px var(--page-padding);
 
