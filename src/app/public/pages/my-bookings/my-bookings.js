@@ -1,4 +1,3 @@
-
 import {
     getBookedSession
 } from "../../../../domain/booking/booking-service.js";
@@ -8,7 +7,8 @@ import {
 } from "../../../../domain/trainer/trainer-service.js";
 
 import {
-    readLocalBookings
+    readLocalBookings,
+    saveLocalBookings
 } from "./my-bookings-storage.js";
 
 import {
@@ -37,52 +37,80 @@ export function initializeMyBookings(container) {
     let bookings = [];
     let destroyed = false;
 
+    function handleBookingCancelled(cancelledBooking) {
+        bookings = bookings.map(booking =>
+            booking.bookingId === cancelledBooking.bookingId
+                ? {
+                    ...booking,
+                    status: "CANCELLED"
+                }
+                : booking
+        );
+
+        saveLocalBookings(bookings);
+
+        renderBookings(listContainer, bookings);
+    }
+
     const cleanupCancellation = initializeBookingCancellation({
         page,
         overlay,
-        getBookings: () => bookings
+        getBookings: () => bookings,
+        onBookingCancelled: handleBookingCancelled
     });
 
     async function loadBookingDetails() {
         const results = await Promise.all(
             bookings.map(async booking => {
+                const isCancelled = booking.status === "CANCELLED";
+
                 const [occupancyResult, trainerResult] =
                     await Promise.allSettled([
-                        getBookedSession(
-                            booking.date,
-                            booking.sessionId
-                        ),
+                        isCancelled
+                            ? Promise.resolve(null)
+                            : getBookedSession(
+                                booking.date,
+                                booking.sessionId
+                            ),
+
                         getTrainerById(booking.trainerId)
                     ]);
 
                 if (destroyed) return null;
 
-                let status = "UNVERIFIED";
+                // Preserve locally stored cancellation status.
+                let status = isCancelled
+                    ? "CANCELLED"
+                    : "UNVERIFIED";
+
                 let trainerName = null;
 
-                if (occupancyResult.status === "fulfilled") {
-                    const occupancy = occupancyResult.value;
-
-                    if (
-                        occupancy &&
-                        occupancy.bookingId === booking.bookingId
-                    ) {
-                        const occupancyStatus =
-                            occupancy.status ?? "CONFIRMED";
+                // Verify only confirmed bookings.
+                if (!isCancelled) {
+                    if (occupancyResult.status === "fulfilled") {
+                        const occupancy = occupancyResult.value;
 
                         if (
-                            ["CONFIRMED", "CANCELLED"]
-                                .includes(occupancyStatus)
+                            occupancy &&
+                            occupancy.bookingId === booking.bookingId
                         ) {
-                            status = occupancyStatus;
+                            const occupancyStatus =
+                                occupancy.status ?? "CONFIRMED";
+
+                            if (
+                                ["CONFIRMED", "CANCELLED"]
+                                    .includes(occupancyStatus)
+                            ) {
+                                status = occupancyStatus;
+                            }
                         }
+                    } else {
+                        console.error(
+                            "Unable to verify booking status:",
+                            booking.bookingId,
+                            occupancyResult.reason
+                        );
                     }
-                } else {
-                    console.error(
-                        "Unable to verify booking status:",
-                        booking.bookingId,
-                        occupancyResult.reason
-                    );
                 }
 
                 if (trainerResult.status === "fulfilled") {
@@ -109,15 +137,23 @@ export function initializeMyBookings(container) {
 
         bookings = results.filter(Boolean);
 
+        // Persist the latest verified statuses.
+        saveLocalBookings(bookings);
+
         renderBookings(listContainer, bookings);
     }
 
     // Render immediately from localStorage.
     bookings = readLocalBookings().map(booking => ({
         ...booking,
-        status: "LOADING",
+        status: booking.status === "CANCELLED"
+            ? "CANCELLED"
+            : "LOADING",
         trainerLoading: true
-    }));
+    })).sort((a, b) => {
+        return a.date.localeCompare(b.date) ||
+            a.startTime.localeCompare(b.startTime);
+    });
 
     renderBookings(listContainer, bookings);
 

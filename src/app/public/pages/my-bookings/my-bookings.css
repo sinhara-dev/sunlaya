@@ -593,3 +593,17 @@
         padding: 10px 11px;
     }
 }
+
+.booking-cancel-error {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #F8EDE7;
+    color: #92543D;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.booking-cancel-error[hidden] {
+    display: none;
+}

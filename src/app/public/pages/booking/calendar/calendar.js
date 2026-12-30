@@ -1,7 +1,7 @@
-
 import {
     fetchCalendarBaseData,
     fetchMonthAvailability,
+    fetchDateAvailability,
     getTodayDateString
 } from "./calendar-data.js";
 
@@ -145,6 +145,48 @@ export function initializeBookingCalendar(container, onDateSelect) {
         }
     }
 
+    async function refreshDate(date) {
+        if (destroyed || !dateDataMap.has(date)) {
+            return;
+        }
+
+        const currentRequestId = requestId;
+
+        try {
+            const data = await getBaseData();
+
+            if (
+                destroyed ||
+                currentRequestId !== requestId
+            ) {
+                return;
+            }
+
+            const refreshedDateData = await fetchDateAvailability(
+                date,
+                data.weeklyTimetable,
+                data.overrideMap
+            );
+
+            if (
+                destroyed ||
+                currentRequestId !== requestId ||
+                !dateDataMap.has(date)
+            ) {
+                return;
+            }
+
+            dateDataMap.set(date, refreshedDateData);
+
+            renderCurrentCalendar(false);
+        } catch (error) {
+            console.error(
+                `Failed to refresh booking availability for ${date}:`,
+                error
+            );
+        }
+    }
+
     function changeMonth(offset) {
         const targetDate = new Date(
             currentYear,
@@ -225,11 +267,16 @@ export function initializeBookingCalendar(container, onDateSelect) {
 
     loadMonth();
 
-    return function cleanup() {
+    function cleanup() {
         destroyed = true;
         requestId++;
 
         container.removeEventListener("click", handleCalendarClick);
         container.innerHTML = "";
+    }
+
+    return {
+        refreshDate,
+        cleanup
     };
 }

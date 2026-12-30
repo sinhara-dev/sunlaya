@@ -2,7 +2,8 @@
 import {
     doc,
     runTransaction,
-    serverTimestamp
+    serverTimestamp,
+    writeBatch
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 import { db } from "../../foundation/firebase/firebase.js";
@@ -113,9 +114,15 @@ export async function createBooking({ date, session, customer }) {
         const occupancySnapshot = await transaction.get(occupancyRef);
 
         if (occupancySnapshot.exists()) {
-            throw new Error(
-                "This session has just been booked. Please select another session."
-            );
+            const existingOccupancy = occupancySnapshot.data();
+            const existingStatus =
+                existingOccupancy.status ?? "CONFIRMED";
+
+            if (existingStatus !== "CANCELLED") {
+                throw new Error(
+                    "This session has just been booked. Please select another session."
+                );
+            }
         }
 
         transaction.set(bookingRef, bookingData);
@@ -172,4 +179,63 @@ export function invalidateBookedSessionsForDate(date) {
 
 export function clearBookedSessionsCache() {
     bookedSessionsCache.clear();
+}
+
+export async function cancelBooking({
+    bookingId,
+    date,
+    sessionId,
+    cancellationSecret
+}) {
+    if (typeof bookingId !== "string" || !bookingId.trim()) {
+        throw new Error("Invalid booking reference.");
+    }
+
+    validateDate(date);
+
+    if (typeof sessionId !== "string" || !sessionId.trim()) {
+        throw new Error("Invalid session reference.");
+    }
+
+    if (
+        typeof cancellationSecret !== "string" ||
+        !/^[a-f0-9]{64}$/.test(cancellationSecret)
+    ) {
+        throw new Error("Invalid cancellation credentials.");
+    }
+
+    const bookingRef = doc(db, "bookings", bookingId);
+
+    const occupancyRef = doc(
+        db,
+        "bookedSessions",
+        date,
+        "sessions",
+        sessionId
+    );
+
+    const batch = writeBatch(db);
+    const cancelledAt = serverTimestamp();
+
+    batch.update(bookingRef, {
+        status: "CANCELLED",
+        cancellationSecret,
+        cancelledAt
+    });
+
+    batch.update(occupancyRef, {
+        status: "CANCELLED",
+        cancelledAt
+    });
+
+    await batch.commit();
+
+    invalidateBookedSessionsForDate(date);
+
+    return {
+        bookingId,
+        date,
+        sessionId,
+        status: "CANCELLED"
+    };
 }

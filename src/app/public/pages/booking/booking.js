@@ -138,6 +138,8 @@ export function initializeBooking(container) {
         handleBookingSuccess
     );
 
+    let calendarController = null;
+
     // ----------------------------------------------
     // Handle selected date
     // ----------------------------------------------
@@ -174,6 +176,8 @@ export function initializeBooking(container) {
 
     function handleBookingSuccess(booking) {
         sessionsController.markSessionBooked(booking);
+
+        calendarController?.refreshDate(booking.date);
     }
 
     // ----------------------------------------------
@@ -189,7 +193,7 @@ export function initializeBooking(container) {
     // Initialize calendar
     // ----------------------------------------------
 
-    const cleanupCalendar = initializeBookingCalendar(
+    calendarController = initializeBookingCalendar(
         calendarContainer,
         handleDateSelect
     );
@@ -199,7 +203,7 @@ export function initializeBooking(container) {
     // ----------------------------------------------
 
     return function cleanup() {
-        cleanupCalendar();
+        calendarController.cleanup();
         sessionsController.cleanup();
         customerController.cleanup();
     };

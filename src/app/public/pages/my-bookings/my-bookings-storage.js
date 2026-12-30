@@ -22,3 +22,17 @@ export function readLocalBookings() {
         return [];
     }
 }
+
+export function saveLocalBookings(bookings) {
+    try {
+        localStorage.setItem(
+            MY_BOOKINGS_KEY,
+            JSON.stringify(bookings)
+        );
+
+        return true;
+    } catch (error) {
+        console.error("Unable to save bookings:", error);
+        return false;
+    }
+}

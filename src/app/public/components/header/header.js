@@ -48,6 +48,7 @@ export function renderHeader() {
                 <a href="/#about">About</a>
                 <a href="/#programs">Programs</a>
                 <a href="/#booking">Contact</a>
+                <a href="/booking">Book a Session</a>
                 <a href="/my-bookings">My Bookings</a>
                 <a href="/login" class="nav-cta">
                     Staff Login

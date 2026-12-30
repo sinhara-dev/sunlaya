@@ -59,6 +59,15 @@ function escapeHTML(value) {
     })[character]);
 }
 
+function formatTime(time) {
+    const [hour, minute] = time.split(":").map(Number);
+
+    const period = hour >= 12 ? "PM" : "AM";
+    const displayHour = hour % 12 || 12;
+
+    return `${displayHour}:${String(minute).padStart(2, "0")} ${period}`;
+}
+
 function formatDate(date) {
     if (!date) return "Date unavailable";
 
@@ -191,7 +200,7 @@ function renderBookingCard(booking) {
 
                 ${renderDetail(
                     "clock",
-                    `${booking.startTime || "—"} – ${booking.endTime || "—"}`
+                    `${formatTime(booking.startTime) || "—"} – ${formatTime(booking.endTime) || "—"}`
                 )}
 
                 ${trainerMarkup}

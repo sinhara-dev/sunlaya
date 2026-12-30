@@ -111,10 +111,23 @@ function getSessionsForDate(date, weeklyTimetable, overrideMap) {
 // Availability calculation
 // --------------------------------------------------
 
-function isSessionBooked(session, bookedSessions) {
-    return bookedSessions.some(
-        bookedSession => bookedSession.id === session.id
-    );
+function isSessionUnavailable(session, bookedSessions) {
+    return bookedSessions.some(bookedSession => {
+        if (bookedSession.status !== "CONFIRMED") {
+            return false;
+        }
+
+        if (bookedSession.trainerId !== session.trainerId) {
+            return false;
+        }
+
+        // A session is unavailable if it overlaps
+        // any confirmed booking for the same trainer.
+        return (
+            session.startTime < bookedSession.endTime &&
+            bookedSession.startTime < session.endTime
+        );
+    });
 }
 
 
@@ -124,7 +137,7 @@ function getDateAvailability(sessions, bookedSessions) {
     }
 
     const hasAvailableSession = sessions.some(
-        session => !isSessionBooked(session, bookedSessions)
+        session => !isSessionUnavailable(session, bookedSessions)
     );
 
     return hasAvailableSession ? "AVAILABLE" : "FULL";
@@ -138,6 +151,30 @@ function createCalendarDateData(date, sessions, bookedSessions) {
         bookedSessions,
         availability: getDateAvailability(sessions, bookedSessions)
     };
+}
+
+export async function fetchDateAvailability(
+    date,
+    weeklyTimetable,
+    overrideMap
+) {
+    const sessions = getSessionsForDate(
+        date,
+        weeklyTimetable,
+        overrideMap
+    );
+
+    const bookedSessions = sessions.length > 0
+        ? await getBookedSessionsForDate(date)
+        : [];
+
+    return createCalendarDateData(
+        date,
+        sessions,
+        bookedSessions.filter(
+            session => session.status === "CONFIRMED"
+        )
+    );
 }
 
 
