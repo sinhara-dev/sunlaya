@@ -1,5 +1,15 @@
 
-import { fetchBookedSessionsForDate } from "./booking-repository.js";
+import {
+    doc,
+    runTransaction,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+import { db } from "../../foundation/firebase/firebase.js";
+
+import {
+    fetchBookedSessionsForDate
+} from "./booking-repository.js";
 
 const bookedSessionsCache = new Map();
 
@@ -16,6 +26,115 @@ function validateDate(date) {
     ) {
         throw new Error("Invalid booking date.");
     }
+}
+
+function generateBookingId() {
+    return crypto.randomUUID();
+}
+
+function generateCancellationSecret() {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+
+    return Array.from(bytes)
+        .map(byte => byte.toString(16).padStart(2, "0"))
+        .join("");
+}
+
+function validateBookingInput({ date, session, customer }) {
+    validateDate(date);
+
+    if (!session || typeof session.id !== "string" || !session.id) {
+        throw new Error("Invalid session selected.");
+    }
+
+    if (!session.trainerId || !session.startTime || !session.endTime) {
+        throw new Error("Session information is incomplete.");
+    }
+
+    if (!Number.isFinite(Number(session.price))) {
+        throw new Error("Invalid session price.");
+    }
+
+    if (
+        !customer ||
+        !customer.name ||
+        !/^[0-9]{10}$/.test(customer.phone) ||
+        !customer.place
+    ) {
+        throw new Error("Please check your customer details.");
+    }
+}
+
+export async function createBooking({ date, session, customer }) {
+    validateBookingInput({ date, session, customer });
+
+    const bookingId = generateBookingId();
+    const cancellationSecret = generateCancellationSecret();
+
+    const bookingRef = doc(db, "bookings", bookingId);
+
+    const occupancyRef = doc(
+        db,
+        "bookedSessions",
+        date,
+        "sessions",
+        session.id
+    );
+
+    const bookingData = {
+        date,
+        sessionId: session.id,
+        sessionName: session.name,
+        trainerId: session.trainerId,
+        startTime: session.startTime,
+        endTime: session.endTime,
+        price: Number(session.price),
+
+        customerName: customer.name.trim(),
+        customerPhone: customer.phone,
+        place: customer.place.trim(),
+
+        status: "CONFIRMED",
+        cancellationSecret,
+        createdAt: serverTimestamp()
+    };
+
+    const occupancyData = {
+        bookingId,
+        trainerId: session.trainerId,
+        startTime: session.startTime,
+        endTime: session.endTime
+    };
+
+    await runTransaction(db, async transaction => {
+        const occupancySnapshot = await transaction.get(occupancyRef);
+
+        if (occupancySnapshot.exists()) {
+            throw new Error(
+                "This session has just been booked. Please select another session."
+            );
+        }
+
+        transaction.set(bookingRef, bookingData);
+        transaction.set(occupancyRef, occupancyData);
+    });
+
+    invalidateBookedSessionsForDate(date);
+
+    return {
+        bookingId,
+        cancellationSecret,
+        date,
+        sessionId: session.id,
+        sessionName: session.name,
+        trainerId: session.trainerId,
+        startTime: session.startTime,
+        endTime: session.endTime,
+        price: Number(session.price),
+        customer,
+        createdAt: new Date().toISOString()
+    };
 }
 
 export async function getBookedSessionsForDate(date) {

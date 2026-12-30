@@ -98,6 +98,30 @@ export function initializeBookingSessions(container, onSessionSelect) {
         }
     }
 
+    function markSessionBooked(sessionId) {
+        if (destroyed || !sessionId) {
+            return false;
+        }
+
+        const session = currentSessions.find(
+            item => item.id === sessionId
+        );
+
+        if (!session || session.isBooked) {
+            return false;
+        }
+
+        session.isBooked = true;
+        selectedSessionId = null;
+
+        container.innerHTML = renderSessions({
+            sessions: currentSessions,
+            selectedSessionId
+        });
+
+        return true;
+    }
+
     function handleSessionClick(event) {
         const button = event.target.closest("[data-session-id]");
 
@@ -149,6 +173,7 @@ export function initializeBookingSessions(container, onSessionSelect) {
 
     return {
         showDate,
+        markSessionBooked,
         cleanup
     };
 }

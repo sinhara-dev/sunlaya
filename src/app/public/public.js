@@ -35,6 +35,7 @@ const publicStylesheets = [
     "/src/app/public/pages/booking/calendar/calendar.css",
     "/src/app/public/pages/login/login.css",
     "/src/app/public/pages/booking/sessions/sessions.css",
+    "/src/app/public/pages/booking/customer/customer.css",
 ];
 
 export function renderPublicPage(container, pageContent) {

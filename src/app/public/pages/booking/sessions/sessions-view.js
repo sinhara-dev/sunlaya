@@ -164,57 +164,30 @@ export function renderSessions({
     const durationUnits = sessions.map(getDurationUnits);
     const uniqueDurations = new Set(durationUnits);
 
-    // Equal-duration sessions use two compact columns.
-    // Mixed durations use the longest duration as the full grid width.
     const equalDurations = uniqueDurations.size === 1;
 
     const gridColumns = equalDurations
         ? 2
         : Math.max(...durationUnits);
 
-    const availableSessions = sessions.filter(
-        session => !session.isBooked
-    );
-
-    const bookedSessions = sessions.filter(
-        session => session.isBooked
-    );
-
-    const renderGroup = (items, title, isBooked = false) => {
-        if (items.length === 0) {
-            return "";
-        }
-
-        return `
-            <div class="booking-session-group">
-                ${title ? `
-                    <h3 class="booking-session-group__heading">
-                        ${title}
-                    </h3>
-                ` : ""}
-
-                <div
-                    class="booking-sessions-grid${isBooked ? " is-booked-group" : ""}"
-                    style="--session-grid-columns: ${gridColumns}"
-                >
-                    ${items.map(session => {
-                        const originalIndex = sessions.indexOf(session);
-
-                        const span = equalDurations
-                            ? 1
-                            : durationUnits[originalIndex];
-
-                        return renderSessionCard(session, selectedSessionId, span);
-                    }).join("")}
-                </div>
-            </div>
-        `;
-    };
-
     return `
         <div class="booking-sessions-list">
-            ${renderGroup(availableSessions, "")}
-            ${renderGroup(bookedSessions, "Booked sessions", true)}
+            <div
+                class="booking-sessions-grid"
+                style="--session-grid-columns: ${gridColumns}"
+            >
+                ${sessions.map((session, index) => {
+                    const span = equalDurations
+                        ? 1
+                        : durationUnits[index];
+
+                    return renderSessionCard(
+                        session,
+                        selectedSessionId,
+                        span
+                    );
+                }).join("")}
+            </div>
         </div>
     `;
 }

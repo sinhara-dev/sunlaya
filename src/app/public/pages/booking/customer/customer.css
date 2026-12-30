@@ -1,0 +1,324 @@
+
+/* ================================================
+   Customer session summary
+================================================ */
+
+.customer-session-summary {
+    padding: 16px 18px;
+    margin-bottom: 24px;
+    background: #FFFEFA;
+    border: 1px solid rgba(41, 72, 59, 0.12);
+    border-radius: 12px;
+}
+
+.customer-session-summary h3 {
+    margin: 0 0 14px;
+    color: #29483B;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.45rem;
+    font-weight: 600;
+}
+
+.customer-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+}
+
+.customer-summary-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    color: #4F5D53;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.customer-summary-item > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.customer-summary-icon {
+    display: flex;
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
+    color: #557B62;
+}
+
+.customer-summary-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* ================================================
+   Customer form
+================================================ */
+
+#customer-booking-form {
+    display: grid;
+    gap: 20px;
+}
+
+.customer-form-field {
+    display: grid;
+    gap: 8px;
+}
+
+.customer-form-field label {
+    color: var(--color-text-primary);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.customer-form-field input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    outline: none;
+    background: #FFFEFA;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.2s ease;
+}
+
+.customer-form-field input:focus {
+    border-color: #557B62;
+}
+
+.customer-form-field input.has-error {
+    border-color: #B94A48;
+}
+
+.customer-field-hint {
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+}
+
+.customer-field-error {
+    min-height: 0;
+    color: #B94A48;
+    font-size: 0.78rem;
+}
+
+.customer-field-error:not(:empty) {
+    margin-top: -2px;
+}
+
+.customer-form-error {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #F9EEEB;
+    color: #9B3C32;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+
+/* ================================================
+   Submit button
+================================================ */
+
+.customer-submit-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 20px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+    background: #29483B;
+    color: #F4F1E8;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.customer-submit-button:hover:not(:disabled) {
+    background: #355B49;
+}
+
+.customer-submit-button:disabled {
+    cursor: wait;
+}
+
+.customer-submit-skeleton {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: linear-gradient(
+        100deg,
+        #29483B 25%,
+        #557B62 45%,
+        #29483B 65%
+    );
+    background-size: 200% 100%;
+    animation: customer-button-shimmer 1.3s linear infinite;
+}
+
+.customer-submit-skeleton span {
+    height: 9px;
+    border-radius: 5px;
+    background: rgba(244, 241, 232, 0.65);
+}
+
+.customer-submit-skeleton span:first-child {
+    width: 85px;
+}
+
+.customer-submit-skeleton span:last-child {
+    width: 25px;
+}
+
+.customer-submit-button.is-loading .customer-submit-label {
+    visibility: hidden;
+}
+
+.customer-submit-button.is-loading .customer-submit-skeleton {
+    display: flex;
+}
+
+@keyframes customer-button-shimmer {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: -100% 0;
+    }
+}
+
+
+/* ================================================
+   Session summary skeleton
+================================================ */
+
+.customer-summary-skeleton {
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(41, 72, 59, 0.12);
+    border-radius: 12px;
+    background: #FFFEFA;
+}
+
+.customer-summary-skeleton .skeleton-line {
+    height: 12px;
+    border-radius: 5px;
+    background: linear-gradient(
+        90deg,
+        #E9E8E1 25%,
+        #F5F4EF 50%,
+        #E9E8E1 75%
+    );
+    background-size: 200% 100%;
+    animation: booking-shimmer 1.4s ease-in-out infinite;
+}
+
+.customer-summary-skeleton .skeleton-session-name {
+    width: 55%;
+    height: 22px;
+}
+
+.customer-summary-skeleton .skeleton-summary-detail {
+    width: 75%;
+}
+
+
+/* ================================================
+   Booking success
+================================================ */
+
+.customer-booking-success {
+    padding: 32px 20px;
+    text-align: center;
+    background: #FFFEFA;
+    border: 1px solid rgba(41, 72, 59, 0.12);
+    border-radius: 12px;
+}
+
+.customer-success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #DCE8DC;
+    color: #29483B;
+}
+
+.customer-success-icon svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.customer-booking-success h3 {
+    margin: 0 0 10px;
+    color: #29483B;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+}
+
+.customer-booking-success p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.customer-booking-success .customer-success-note {
+    margin-top: 14px;
+    font-size: 0.78rem;
+}
+
+
+/* ================================================
+   Responsive
+================================================ */
+
+@media (max-width: 480px) {
+    .customer-session-summary {
+        padding: 15px;
+    }
+
+    .customer-summary-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .customer-submit-skeleton,
+    .customer-summary-skeleton .skeleton-line {
+        animation: none;
+    }
+}
