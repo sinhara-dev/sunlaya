@@ -36,7 +36,6 @@ const dashboardStylesheets = [
     "/src/app/dashboard/tabs/schedule/timetable/timetable.css",
     "/src/app/dashboard/tabs/schedule/timetable/day/day.css",
     "/src/app/dashboard/tabs/schedule/timetable/weekday-list/weekday-list.css",
-    "/src/app/dashboard/tabs/bookings/bookings.css",
     "/src/app/dashboard/tabs/more/more.css",
     "/src/app/dashboard/tabs/schedule/timetable/day/add-session/add-session.css",
     "/src/app/dashboard/tabs/schedule/timetable/day/session-list/session-list.css",
@@ -46,6 +45,14 @@ const dashboardStylesheets = [
     "/src/app/dashboard/tabs/schedule/overrides/calendar/calendar.css",
     "/src/app/dashboard/tabs/schedule/overrides/calendar/date/date.css",
     "/src/app/dashboard/tabs/schedule/overrides/calendar/date/close-day/close-day.css",
+    "/src/app/dashboard/tabs/bookings/bookings.css",
+    "/src/app/dashboard/tabs/bookings/sessions/sessions.css",
+    "/src/app/dashboard/tabs/bookings/calendar/calendar.css",
+    "/src/app/dashboard/tabs/bookings/customers/customers.css",
+    "/src/app/dashboard/tabs/bookings/create/create-booking.css",
+    "/src/app/dashboard/tabs/bookings/cancel/cancel-booking.css",
+    "/src/app/dashboard/tabs/bookings/reschedule/reschedule-booking.css",
+
 ];
 
 let initializing = false;
@@ -113,8 +120,10 @@ async function initializeApplication() {
 
         const dashboardRoute = isDashboardRoute();
         const loginRoute = window.location.pathname === "/login";
+        const forcePublicRoute =
+            new URLSearchParams(window.location.search).get("view") === "public";
 
-        if (access.canAccessDashboard) {
+        if (access.canAccessDashboard && !forcePublicRoute) {
             if (loginRoute) {
                 window.history.replaceState(null, "", "/app");
             }

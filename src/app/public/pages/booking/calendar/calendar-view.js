@@ -27,7 +27,7 @@ const MONTHS = [
 const AVAILABILITY_LABELS = {
     AVAILABLE: "Available sessions",
     FULL: "Fully booked",
-    NONE: "No sessions"
+    NONE: "No sessions scheduled"
 };
 
 
@@ -39,11 +39,9 @@ function getMonthStart(year, month) {
     return new Date(year, month, 1);
 }
 
-
 function getDaysInMonth(year, month) {
     return new Date(year, month + 1, 0).getDate();
 }
-
 
 function getLocalDateString(date) {
     const year = date.getFullYear();
@@ -52,7 +50,6 @@ function getLocalDateString(date) {
 
     return `${year}-${month}-${day}`;
 }
-
 
 function getDateFromString(dateString) {
     const [year, month, day] = dateString.split("-").map(Number);
@@ -83,6 +80,7 @@ function renderWeekdays() {
 
 function renderCalendarDay(day, dateData, today, selectedDate, maxDate) {
     const date = dateData.date;
+
     const isPast = date < today;
     const isBeyondRange = date > maxDate;
     const isToday = date === today;
@@ -219,15 +217,16 @@ function renderLoadingState(year, month) {
         () => `
             <div class="booking-calendar-skeleton-day">
                 <span></span>
-                <i></i>
             </div>
         `
     ).join("");
 
     return `
-        <div class="booking-calendar-loading" role="status"
-             aria-label="Loading calendar availability">
-
+        <div
+            class="booking-calendar-loading"
+            role="status"
+            aria-label="Loading calendar availability"
+        >
             <div class="booking-calendar-weekdays">
                 ${renderWeekdays()}
             </div>
@@ -248,35 +247,40 @@ function renderLoadingState(year, month) {
 // Calendar legend
 // --------------------------------------------------
 
+
 function renderLegend() {
     return `
         <div class="booking-calendar-legend">
             <span>
-                <i class="booking-calendar-legend-dot
-                    booking-calendar-legend-dot--available"
+                <i
+                    class="booking-calendar-legend-swatch
+                        booking-calendar-legend-swatch--available"
                     aria-hidden="true"
                 ></i>
                 Available
             </span>
 
             <span>
-                <i class="booking-calendar-legend-dot
-                    booking-calendar-legend-dot--full"
+                <i
+                    class="booking-calendar-legend-swatch
+                        booking-calendar-legend-swatch--full"
                     aria-hidden="true"
                 ></i>
                 Fully booked
             </span>
 
             <span>
-                <i class="booking-calendar-legend-dot
-                    booking-calendar-legend-dot--none"
+                <i
+                    class="booking-calendar-legend-swatch
+                        booking-calendar-legend-swatch--none"
                     aria-hidden="true"
                 ></i>
-                No sessions
+                Not scheduled
             </span>
         </div>
     `;
 }
+
 
 
 // --------------------------------------------------
@@ -365,7 +369,7 @@ export function renderCalendar({
 export function renderCalendarError() {
     return `
         <div class="booking-calendar-error" role="alert">
-            <p data-i18n="">
+            <p>
                 We couldn't load the calendar availability.
                 Please try again.
             </p>
@@ -373,7 +377,6 @@ export function renderCalendarError() {
             <button
                 type="button"
                 data-action="retry"
-                data-i18n=""
             >
                 Try Again
             </button>

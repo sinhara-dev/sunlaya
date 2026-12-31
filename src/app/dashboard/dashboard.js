@@ -5,7 +5,12 @@ import {
     renderSchedule,
     initializeSchedule
 } from "./tabs/schedule/schedule.js";
-import { renderBookings } from "./tabs/bookings/bookings.js";
+
+import {
+    renderBookings,
+    initializeBookings
+} from "./tabs/bookings/bookings.js";
+
 import { renderMore } from "./tabs/more/more.js";
 
 const tabRenderers = {
@@ -16,7 +21,8 @@ const tabRenderers = {
 };
 
 const tabInitializers = {
-    schedule: initializeSchedule
+    schedule: initializeSchedule,
+    bookings: initializeBookings
 };
 
 const tabOrder = [

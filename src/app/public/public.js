@@ -41,7 +41,7 @@ const publicStylesheets = [
     "/src/app/public/components/footer/footer.css",
     "/src/app/public/pages/home/home.css",
     "/src/app/public/pages/booking/booking.css",
-    "/src/app/public/pages/booking/calendar/calendar.css",
+    "/src/app/public/pages/booking/calendar/styles/calendar.css",
     "/src/app/public/pages/login/login.css",
     "/src/app/public/pages/booking/sessions/sessions.css",
     "/src/app/public/pages/booking/customer/customer.css",

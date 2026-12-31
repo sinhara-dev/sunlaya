@@ -65,7 +65,7 @@ export const translations = {
         selectSesseionToContinue: "Select a session to continue.",
         yourDetails: "Your details",
         enterDetailsToCompleteBookings: "Enter your details to complete the booking.",
-        selectDateToExploreSessions: "Choose an available date from the calendar.",
+        selectDateToExploreSessions: "Choose a date to explore available sessions.",
         selectDateViewSessions: "Select a date to view available sessions.",
         noSessionsForThisDate: "There are no sessions scheduled for this date.",
         fullName: "Your Name",

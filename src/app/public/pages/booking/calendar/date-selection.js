@@ -1,19 +1,12 @@
-
-export function createDateSelection(onChange) {
+export function createDateSelection() {
     let selectedDate = null;
 
-    if (onChange !== undefined && typeof onChange !== "function") {
-        throw new Error("Date selection callback must be a function.");
-    }
-
     function selectDate(date) {
-        if (!date || date === selectedDate) {
+        if (!date) {
             return;
         }
 
         selectedDate = date;
-
-        onChange?.(selectedDate);
     }
 
     function getSelectedDate() {
@@ -21,13 +14,7 @@ export function createDateSelection(onChange) {
     }
 
     function clearSelection() {
-        if (!selectedDate) {
-            return;
-        }
-
         selectedDate = null;
-
-        onChange?.(null);
     }
 
     return {

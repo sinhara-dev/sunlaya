@@ -1,0 +1,354 @@
+
+/* Sessions section */
+
+.booking-sessions {
+    width: 100%;
+    padding: 18px 0 30px;
+}
+
+.booking-sessions-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.booking-sessions-refresh {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid #e9e6dc;
+    border-radius: 50%;
+    background: #fff;
+    color: #29483b;
+    cursor: pointer;
+}
+
+.booking-sessions-refresh:hover {
+    background: #f2f3ed;
+}
+
+/* Session groups */
+
+.booking-session-group + .booking-session-group {
+    margin-top: 26px;
+}
+
+.booking-session-group-header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 12px;
+}
+
+.booking-session-group-header h3 {
+    margin: 0;
+    color: #29483b;
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.booking-session-group-header > span {
+    display: grid;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 5px;
+    place-items: center;
+    border-radius: 20px;
+    background: #eeeee7;
+    color: #667568;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.booking-session-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+/* Session cards */
+
+.booking-session-card {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #e9e6dc;
+    border-radius: 12px;
+    background: #fff;
+    color: #29483b;
+    text-align: left;
+}
+
+.booking-session-card-available {
+    display: block;
+    width: 100%;
+    cursor: pointer;
+    transition:
+        border-color 140ms ease,
+        background-color 140ms ease;
+}
+
+.booking-session-card-available:hover {
+    border-color: #9dad9d;
+    background: #fbfcf8;
+}
+
+.booking-session-card-booked {
+    border-left: 3px solid #718675;
+}
+
+
+/* Session name */
+
+.booking-session-name {
+    margin: 0 0 12px;
+    color: #29483b;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.booking-session-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.booking-session-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #29483b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.booking-session-time .booking-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.booking-session-price {
+    flex-shrink: 0;
+    color: #29483b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.booking-session-status {
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: #edf2eb;
+    color: #496b51;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* Customer details */
+
+.booking-session-customer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: #29483b;
+}
+
+.booking-session-customer > .booking-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.booking-session-customer strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.booking-session-place {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    color: #85877f;
+    font-size: 11px;
+}
+
+.booking-session-place .booking-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+}
+
+/* Card details */
+
+.booking-session-card-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px 10px;
+}
+
+.booking-card-detail {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 7px;
+    color: #73776f;
+    font-size: 11px;
+}
+
+.booking-card-detail > .booking-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    color: #718675;
+}
+
+.booking-card-detail > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.booking-card-detail a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.booking-card-detail a:hover {
+    color: #29483b;
+    text-decoration: underline;
+}
+
+.booking-session-select-hint {
+    display: block;
+    margin-top: 13px;
+    padding-top: 10px;
+    border-top: 1px solid #efeee8;
+    color: #718675;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* Booked card actions */
+
+.booking-session-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 11px;
+    border-top: 1px solid #efeee8;
+}
+
+.booking-session-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border: 1px solid #e9e6dc;
+    border-radius: 7px;
+    background: #fff;
+    font-family: "DM Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.booking-session-action .booking-icon {
+    width: 13px;
+    height: 13px;
+}
+
+.booking-session-action-reschedule {
+    color: #496b51;
+}
+
+.booking-session-action-cancel {
+    color: #a34f46;
+}
+
+.booking-session-action:hover {
+    background: #f5f4ef;
+}
+
+/* Empty and error states */
+
+.booking-sessions-empty {
+    display: flex;
+    min-height: 150px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    border: 1px dashed #deded4;
+    border-radius: 12px;
+    background: #fbfaf6;
+    text-align: center;
+}
+
+.booking-sessions-empty h3 {
+    margin: 0 0 6px;
+    color: #29483b;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 21px;
+}
+
+.booking-sessions-empty p {
+    max-width: 320px;
+    margin: 0;
+    color: #85877f;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.booking-sessions-retry {
+    margin-top: 14px;
+    padding: 8px 16px;
+    border: 1px solid #29483b;
+    border-radius: 7px;
+    background: #29483b;
+    color: #fff;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+/* Responsive layout */
+
+@media (max-width: 700px) {
+    .booking-session-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 380px) {
+    .booking-session-card {
+        padding: 12px;
+    }
+
+    .booking-session-card-actions {
+        justify-content: stretch;
+    }
+
+    .booking-session-action {
+        flex: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .booking-session-card-available {
+        transition: none;
+    }
+}

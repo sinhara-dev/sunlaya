@@ -1,0 +1,269 @@
+
+/* ================================================
+   Calendar overlay
+================================================ */
+
+.booking-calendar-overlay {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.booking-calendar-overlay[hidden] {
+    display: none;
+}
+
+.booking-calendar-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 32, 26, 0.62);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.booking-calendar-dialog {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 480px);
+    max-height: min(90dvh, 760px);
+    overflow: hidden;
+    border: 1px solid rgba(41, 72, 59, 0.12);
+    border-radius: 18px;
+    background: #F9F8F3;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.22);
+    outline: none;
+    animation: booking-calendar-dialog-enter 180ms ease-out;
+}
+
+@keyframes booking-calendar-dialog-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.99);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* ================================================
+   Dialog header
+================================================ */
+
+.booking-calendar-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 24px 20px;
+    border-bottom: 1px solid rgba(41, 72, 59, 0.1);
+}
+
+.booking-calendar-dialog-eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--color-sage, #718675);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+}
+
+.booking-calendar-dialog-header h2 {
+    margin: 0 0 5px;
+    color: var(--color-primary, #29483B);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+.booking-calendar-dialog-header p {
+    margin: 0;
+    color: var(--color-text-secondary, #777);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.booking-calendar-close-button {
+    display: flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid rgba(41, 72, 59, 0.12);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-primary, #29483B);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.booking-calendar-close-button:hover {
+    background: #EDEFE9;
+}
+
+
+/* ================================================
+   Dialog content
+================================================ */
+
+.booking-calendar-dialog-content {
+    min-height: 0;
+    padding: 20px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.booking-calendar-dialog-content .booking-calendar {
+    width: 100%;
+}
+
+
+/* ================================================
+   Dialog footer
+================================================ */
+
+.booking-calendar-dialog-footer {
+    display: grid;
+    gap: 18px;
+    padding: 18px 24px 22px;
+    border-top: 1px solid rgba(41, 72, 59, 0.1);
+    background: #fff;
+}
+
+.booking-calendar-selected-date {
+    display: grid;
+    gap: 4px;
+}
+
+.booking-calendar-selected-date span {
+    color: var(--color-text-secondary, #777);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.booking-calendar-selected-date strong {
+    color: var(--color-primary, #29483B);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.booking-calendar-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.booking-calendar-cancel-button,
+.booking-calendar-confirm-button {
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 160ms ease,
+        border-color 160ms ease,
+        opacity 160ms ease;
+}
+
+.booking-calendar-cancel-button {
+    border: 1px solid rgba(41, 72, 59, 0.2);
+    background: transparent;
+    color: var(--color-primary, #29483B);
+}
+
+.booking-calendar-cancel-button:hover {
+    background: #F0F1EB;
+}
+
+.booking-calendar-confirm-button {
+    border: 1px solid var(--color-primary, #29483B);
+    background: var(--color-primary, #29483B);
+    color: #F4F1E8;
+}
+
+.booking-calendar-confirm-button:hover:not(:disabled) {
+    background: #203B30;
+}
+
+.booking-calendar-confirm-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.booking-calendar-cancel-button:focus-visible,
+.booking-calendar-confirm-button:focus-visible,
+.booking-calendar-close-button:focus-visible {
+    outline: 2px solid var(--color-primary, #29483B);
+    outline-offset: 3px;
+}
+
+
+/* ================================================
+   Mobile dialog
+================================================ */
+
+@media (max-width: 600px) {
+    .booking-calendar-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .booking-calendar-dialog {
+        width: 100%;
+        max-height: 92dvh;
+        border-radius: 18px 18px 0 0;
+        border-bottom: 0;
+        animation: booking-calendar-sheet-enter 200ms ease-out;
+    }
+
+    @keyframes booking-calendar-sheet-enter {
+        from {
+            transform: translateY(24px);
+            opacity: 0.8;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .booking-calendar-dialog-header {
+        padding: 20px 20px 16px;
+    }
+
+    .booking-calendar-dialog-content {
+        padding: 18px 18px;
+    }
+
+    .booking-calendar-dialog-footer {
+        padding: 16px 20px max(20px, env(safe-area-inset-bottom));
+    }
+
+    .booking-calendar-dialog-actions > button {
+        flex: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .booking-calendar-dialog {
+        animation: none;
+    }
+}

@@ -1,3 +1,4 @@
+
 .booking-sessions-list {
     display: grid;
     gap: 20px;
@@ -22,6 +23,8 @@
     align-items: stretch;
 }
 
+/* Session cards */
+
 .booking-session-card {
     display: flex;
     flex-direction: column;
@@ -34,7 +37,7 @@
     min-height: 88px;
     padding: 10px 11px;
 
-    background: #FFFFFF;
+    container-type: inline-size;
 
     border: 1px solid rgba(41, 72, 59, 0.16);
     border-radius: 9px;
@@ -45,13 +48,14 @@
     text-align: left;
     cursor: pointer;
 
-    transition: border-color 160ms ease, background-color 160ms ease;
+    transition:
+        border-color 160ms ease,
+        background-color 160ms ease;
 }
 
 .booking-session-card:not(:disabled):hover {
     border-color: var(--color-primary, #29483B);
     background: #faf9f4;
-    
 }
 
 .booking-session-card.is-selected {
@@ -84,6 +88,8 @@
     outline-offset: 2px;
 }
 
+/* Session name */
+
 .booking-session-card__name {
     display: block;
     overflow: hidden;
@@ -98,11 +104,13 @@
     text-overflow: ellipsis;
 }
 
+/* Time and duration */
+
 .booking-session-card__time-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 5px;
+    gap: 6px;
     min-width: 0;
 }
 
@@ -132,16 +140,21 @@
     white-space: nowrap;
 }
 
+/* Icons */
+
 .booking-session-card__icon {
     width: 13px;
     height: 13px;
     flex-shrink: 0;
+
     fill: none;
     stroke: currentColor;
     stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+/* Card footer */
 
 .booking-session-card__footer {
     display: flex;
@@ -156,6 +169,7 @@
     min-width: 0;
     gap: 4px;
     overflow: hidden;
+
     color: #777;
     font-size: 0.66rem;
     line-height: 1.2;
@@ -175,6 +189,8 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+
+/* Booked sessions */
 
 .booking-session-card.is-booked {
     border-color: rgba(0, 0, 0, 0.07);
@@ -201,7 +217,22 @@
     opacity: 0.85;
 }
 
-/* Keep duration-based columns on phones. */
+/* Adapt timing layout to the actual card width */
+
+@container (max-width: 260px) {
+    .booking-session-card__time-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+
+    .booking-session-card__duration {
+        padding-left: 0px;
+    }
+}
+
+/* Responsive layout */
+
 @media (max-width: 600px) {
     .booking-sessions-grid {
         gap: 7px;
@@ -222,12 +253,6 @@
 
     .booking-session-card__price {
         font-size: 0.76rem;
-    }
-}
-
-@media (max-width: 350px) {
-    .booking-session-card__time-row {
-        flex-wrap: wrap;
     }
 }
 

@@ -1,0 +1,27 @@
+.bookings-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.bookings-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.bookings-calendar-section {
+    width: 100%;
+    min-width: 0;
+}
+
+.bookings-sessions-section {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 700px) {
+    .bookings-page {
+        gap: 18px;
+    }
+}
