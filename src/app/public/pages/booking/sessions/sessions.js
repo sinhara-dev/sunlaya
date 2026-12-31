@@ -205,9 +205,29 @@ export function initializeBookingSessions(container, onSessionSelect) {
             selectedSessionId
         });
 
+        // Check whether any other overlapping session is still enabled.
+        const hasEnabledOverlappingSession = currentSessions.some(item => {
+            if (
+                item.id === session.id ||
+                item.trainerId !== session.trainerId
+            ) {
+                return false;
+            }
+
+            return (
+                !item.isBooked &&
+                !item.isUnavailable &&
+                sessionsOverlap(session, item)
+            );
+        });
+
         onSessionSelect({
             date: currentDate,
-            session
+            session: {
+                ...session,
+                requiresFreshAvailabilityCheck:
+                    hasEnabledOverlappingSession
+            }
         });
     }
 

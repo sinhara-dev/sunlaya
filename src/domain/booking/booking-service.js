@@ -30,6 +30,11 @@ function validateDate(date) {
     }
 }
 
+function timeToMinutes(time) {
+    const [hours, minutes] = time.split(":").map(Number);
+    return hours * 60 + minutes;
+}
+
 function generateBookingId() {
     return crypto.randomUUID();
 }
@@ -158,6 +163,50 @@ export async function getBookedSessionsForDate(date) {
     bookedSessionsCache.set(date, sessions);
 
     return sessions.map(session => ({ ...session }));
+}
+
+export async function validateSessionAvailability(date, session) {
+    validateDate(date);
+
+    if (
+        !session ||
+        !session.trainerId ||
+        !session.startTime ||
+        !session.endTime
+    ) {
+        throw new Error("Invalid session information.");
+    }
+
+    // Deliberately bypass bookedSessionsCache.
+    const bookedSessions = await fetchBookedSessionsForDate(date);
+
+    const selectedStart = timeToMinutes(session.startTime);
+    const selectedEnd = timeToMinutes(session.endTime);
+
+    const hasConflict = bookedSessions.some(bookedSession => {
+        if (
+            (bookedSession.status ?? "CONFIRMED") !== "CONFIRMED" ||
+            bookedSession.trainerId !== session.trainerId
+        ) {
+            return false;
+        }
+
+        const bookedStart = timeToMinutes(bookedSession.startTime);
+        const bookedEnd = timeToMinutes(bookedSession.endTime);
+
+        return (
+            selectedStart < bookedEnd &&
+            selectedEnd > bookedStart
+        );
+    });
+
+    if (hasConflict) {
+        throw new Error(
+            "This session is no longer available because another overlapping session has just been booked. Please select another session."
+        );
+    }
+
+    return true;
 }
 
 export async function getBookedSession(date, sessionId) {

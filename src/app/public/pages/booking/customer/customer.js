@@ -4,7 +4,8 @@ import {
 } from "../../../../../domain/trainer/trainer-service.js";
 
 import {
-    createBooking
+    createBooking,
+    validateSessionAvailability
 } from "../../../../../domain/booking/booking-service.js";
 
 import {
@@ -201,6 +202,15 @@ export function initializeBookingCustomer(
         setCustomerFormLoading(form, true);
 
         try {
+            // Refresh availability only when the displayed UI indicates
+            // that an overlapping alternative is still enabled.
+            if (selectedSession.requiresFreshAvailabilityCheck) {
+                await validateSessionAvailability(
+                    selectedDate,
+                    selectedSession
+                );
+            }
+
             const booking = await createBooking({
                 date: selectedDate,
                 session: selectedSession,
