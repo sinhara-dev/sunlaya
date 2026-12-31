@@ -1,8 +1,11 @@
+import {
+    isNativeInstallAvailable,
+    promptInstall,
+    isAppInstalled
+} from "../../../../foundation/pwa/install-prompt.js";
 
 const INSTALL_BUTTON_SELECTOR = ".install-app-button";
 
-let deferredInstallPrompt = null;
-let installPromptInitialized = false;
 
 export function renderHeader() {
     return `
@@ -57,10 +60,21 @@ export function renderHeader() {
                 <button
                     type="button"
                     class="install-app-button"
-                    hidden
                 >
-                    <span aria-hidden="true">↓</span>
-                    Install App
+                    <span class="install-app-icon" aria-hidden="true">
+                        ↓
+                    </span>
+
+                    <span class="install-app-content">
+                        <span class="install-app-label">Install Sunlaya</span>
+                        <span class="install-app-description">
+                            Add to your device for quick access
+                        </span>
+                    </span>
+
+                    <span class="install-app-arrow" aria-hidden="true">
+                        →
+                    </span>
                 </button>
             </nav>
         </header>
@@ -70,6 +84,7 @@ export function renderHeader() {
 function isStandaloneMode() {
     return (
         window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: minimal-ui)").matches ||
         window.navigator.standalone === true
     );
 }
@@ -84,63 +99,53 @@ function isIOSDevice() {
     );
 }
 
+// function isAppInstalled() {
+//     return isStandaloneMode();
+// }
+
 function updateInstallButtons(container = document) {
     const buttons = container.querySelectorAll(
         INSTALL_BUTTON_SELECTOR
     );
 
-    const shouldShow =
-        !isStandaloneMode() &&
-        (Boolean(deferredInstallPrompt) || isIOSDevice());
+    const installed = isAppInstalled();
 
     buttons.forEach(button => {
-        button.hidden = !shouldShow;
+        const label = button.querySelector(".install-app-label");
+
+        if (label) {
+            label.textContent = installed
+                ? "App Already Installed"
+                : "Install Sunlaya";
+        }
+
+        button.classList.toggle("app-installed", installed);
     });
-}
-
-function initializeInstallPrompt() {
-    if (installPromptInitialized) {
-        updateInstallButtons();
-        return;
-    }
-
-    installPromptInitialized = true;
-
-    window.addEventListener("beforeinstallprompt", event => {
-        event.preventDefault();
-
-        deferredInstallPrompt = event;
-        updateInstallButtons();
-    });
-
-    window.addEventListener("appinstalled", () => {
-        deferredInstallPrompt = null;
-        updateInstallButtons();
-    });
-
-    updateInstallButtons();
 }
 
 async function handleInstallClick() {
-    if (isStandaloneMode()) {
+    if (isAppInstalled()) {
+        alert("Sunlaya is already installed on your device.");
         return;
     }
 
-    if (deferredInstallPrompt) {
-        const installPrompt = deferredInstallPrompt;
-        deferredInstallPrompt = null;
+    const result = await promptInstall();
 
-        try {
-            await installPrompt.prompt();
-            await installPrompt.userChoice;
-        } catch (error) {
-            console.error("Unable to show the install prompt:", error);
-        }
+    updateInstallButtons();
 
-        updateInstallButtons();
+    if (result.outcome === "installed" ||
+        result.outcome === "accepted") {
         return;
     }
 
+    if (result.outcome === "dismissed") {
+        return;
+    }
+
+    showManualInstallInstructions();
+}
+
+function showManualInstallInstructions() {
     if (isIOSDevice()) {
         alert(
             "To install Sunlaya:\n\n" +
@@ -149,7 +154,39 @@ async function handleInstallClick() {
             "3. Select 'Add to Home Screen'.\n" +
             "4. Tap 'Add'."
         );
+
+        return;
     }
+
+    const userAgent = window.navigator.userAgent;
+
+    if (/Android/i.test(userAgent)) {
+        alert(
+            "To install Sunlaya:\n\n" +
+            "1. Open the browser menu (⋮).\n" +
+            "2. Select 'Install app' or 'Add to Home screen'.\n" +
+            "3. Follow the installation instructions."
+        );
+
+        return;
+    }
+
+    if (/Safari/i.test(userAgent) && !/Chrome|Chromium|CriOS/i.test(userAgent)) {
+        alert(
+            "To install Sunlaya on your Mac:\n\n" +
+            "1. Open this website in Safari.\n" +
+            "2. Open the File menu.\n" +
+            "3. Select 'Add to Dock'."
+        );
+
+        return;
+    }
+
+    alert(
+        "Your browser hasn't provided a direct installation option.\n\n" +
+        "Check your browser menu for 'Install Sunlaya', " +
+        "'Install app', or 'Create shortcut'."
+    );
 }
 
 export function initializeHeader(container) {
@@ -170,6 +207,14 @@ export function initializeHeader(container) {
 
     const controller = new AbortController();
     const { signal } = controller;
+
+    window.addEventListener(
+        "sunlaya-install-state-change",
+        () => updateInstallButtons(header),
+        { signal }
+    );
+
+    updateInstallButtons(header);
 
     function closeMenu() {
         header.classList.remove("menu-open");
@@ -209,8 +254,6 @@ export function initializeHeader(container) {
     }, { signal });
 
     installButton?.addEventListener("click", handleInstallClick, { signal });
-
-    initializeInstallPrompt();
 
     return function cleanupHeader() {
         controller.abort();

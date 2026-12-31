@@ -8,6 +8,8 @@ import {
     loadStylesheets
 } from "./foundation/styles/stylesheet-loader.js";
 
+import "./foundation/pwa/install-prompt.js";
+
 // ###############################################################
 // Temporary local testing bypass. Never enable for production.
 const DEV_DASHBOARD_BYPASS = false;
@@ -159,7 +161,7 @@ async function initializePublicApplication() {
 
     initializePublic(app);
 
-    
+
 }
 
 retryButton?.addEventListener("click", () => {
