@@ -61,6 +61,13 @@ function isDashboardRoute() {
     return window.location.pathname.startsWith("/app");
 }
 
+function isStandaloneApp() {
+    return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true
+    );
+}
+
 function showInitializationError(error) {
     console.error("Application initialization failed:", error);
 
@@ -115,24 +122,37 @@ async function initializeApplication() {
         }
 
         console.log("[MODE]: prod");
-        // Normal application authorization.
+
         const access = await resolveUserAccess();
 
         const dashboardRoute = isDashboardRoute();
         const loginRoute = window.location.pathname === "/login";
+
         const forcePublicRoute =
             new URLSearchParams(window.location.search).get("view") === "public";
 
-        if (access.canAccessDashboard && !forcePublicRoute) {
-            if (loginRoute) {
+        const standaloneApp = isStandaloneApp();
+
+        console.log("[AUTH]", {
+            authenticated: access.authenticated,
+            canAccessDashboard: access.canAccessDashboard,
+            status: access.status,
+            standaloneApp,
+            currentPath: window.location.pathname
+        });
+
+        const shouldOpenDashboard =
+            access.canAccessDashboard &&
+            !forcePublicRoute &&
+            (dashboardRoute || loginRoute || standaloneApp);
+
+        if (shouldOpenDashboard) {
+            if (!dashboardRoute) {
                 window.history.replaceState(null, "", "/app");
             }
 
-            if (dashboardRoute || loginRoute) {
-                await initializeDashboardApplication();
-            } else {
-                await initializePublicApplication();
-            }
+            await initializeDashboardApplication();
+
         } else {
             if (dashboardRoute) {
                 window.history.replaceState(null, "", "/");
