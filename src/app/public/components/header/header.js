@@ -11,7 +11,7 @@ export function renderHeader() {
     return `
         <header class="site-header">
             <a class="logo" href="/#home" aria-label="Sunlaya Home">
-                Sunlaya
+                SUNLAYA
             </a>
 
             <button

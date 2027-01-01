@@ -248,56 +248,6 @@
 
 
 /* =========================================
-   4. BOOKING CTA SECTION
-========================================= */
-
-#public-site .booking-calendar-heading-section h2 {
-    color: var(--color-ivory);
-
-    font-size: clamp(40px, 5vw, 54px);
-    margin-bottom: 18px;
-}
-
-#public-site .booking-section {
-    padding: 80px var(--page-padding);
-
-    text-align: center;
-
-    background:
-        radial-gradient(
-            ellipse at 50% 0%,
-            rgba(113, 134, 117, 0.25),
-            transparent 65%
-        ),
-        var(--color-green);
-}
-
-#public-site .booking-content {
-    max-width: 700px;
-    margin: auto;
-}
-
-#public-site .booking-section .eyebrow {
-    color: var(--color-gold);
-    margin-bottom: 18px;
-}
-
-#public-site .booking-section h2 {
-    color: var(--color-ivory);
-
-    font-size: clamp(40px, 5vw, 54px);
-    margin-bottom: 18px;
-}
-
-#public-site .booking-section p:not(.eyebrow) {
-    color: #DCE4D3;
-
-    font-size: 17px;
-    margin-bottom: 28px;
-}
-
-
-/* =========================================
    5. RESPONSIVE STYLES
 ========================================= */
 

@@ -412,7 +412,7 @@ export function initializeHome(container) {
         const targetX = logoRect.left;
 
         // Keep the subtitle beneath the logo, with a little extra gap.
-        const targetY = logoRect.bottom + 1;
+        const targetY = logoRect.bottom - 5;
 
         const x = interpolate(startX, targetX);
         const y = interpolate(startY, targetY);

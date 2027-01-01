@@ -133,18 +133,17 @@ async function initializeApplication() {
 
         const standaloneApp = isStandaloneApp();
 
+        const shouldOpenDashboard = access.canAccessDashboard && !forcePublicRoute;
+
         console.log("[AUTH]", {
             authenticated: access.authenticated,
             canAccessDashboard: access.canAccessDashboard,
             status: access.status,
+            forcePublicRoute,
+            shouldOpenDashboard,
             standaloneApp,
             currentPath: window.location.pathname
         });
-
-        const shouldOpenDashboard =
-            access.canAccessDashboard &&
-            !forcePublicRoute &&
-            (dashboardRoute || loginRoute || standaloneApp);
 
         if (shouldOpenDashboard) {
             if (!dashboardRoute) {
@@ -182,8 +181,6 @@ async function initializeDashboardApplication() {
 }
 
 async function initializePublicApplication() {
-    // Public application styles and initialization will be added
-    // when we implement the public website.
     const { initializePublic } = await import(
         "./app/public/public.js"
     );

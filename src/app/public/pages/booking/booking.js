@@ -33,28 +33,6 @@ export function renderBooking() {
 
             <!-- Step 01: Date selection -->
             <section
-                class="booking-calendar-heading-section"
-                aria-labelledby="booking-calendar-heading"
-            >
-                <div class="booking-section-heading">
-                    <span class="booking-step">01</span>
-
-                    <div>
-                        <h2
-                            id="booking-calendar-heading"
-                            data-i18n="chooseADate"
-                        >
-                            Select a date
-                        </h2>
-
-                        <p data-i18n="selectDateToExploreSessions">
-                            Choose a date to explore available sessions.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <section
                 class="booking-calendar-content-section"
                 aria-label="Selected booking date"
             >
@@ -70,7 +48,7 @@ export function renderBooking() {
             >
                 <div class="booking-sessions-heading-section">
                     <div class="booking-section-heading">
-                        <span class="booking-step">02</span>
+                        <span class="booking-step">01</span>
 
                         <div>
                             <h2
@@ -109,7 +87,7 @@ export function renderBooking() {
             >
                 <div class="booking-form-heading-section">
                     <div class="booking-section-heading">
-                        <span class="booking-step">03</span>
+                        <span class="booking-step">02</span>
 
                         <div>
                             <h2
@@ -161,10 +139,8 @@ export function initializeBooking(container) {
 
     let calendarController = null;
 
-    // ----------------------------------------------
+    
     // Handle confirmed date selection
-    // ----------------------------------------------
-
     function handleDateSelect(date, dateData) {
         customerController.reset();
 
@@ -188,10 +164,8 @@ export function initializeBooking(container) {
         );
     }
 
-    // ----------------------------------------------
+    
     // Handle selected session
-    // ----------------------------------------------
-
     function handleSessionSelect({ date, session }) {
         customerController.showSession({
             date,
@@ -204,47 +178,37 @@ export function initializeBooking(container) {
         });
     }
 
-    // ----------------------------------------------
+    
     // Handle successful booking
-    // ----------------------------------------------
-
     function handleBookingSuccess(booking) {
         sessionsController.markSessionBooked(booking);
 
         calendarController?.refreshDate(booking.date);
     }
 
-    // ----------------------------------------------
+    
     // Initialize customer
-    // ----------------------------------------------
-
     const customerController = initializeBookingCustomer(
         bookingFormSection,
         handleBookingSuccess
     );
 
-    // ----------------------------------------------
+    
     // Initialize sessions
-    // ----------------------------------------------
-
     const sessionsController = initializeBookingSessions(
         sessionsContainer,
         handleSessionSelect
     );
 
-    // ----------------------------------------------
+    
     // Initialize calendar
-    // ----------------------------------------------
-
     calendarController = initializeBookingCalendar(
         calendarContainer,
         handleDateSelect
     );
 
-    // ----------------------------------------------
+    
     // Cleanup
-    // ----------------------------------------------
-
     return function cleanup() {
         calendarController?.cleanup();
         sessionsController.cleanup();

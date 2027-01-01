@@ -72,21 +72,21 @@ export function renderPublicPage(container, pageContent) {
 export async function initializePublic(container) {
     await loadStylesheets("public", publicStylesheets);
 
-const cleanupNavigation = initializePublicNavigation(
-    container,
-    {
-        home: renderHome,
-        booking: renderBooking,
-        "my-bookings": renderMyBookings,
-        login: renderLogin
-    },
-    {
-        home: initializeHome,
-        booking: initializeBooking,
-        "my-bookings": initializeMyBookings,
-        login: initializeLogin
-    }
-);
+    const cleanupNavigation = initializePublicNavigation(
+        container,
+        {
+            home: renderHome,
+            booking: renderBooking,
+            "my-bookings": renderMyBookings,
+            login: renderLogin
+        },
+        {
+            home: initializeHome,
+            booking: initializeBooking,
+            "my-bookings": initializeMyBookings,
+            login: initializeLogin
+        }
+    );
 
     return () => {
         cleanupNavigation?.();
